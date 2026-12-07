@@ -1,0 +1,100 @@
+﻿# ========================================================
+# Nictheroy By Night — .gitignore (UEFN Portfolio Repo)
+# Versiona código Verse, docs de arquitetura e ferramentas
+# curadas; exclui binários UEFN (~5 GB), Lore e configs locais.
+# ========================================================
+
+# Unreal Revision Control (Lore) & Engine Caches
+.lore/
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+References/
+
+# UEFN Binary Assets & World Partition OFPA
+*.uasset
+*.umap
+*.uexp
+*.ubulk
+*.~loretemp
+Content/__ExternalActors__/
+Content/__ExternalObjects__/
+Content/Base UEFN/
+Content/_Local/
+Content/Projeto_NictheroyByNight_sharedassets/
+
+# UEFN Asset Directories (binários gerenciados pelo Lore/UEFN)
+Content/AI/
+Content/Asset/
+Content/Audio/
+Content/Cinematics/
+Content/Collections/
+Content/CustomProps/
+Content/Developers/
+Content/Dungeon/
+Content/Effects/
+Content/Fortnite/
+Content/Mannequin/
+Content/Materials/
+Content/Meshes/
+Content/Models/
+Content/NBN/
+Content/NPCs/
+Content/PostProcess/
+Content/Sequences/
+Content/UEFNAnimations/
+Content/UserInterfaces/
+Content/inspect/
+Content/textures/
+
+# Arquivos temporários/debug soltos na raiz de Content/
+Content/*.png
+Content/*.txt
+Content/*.py
+Content/*.json
+
+# Local AI Agent Configurations, MCP & Duplicated Directives
+.agents/
+.agent/
+_agents/
+_agent/
+.claude/
+.codex/
+Content/.agents/
+Content/.claude/
+Content/.codex/
+.mcp.json
+Content/.mcp.json
+mcp_config.json
+GEMINI.md
+Content/GEMINI.md
+Content/AGENTS.md
+Content/.gitignore
+Content/.urcignore
+
+# Duplicate Root Tools & Tooling Binaries / Scratch Scripts / Python Cache
+/tools/
+Content/tools/bin/
+Content/tools/find_mac_actors.py
+Content/tools/patch_cross_ritual.py
+Content/tools/setup_quest42_and_test.py
+Content/tools/start_and_monitor.py
+Content/tools/wire_torch_and_test.py
+**/__pycache__/
+*.pyc
+*.pyo
+
+# IDE & Workspace Local Files
+.vscode/
+.vs/
+*.code-workspace
+**/Desktop.ini
+Thumbs.db
+
+# Temporary & Backup Directories
+**/RevTmp*/
+**/*_DELETE/
+**/_Backup/
+**/_backups/
+**/_temp/
