@@ -28,6 +28,7 @@
 - [Technical decisions](#technical-decisions)
 - [Exploring the code](#exploring-the-code)
 - [Documentation](#documentation)
+- [License](#license)
 
 ## About the game
 
@@ -130,6 +131,10 @@ This repository only holds what can be read and reviewed: the Verse code, the do
 
 To understand the project, start with [`Content/Architecture/INDEX.md`](Content/Architecture/INDEX.md), which links each quest to the script that runs it. To see the game working, play it through the [island code](#how-to-play), on any platform where Fortnite is available.
 
+### Legacy modules
+
+Two files stay in the project only for UEFN compatibility and take no part in the game: `flashlight_manager_device.verse` (the game uses a torch, not a flashlight, but the interface coordinator still references the type) and `inspection_manager.verse` (items are collected directly, with no inspection screen). They were kept so nothing that runs in production changes.
+
 ## Documentation
 
 During development I used AI agents connected to UEFN through MCP (Model Context Protocol). That produced a few helper scripts and documentation explaining, for each quest, script and system, which devices take part and what each script does with them. The documents live in `Content/Architecture/`, in Portuguese.
@@ -144,6 +149,10 @@ During development I used AI agents connected to UEFN through MCP (Model Context
 
 The automated test goes through the quests in order: it takes the player to each objective, completes the quest, checks the HUD and the state of the world, and captures the game screen at every step. This way, any change to the quest flow can be checked from the beginning to the end of the game.
 
+## License
+
+The code and documentation in this repository are under the [PolyForm Noncommercial 1.0.0](LICENSE): you can read, study and reuse them for noncommercial purposes, keeping the copyright notice. The game, the *Nictheroy By Night* name and logo, the images and the map assets are not covered by this license.
+
 ---
 
 <div align="center">
@@ -153,5 +162,3 @@ Thanks for stopping by. If you want to try the game, search for **`2241-1219-793
 *Vampire: The Masquerade* is a trademark of its respective owners. This project is not an official product.
 
 </div>
-
-<!-- TODO(Bernardo): add the "License" section once the LICENSE file is defined (subissue #4). -->
