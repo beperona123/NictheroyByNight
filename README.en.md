@@ -131,6 +131,8 @@ This repository only holds what can be read and reviewed: the Verse code, the do
 
 To understand the project, start with [`Content/Architecture/INDEX.md`](Content/Architecture/INDEX.md), which links each quest to the script that runs it. To see the game working, play it through the [island code](#how-to-play), on any platform where Fortnite is available.
 
+The `flashlight_manager_device.verse` file is a leftover: it was the prototype of the torch, back when the game still used a flashlight. It stays in the project because the interface coordinator still references it, and it takes no part in the game.
+
 ## Documentation
 
 During development I used AI agents connected to UEFN through MCP (Model Context Protocol). That produced a few helper scripts and documentation explaining, for each quest, script and system, which devices take part and what each script does with them. The documents live in `Content/Architecture/`, in Portuguese.
