@@ -131,10 +131,6 @@ Este repositório tem só o que dá para ler e revisar: o código em Verse, a do
 
 Para entender o projeto, comece por [`Content/Architecture/INDEX.md`](Content/Architecture/INDEX.md), que liga cada missão ao script que a executa. Para ver o jogo funcionando, jogue pelo [código da ilha](#como-jogar), em qualquer plataforma em que o Fortnite esteja disponível.
 
-### Módulos legados
-
-Dois arquivos ficam no projeto só por compatibilidade com o UEFN e não participam do jogo: `flashlight_manager_device.verse` (o jogo usa tocha, não lanterna, mas o coordenador de interface ainda referencia o tipo) e `inspection_manager.verse` (os itens são coletados direto, sem tela de inspeção). Eles foram mantidos para não alterar nada que roda em produção.
-
 ## Documentação
 
 Durante o desenvolvimento usei agentes de IA conectados ao UEFN pelo MCP (Model Context Protocol). Daí saíram alguns scripts de apoio e uma documentação que explica, para cada missão, script e sistema, quais dispositivos participam e o que cada script faz com eles. Os documentos ficam em `Content/Architecture/`, em português.

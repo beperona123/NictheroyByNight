@@ -8,5 +8,4 @@ Nenhum destes tem cartão próprio.
 | `dog_behavior.verse`, `vampire_behavior.verse`, `guard_npc_behavior.verse`, `ritual_vampire_behavior.verse` | `npc_behavior` dos spawners (cachorros da M12 são só ambientação). |
 | `radio_audio_manager.verse` | Só os tipos `audio_entry` / `subtitle_entry` são usados. A classe de device não tem instância. |
 | `folder_access.verse` | Utilitário. |
-| `flashlight_manager_device.verse` | **Legado** (o jogo não tem lanterna). Sem instância; o arquivo fica porque o `modal_ui_coordinator` referencia o tipo. |
-| `inspection_manager.verse` (`inspectItem`) | **Fora de uso**: todos os itens são coletados direto (botão + Prop Manipulator). Sem instância. O arquivo fica. |
+| `flashlight_manager_device.verse` | **Legado** (o jogo não tem lanterna). Fica porque o `modal_ui_coordinator` o referencia (campo `FlashlightManager` e 2 chamadas) e o mapa guarda uma instância embutida nele. Para remover: editar o coordenador, apagar a instância e compilar no UEFN. |
