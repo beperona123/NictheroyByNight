@@ -28,6 +28,7 @@
 - [Decisões técnicas](#decisões-técnicas)
 - [Explorar o código](#explorar-o-código)
 - [Documentação](#documentação)
+- [Licença](#licença)
 
 ## Sobre o jogo
 
@@ -130,6 +131,10 @@ Este repositório tem só o que dá para ler e revisar: o código em Verse, a do
 
 Para entender o projeto, comece por [`Content/Architecture/INDEX.md`](Content/Architecture/INDEX.md), que liga cada missão ao script que a executa. Para ver o jogo funcionando, jogue pelo [código da ilha](#como-jogar), em qualquer plataforma em que o Fortnite esteja disponível.
 
+### Módulos legados
+
+Dois arquivos ficam no projeto só por compatibilidade com o UEFN e não participam do jogo: `flashlight_manager_device.verse` (o jogo usa tocha, não lanterna, mas o coordenador de interface ainda referencia o tipo) e `inspection_manager.verse` (os itens são coletados direto, sem tela de inspeção). Eles foram mantidos para não alterar nada que roda em produção.
+
 ## Documentação
 
 Durante o desenvolvimento usei agentes de IA conectados ao UEFN pelo MCP (Model Context Protocol). Daí saíram alguns scripts de apoio e uma documentação que explica, para cada missão, script e sistema, quais dispositivos participam e o que cada script faz com eles. Os documentos ficam em `Content/Architecture/`, em português.
@@ -144,6 +149,10 @@ Durante o desenvolvimento usei agentes de IA conectados ao UEFN pelo MCP (Model 
 
 O teste automático percorre as missões em sequência: leva o jogador até o objetivo de cada uma, conclui a missão, confere o HUD e o estado do mundo e captura a tela do jogo a cada passo. Assim, qualquer mudança no fluxo das missões pode ser conferida do início ao fim do jogo.
 
+## Licença
+
+O código e a documentação deste repositório usam a [PolyForm Noncommercial 1.0.0](LICENSE): dá para ler, estudar e reutilizar sem fins comerciais, mantendo o aviso de copyright. O jogo, o nome e o logotipo *Nictheroy By Night*, as imagens e os assets do mapa não estão incluídos nessa licença.
+
 ---
 
 <div align="center">
@@ -153,5 +162,3 @@ Obrigado por passar por aqui. Se quiser conhecer o jogo, procure por **`2241-121
 *Vampiro: A Máscara* é marca de seus respectivos detentores. Este projeto não é um produto oficial.
 
 </div>
-
-<!-- TODO(Bernardo): adicionar a seção "Licença" quando o arquivo LICENSE for definido (subissue #4). -->
