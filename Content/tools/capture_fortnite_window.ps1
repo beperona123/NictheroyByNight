@@ -1,5 +1,5 @@
 param(
-    [string]$OutPath = "C:\Users\Beper\.gemini\antigravity-cli\brain\52a0f351-b9bf-42ad-a1b0-0293c4c4b054\scratch\fortnite_window.png"
+    [string]$OutPath = (Join-Path $PSScriptRoot "..\_Local\screenshots\fortnite_window.png")
 )
 
 Add-Type -TypeDefinition @"
@@ -69,4 +69,6 @@ public class WinCapture {
 }
 "@ -ReferencedAssemblies System.Drawing
 
+$OutDir = Split-Path -Parent $OutPath
+if ($OutDir -and -not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
 [WinCapture]::CaptureWindow("Fortnite  ", $OutPath)

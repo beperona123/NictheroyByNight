@@ -8,7 +8,7 @@ Usado em: M40–M45
 - Ao capturar: toca `ScareSequence` e o guard_area reseta. Também usa VFX de teleporte.
 - Usa `npc_safety.verse` (npc_fall_tracker) para recuperar o NPC que cai pelo piso.
 
-## Valida??o de navega??o
-Diagn?stico de rotas: DiagNavigationRoutes, DiagRoutePoints e DiagRouteRepeats, desligado por padr?o. Veja [valida??o](../systems/npc_navigation_validation.md).
+## Validação de navegação
+Diagnóstico de rotas: DiagNavigationRoutes, DiagRoutePoints e DiagRouteRepeats, desligado por padrão. Veja [validação](../systems/npc_navigation_validation.md).
 
-Recupera??o preserva a persegui??o. Ap?s 2 s sem deslocamento em persegui??o, refaz a ordem; ap?s 6 s tenta waypoint distante dos jogadores. Pausas de patrulha continuam respeitadas.
+Recuperação preserva a perseguição. Após 2 s sem deslocamento em perseguição, refaz a ordem; após 6 s tenta waypoint distante dos jogadores. Pausas de patrulha continuam respeitadas.
