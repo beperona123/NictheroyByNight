@@ -4,6 +4,7 @@
 - `python tools/show_devices.py "<label exato>" …`: card de um device com opções, bindings de entrada e saída, campos Verse e uso no inventário.
 - `python tools/build_quest_graph.py`: gera `_Local/architecture/quest_chains.txt` (cadeias regressivas por quest) e `orphans.txt` (devices fora de qualquer cadeia). **Nunca leia esses arquivos inteiros**, use grep pelo label.
 - `python tools/check_doc_labels.py [arquivos]`: lista nomes entre crases nos docs que não são label exato da cena.
+- `python tools/check_doc_encoding.py [arquivos]`: falha se um `.md` tiver acentos perdidos (`??`, `U+FFFD`, `?` dentro de palavra). Roda offline, sem o dump da cena.
 - Os dumps ficam em `_Local/architecture/`: `actors.json`, `bindings_in.json`, `options.json`, `verse_props_final.json` e `inventory_items.json`. **São corrigidos à mão a cada mudança, nunca regenerados.** As mudanças vão para o `changes_log.json`.
 
 ## Regenerar do zero (só se o usuário pedir)

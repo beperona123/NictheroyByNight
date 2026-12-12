@@ -11,8 +11,8 @@ Perseguição pós-praia. O nome é legado: o nome didático ficou para depois.
 ## Chama
 player_speed_manager_device.SetChaseActive · torch_manager.CancelStun · quests_hud_device
 
-## Controle de navega??o
-Ordens de persegui??o mant?m o alvo m?vel enquanto pendentes; nova tentativa ap?s t?rmino tem intervalo m?nimo de 0,5 s. Tarefas de navega??o s?o canceladas ao trocar ordem, gera??o do monstro ou encerrar persegui??o. Watchdog e recupera??o de quedas existentes permanecem ativos. Valida??o f?sica de rotas pendente.
+## Controle de navegação
+Ordens de perseguição mantêm o alvo móvel enquanto pendentes; nova tentativa após término tem intervalo mínimo de 0,5 s. Tarefas de navegação são canceladas ao trocar ordem, geração do monstro ou encerrar perseguição. Watchdog e recuperação de quedas existentes permanecem ativos. Validação física de rotas pendente.
 
-## Valida??o de navega??o
-Diagn?stico de rotas: DiagNavigationRoutes, DiagRoutePoints e DiagRouteRepeats, desligado por padr?o. Veja [valida??o](../systems/npc_navigation_validation.md).
+## Validação de navegação
+Diagnóstico de rotas: DiagNavigationRoutes, DiagRoutePoints e DiagRouteRepeats, desligado por padrão. Veja [validação](../systems/npc_navigation_validation.md).

@@ -93,7 +93,7 @@ O ID é a posição em `QuestTrackers[]`. **Ao inserir uma quest no meio, toda a
 | [ritual_chase_manager](scripts/ritual_chase_manager.md) | `ritual_chase_manager` | `Ending Villain Chase Manager` |
 | [_libraries_and_legacy](scripts/_libraries_and_legacy.md) | — | bibliotecas, behaviors, legado (flashlight, inspection) |
 
-Navega??o dos vil?es: controle de ordens e cancelamento descritos nos dois scripts de persegui??o.
+Navegação dos vilões: controle de ordens e cancelamento descritos nos dois scripts de perseguição.
 
 ## Sistemas globais
 | Arquivo | Conteúdo |

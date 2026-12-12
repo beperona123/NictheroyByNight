@@ -1,5 +1,5 @@
 param (
-    [string]$OutPath = "C:\Users\Beper\.gemini\antigravity-cli\brain\52a0f351-b9bf-42ad-a1b0-0293c4c4b054\scratch\screenshot.png"
+    [string]$OutPath = (Join-Path $PSScriptRoot "..\_Local\screenshots\screenshot.png")
 )
 
 $sig = @"
