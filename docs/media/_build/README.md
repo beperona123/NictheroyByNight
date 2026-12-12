@@ -7,6 +7,7 @@ Tudo em `docs/media/` sai de scripts reproduzíveis. Nenhum arquivo do UEFN (`.u
 | `banner.jpg` (1200×340) | Key art da ilha + `logo-nictheroy.png` reposicionado à direita, na altura dos olhos do monstro | `make_banner.py` |
 | `01-…jpg` a `04-…jpg` (1280×704) | Frames do trailer (720p, o máximo que o stream oferece) | `extract_media.py` |
 | `gameplay-mac.gif` (560 px, 10 fps, ~2 MB) | Trecho de 5 s do trailer (63,3 s a 68,3 s) | `extract_media.py` |
+| `gameloop-pt-dark.svg`, `gameloop-pt-light.svg`, `gameloop-en-dark.svg`, `gameloop-en-light.svg` (~6 KB cada) | Game loop animado (CSS + SMIL, sem scripts); o README escolhe escuro ou claro por `prefers-color-scheme` | `make_gameloop.py` |
 | `_build/palette.json` | Cores extraídas do banner, usadas nos badges do README | `make_banner.py` |
 | `logo-nictheroy.svg` / `.png` | Logotipo do grupo recolorido no padrão da arte oficial (branco e vermelho `#fe171d`), com margem no `viewBox` | ver abaixo |
 
@@ -17,6 +18,9 @@ Requisitos: Python 3 com Pillow e `ffmpeg` no `PATH`. Rode a partir da raiz do r
 ```bash
 # banner (baixa a key art sozinho)
 python docs/media/_build/make_banner.py
+
+# game loop animado (SVG, sem dependências)
+python docs/media/_build/make_gameloop.py
 
 # prints e GIF; o trailer é um stream HLS público, o ffmpeg lê direto
 python docs/media/_build/extract_media.py --trailer https://cdn-0001.qstv.on.epicgames.com/iMEYROlPaumlfycwlG/variant_1.m3u8

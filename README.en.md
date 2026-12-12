@@ -75,12 +75,28 @@ You can walk, run from monsters, interact with puzzles, open the inventory and u
 
 The project was built in UEFN, so it follows its base structure: the elements of the game are devices placed in the map and configured in the editor, and Verse scripts control how they behave.
 
-How the main systems talk to each other:
+### Game loop
+
+The game revolves around a cycle that repeats with every mission: cutscenes and character lines show what is going on, a new mission shows up and the team goes after what it asks for, whether that is collecting an item, moving on to another area or interacting with something. Along the way there are puzzles and, in some stretches, enemies to run from. When the mission is complete, the story moves on and the cycle starts again.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/gameloop-en-dark.svg">
+  <img src="docs/media/gameloop-en-light.svg" alt="Game loop: understand the context, get the mission, chase the goal, solve puzzles, escape the enemies and complete the mission. If enemies catch the team, it returns to the checkpoint and tries again." width="100%">
+</picture>
+
+</div>
+
+If enemies catch the team, the game returns to the last checkpoint. When it is the MAC guards, the checkpoint gives back the inventory, the puzzles and the mission as they were when the area began. In the vampire chases, the team restarts from the beginning of the chase, as many times as it takes.
+
+### How the systems talk to each other
 
 ```mermaid
 flowchart TB
     ITEMS["Interactive items"]
     ENEMIES["Enemies"]
+    CHK["Checkpoint"]
     TESTS["Automated tests"]
     UI["Player interfaces"]
     INV["Team inventory"]
@@ -89,8 +105,9 @@ flowchart TB
 
     ITEMS -->|"open screens"| UI
     ITEMS -->|"consume items"| INV
-    ENEMIES -->|"restore items"| INV
-    ENEMIES -->|"resume the quest"| HUD
+    ENEMIES -->|"catch the team"| CHK
+    CHK -->|"gives back the saved items"| INV
+    CHK -->|"resumes the quest"| HUD
     TESTS -->|"complete quests"| HUD
     UI -->|"hide during screens"| HUD
     UI -->|"hide during screens"| INV
@@ -102,6 +119,7 @@ flowchart TB
 - **Quests configured in the editor:** the script reads a list of trackers and a list of texts filled in from the UEFN details panel, so adding a new quest is just adding one item to each list, with no code changes.
 - **Per-player multiplayer:** what belongs to a player, like the open screen and the selected item, is stored per player, while the inventory and quest progress belong to the team.
 - **Cutscene mode through signals:** cutscenes notify the rest of the game with a pair of signals, enter and exit, and the interface coordinator hides and restores whatever is needed.
+- **Checkpoint that undoes the area:** when the team enters the guards' area, the game takes a snapshot of the inventory; if someone is caught, it gives that snapshot back, re-enables the buttons, rewinds the cutscenes and reassigns the mission.
 - **Self-recovering enemies:** guards and chasers notice when they are stuck and try another path.
 - **Cutscenes in multiplayer:** a cutscene set up only for whoever triggered it shows for a single player, so the ones everyone must see play for everyone.
 - **Minigames that work on controller:** the hold-and-release minigame does not fill on controller, so the minigames use the press-at-the-right-moment type.

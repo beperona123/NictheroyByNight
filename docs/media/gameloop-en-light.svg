@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Nictheroy By Night game loop</title><desc id="desc">Game loop: understand the context, get the mission, chase the goal, solve puzzles, escape the enemies and complete the mission. If enemies catch the team, it returns to the checkpoint and tries again.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;text-anchor:middle}.t{font-size:22px;font-weight:700;fill:#2a1316}.s{font-size:15px;fill:#5c4a4e}.n{font-size:20px;font-weight:700;fill:#2a1316}.bt{font-size:19px;font-weight:700;fill:#2a1316}.bs{font-size:14px;fill:#5c4a4e}.rt{font-size:15px;font-style:italic;text-anchor:start;fill:#c9141a}.track{stroke-dasharray:3 10;animation:march 1.6s linear infinite}.retry{stroke-dasharray:6 7;animation:march 1.2s linear infinite}@keyframes march{to{stroke-dashoffset:-13}}@keyframes on1{0%,7.56%{fill:#c9141a}8.46%,100%{fill:#ffffff}}.c1{fill:#ffffff;animation:on1 22.50s linear infinite}@keyframes nn1{0%,7.56%{fill:#ffffff}8.46%,100%{fill:#2a1316}}.m1{animation:nn1 22.50s linear infinite}@keyframes on2{0%,13.71%{fill:#ffffff}14.61%,22.17%{fill:#c9141a}23.07%,100%{fill:#ffffff}}.c2{fill:#ffffff;animation:on2 22.50s linear infinite}@keyframes nn2{0%,13.71%{fill:#2a1316}14.61%,22.17%{fill:#ffffff}23.07%,100%{fill:#2a1316}}.m2{animation:nn2 22.50s linear infinite}@keyframes on3{0%,28.33%{fill:#ffffff}29.23%,36.78%{fill:#c9141a}37.68%,100%{fill:#ffffff}}.c3{fill:#ffffff;animation:on3 22.50s linear infinite}@keyframes nn3{0%,28.33%{fill:#2a1316}29.23%,36.78%{fill:#ffffff}37.68%,100%{fill:#2a1316}}.m3{animation:nn3 22.50s linear infinite}@keyframes on4{0%,49.10%{fill:#ffffff}50.00%,57.56%{fill:#c9141a}58.46%,100%{fill:#ffffff}}.c4{fill:#ffffff;animation:on4 22.50s linear infinite}@keyframes nn4{0%,49.10%{fill:#2a1316}50.00%,57.56%{fill:#ffffff}58.46%,100%{fill:#2a1316}}.m4{animation:nn4 22.50s linear infinite}@keyframes on5{0%,63.71%{fill:#ffffff}64.61%,72.17%{fill:#c9141a}73.07%,100%{fill:#ffffff}}.c5{fill:#ffffff;animation:on5 22.50s linear infinite}@keyframes nn5{0%,63.71%{fill:#2a1316}64.61%,72.17%{fill:#ffffff}73.07%,100%{fill:#2a1316}}.m5{animation:nn5 22.50s linear infinite}@keyframes on6{0%,78.33%{fill:#ffffff}79.23%,86.78%{fill:#c9141a}87.68%,100%{fill:#ffffff}}.c6{fill:#ffffff;animation:on6 22.50s linear infinite}@keyframes nn6{0%,78.33%{fill:#2a1316}79.23%,86.78%{fill:#ffffff}87.68%,100%{fill:#2a1316}}.m6{animation:nn6 22.50s linear infinite}@media (prefers-reduced-motion:reduce){.track,.retry,.c1,.c2,.c3,.c4,.c5,.c6,.m1,.m2,.m3,.m4,.m5,.m6{animation:none!important}}</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c9141a"/></marker></defs>
+<path d="M330 130 L950 130 A110 110 0 0 1 950 350 L250 350 A110 110 0 0 1 250 130 Z" fill="none" stroke="#cdb9bd" stroke-width="3" stroke-linecap="round" class="track"/>
+<line x1="600" y1="319" x2="600" y2="280" stroke="#c9141a" stroke-width="2.5" stroke-linecap="round" class="retry" marker-end="url(#ar)"/>
+<rect x="455" y="190" width="290" height="84" rx="14" fill="#fff5f5" stroke="#c9141a" stroke-width="2.5"/>
+<text x="600" y="220" class="bt">Caught by an enemy</text>
+<text x="600" y="242" class="bs">back to the checkpoint with</text>
+<text x="600" y="260" class="bs">the earlier items and mission</text>
+<path d="M745 224 C 820 224, 850 192, 866 161" fill="none" stroke="#c9141a" stroke-width="2.5" stroke-linecap="round" class="retry" marker-end="url(#ar)"/>
+<text x="764" y="258" class="rt">try again</text>
+<circle cx="330" cy="130" r="27" class="c1" stroke="#c9141a" stroke-width="3"/><text x="330" y="137" class="n m1">1</text>
+<text x="330" y="51" class="t">Understand the context</text>
+<text x="330" y="73" class="s">cutscenes and character</text>
+<text x="330" y="91" class="s">lines show what happened</text>
+<circle cx="600" cy="130" r="27" class="c2" stroke="#c9141a" stroke-width="3"/><text x="600" y="137" class="n m2">2</text>
+<text x="600" y="51" class="t">New mission</text>
+<text x="600" y="73" class="s">it shows up on the HUD</text>
+<text x="600" y="91" class="s">with the next goal</text>
+<circle cx="870" cy="130" r="27" class="c3" stroke="#c9141a" stroke-width="3"/><text x="870" y="137" class="n m3">3</text>
+<text x="870" y="51" class="t">Chase the goal</text>
+<text x="870" y="73" class="s">collect an item, move on</text>
+<text x="870" y="91" class="s">or interact with something</text>
+<circle cx="870" cy="350" r="27" class="c4" stroke="#c9141a" stroke-width="3"/><text x="870" y="357" class="n m4">4</text>
+<text x="870" y="411" class="t">Solve puzzles</text>
+<text x="870" y="433" class="s">terminals, safes, keypads</text>
+<text x="870" y="451" class="s">and minigames</text>
+<circle cx="600" cy="350" r="27" class="c5" stroke="#c9141a" stroke-width="3"/><text x="600" y="357" class="n m5">5</text>
+<text x="600" y="411" class="t">Escape the enemies</text>
+<text x="600" y="433" class="s">guards and vampires;</text>
+<text x="600" y="451" class="s">the torch stuns them</text>
+<circle cx="330" cy="350" r="27" class="c6" stroke="#c9141a" stroke-width="3"/><text x="330" y="357" class="n m6">6</text>
+<text x="330" y="411" class="t">Complete the mission</text>
+<text x="330" y="433" class="s">the HUD updates and</text>
+<text x="330" y="451" class="s">the story moves on</text>
+<circle r="8" fill="#c9141a" stroke="#2a1316" stroke-width="2.5"><animateMotion dur="22.50s" repeatCount="indefinite" path="M330 130 L950 130 A110 110 0 0 1 950 350 L250 350 A110 110 0 0 1 250 130 Z" calcMode="linear" keyPoints="0.00000;0.00000;0.12912;0.12912;0.25823;0.25823;0.50000;0.50000;0.62912;0.62912;0.75823;0.75823;1.00000" keyTimes="0.00000;0.07555;0.14614;0.22169;0.29228;0.36783;0.50000;0.57555;0.64614;0.72169;0.79228;0.86783;1.00000"/></circle>
+</svg>

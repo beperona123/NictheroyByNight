@@ -75,12 +75,28 @@ Você pode andar, fugir dos monstros, interagir com puzzles, acessar o inventár
 
 O projeto foi criado no UEFN, então segue a estrutura base dele: os elementos do jogo são dispositivos (*devices*) colocados no mapa e configurados no editor, e os scripts em Verse controlam o comportamento deles.
 
-Como os principais sistemas conversam:
+### Game loop
+
+O jogo gira em torno de um ciclo que se repete a cada missão: as cutscenes e as falas dos personagens mostram o que está acontecendo, uma missão nova aparece e o time vai atrás do que ela pede, seja coletar um item, avançar para outra área ou interagir com algo. No meio do caminho há puzzles e, em alguns trechos, inimigos para fugir. Ao concluir a missão, a história avança e o ciclo recomeça.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/gameloop-pt-dark.svg">
+  <img src="docs/media/gameloop-pt-light.svg" alt="Ciclo do jogo: entender o contexto, receber a missão, ir atrás do objetivo, resolver puzzles, fugir dos inimigos e concluir a missão. Se os inimigos pegam o time, ele volta ao checkpoint e tenta de novo." width="100%">
+</picture>
+
+</div>
+
+Se os inimigos pegam o time, o jogo volta ao último checkpoint. Quando são os guardas do MAC, o checkpoint devolve o inventário, os puzzles e a missão ao estado em que estavam quando a área começou. Nas perseguições de vampiros, o time recomeça do início da perseguição, quantas vezes for preciso.
+
+### Como os sistemas conversam
 
 ```mermaid
 flowchart TB
     ITENS["Itens interativos"]
     INIM["Inimigos"]
+    CHK["Checkpoint"]
     TESTE["Testes automáticos"]
     UI["Interfaces do jogador"]
     INV["Inventário do time"]
@@ -89,8 +105,9 @@ flowchart TB
 
     ITENS -->|"abrem telas"| UI
     ITENS -->|"consomem itens"| INV
-    INIM -->|"restauram itens"| INV
-    INIM -->|"retomam a missão"| HUD
+    INIM -->|"pegam o time"| CHK
+    CHK -->|"devolve os itens salvos"| INV
+    CHK -->|"retoma a missão"| HUD
     TESTE -->|"concluem missões"| HUD
     UI -->|"escondem durante telas"| HUD
     UI -->|"escondem durante telas"| INV
@@ -102,6 +119,7 @@ flowchart TB
 - **Missões configuradas no editor:** o script lê uma lista de trackers e uma de textos preenchidas no painel de detalhes do UEFN, então criar uma missão nova é só acrescentar um item em cada lista, sem mexer em código.
 - **Multiplayer por jogador:** o que pertence a um jogador, como a tela aberta e o item selecionado, é guardado por jogador, enquanto o inventário e o progresso das missões são do time.
 - **Modo cutscene por sinais:** as cutscenes avisam o resto do jogo com um par de sinais, entrar e sair, e o coordenador de interface esconde e devolve o que for preciso.
+- **Checkpoint que desfaz a área:** quando o time entra na área dos guardas, o jogo tira uma foto do inventário; se alguém é pego, ele devolve essa foto, religa os botões, rebobina as cutscenes e reatribui a missão.
 - **Inimigos que se recuperam:** guardas e perseguidores percebem quando ficam presos e tentam outro caminho.
 - **Cutscenes em multiplayer:** uma cutscene configurada só para quem a ativou aparece para um jogador, então as que todos precisam ver tocam para todos.
 - **Minigames que funcionam no controle:** o minigame de segurar e soltar não enche no controle, então os minigames usam o de apertar no momento certo.
