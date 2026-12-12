@@ -22,12 +22,13 @@ SRC_W, SRC_H = 1280, 720
 STILL_KB = 250         # size budget per screenshot
 GIF = dict(name='gameplay-mac.gif', start=63.3, dur=5.0, width=560, fps=10, colors=128, max_kb=2560)
 
-# (file, trailer second, what it shows)
+# (file, trailer second, what it shows). Frames with the old "Toggle Flashlight" hint were dropped:
+# the game now uses a torch.
 STILLS = [
-    ('01-garagem-hud.jpg', 36.5, 'garage lit in red, quest HUD, inventory and flashlight hints'),
-    ('02-placa-neon.jpg', 43.0, 'neon sign on the warehouse facade'),
-    ('03-praia-barco.jpg', 52.5, 'beach at night, boat and cabin'),
-    ('04-portao-objetivo.jpg', 60.0, 'iron gate with the active objective counter (0/1)'),
+    ('01-rua-niteroi.jpg', 28.6, 'Niteroi street at night with a bus stop'),
+    ('02-morcego.jpg', 31.5, 'red bat against the lit windows'),
+    ('03-placa-neon.jpg', 43.0, 'neon sign on the warehouse facade'),
+    ('04-praia-barco.jpg', 52.5, 'beach at night, boat and cabin'),
 ]
 CROP = f'crop={SRC_W}:{SRC_H - CROP_TOP}:0:{CROP_TOP}'
 
