@@ -126,7 +126,19 @@ QUEST_TITLES = [
     "M51_Turn_the_crosses_to_face_five_souls"
 ]
 
+
 HUD_DEVICE_PATH = '/Projeto_NictheroyByNight/Projeto_NictheroyByNight.Projeto_NictheroyByNight:PersistentLevel.VerseDevice_C_UAID_A0AD9FB7045C81D802_1664787313'
+
+
+def set_hud_props(sess, props):
+    # Propriedades @editable do Verse ficam no sub-objeto do device; o save é necessário para a sessão enxergar o valor
+    ok = call_mcp(sess, 'EditorToolset.ObjectToolset', 'SetProperties', {
+        'instance': {'refPath': HUD_DEVICE_PATH + '.quest_hud_device_0'},
+        'values': json.dumps(props),
+    })
+    print(f"[QUEST_TEST] SetProperties {props}: {ok['result']['content'][0]['text'] if isinstance(ok, dict) and 'result' in ok else ok}")
+    call_mcp(sess, 'EditorToolset.LevelToolset', 'SaveCurrentLevel', timeout=300)
+
 
 def run_quest_test_suite(shots_dir=None, start_quest=0, end_quest=51, step_delay=2.5, intro_delay=45.0):
     if shots_dir is None:
@@ -138,41 +150,29 @@ def run_quest_test_suite(shots_dir=None, start_quest=0, end_quest=51, step_delay
 
     try:
         print(f"[QUEST_TEST] Configurando Verse_Sys_QuestHUDManager: Start={start_quest}, End={end_quest}, IntroDelay={intro_delay}s, StepDelay={step_delay}s...")
-        call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyName': 'DiagAutoSkip',
-            'value': 'false'
-        })
-        call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyName': 'DiagAutoTestQuests',
-            'value': 'true'
-        })
-        call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyName': 'DiagAutoTestDelay',
-            'value': str(intro_delay)
-        })
-        call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyName': 'DiagAutoTestStepDelay',
-            'value': str(step_delay)
-        })
-        call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyName': 'DiagAutoTestStartQuest',
-            'value': str(start_quest)
-        })
-        call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyName': 'DiagAutoTestEndQuest',
-            'value': str(end_quest)
+        set_hud_props(sess, {
+            'DiagAutoSkip': False,
+            'DiagAutoTestQuests': True,
+            'DiagAutoTestDelay': float(intro_delay),
+            'DiagAutoTestStepDelay': float(step_delay),
+            'DiagAutoTestStartQuest': int(start_quest),
+            'DiagAutoTestEndQuest': int(end_quest),
         })
 
-        print("[QUEST_TEST] Salvando pacotes sujos...")
-        call_mcp(sess, 'editor_toolset.toolsets.python_scripting.PythonScriptingTools', 'execute_python', {
-            'script': {'content': 'import unreal\nunreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)', 'language': 'Python'}
-        })
+        status = str(call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'GetSessionStatus'))
+        if 'Connected' in status and 'Disconnected' not in status:
+            print("[QUEST_TEST] Sessão ativa: enviando alterações ao servidor...")
+            call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'PushChanges', timeout=300)
+        else:
+            print("[QUEST_TEST] Iniciando sessão play-in-client...")
+            call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'StartSession', timeout=300)
+            for _ in range(240):
+                time.sleep(2)
+                status = str(call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'GetSessionStatus'))
+                if 'Connected' in status and 'Disconnected' not in status:
+                    break
+            else:
+                raise RuntimeError(f"Sessão não conectou: {status}")
 
         # Drena o buffer de log existente para garantir leitura apenas de novos eventos
         print("[QUEST_TEST] Drenando logs antigos do Verse...")
@@ -259,24 +259,11 @@ def run_quest_test_suite(shots_dir=None, start_quest=0, end_quest=51, step_delay
 
     finally:
         print("[QUEST_TEST] [CLEANUP] Restaurando estado de produção: DiagAutoTestQuests=false, DiagAutoSkip=false...")
-        call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyName': 'DiagAutoTestQuests',
-            'value': 'false'
-        })
-        call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyName': 'DiagAutoSkip',
-            'value': 'false'
-        })
-        call_mcp(sess, 'editor_toolset.toolsets.python_scripting.PythonScriptingTools', 'execute_python', {
-            'script': {'content': 'import unreal\nunreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)', 'language': 'Python'}
-        })
-        verified = call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'GetDeviceProperties', {
-            'device': {'refPath': HUD_DEVICE_PATH},
-            'propertyNames': ['DiagAutoTestQuests', 'DiagAutoSkip']
-        })
-        print(f"[QUEST_TEST] Estado verificado após limpeza: {verified}")
+        try:
+            set_hud_props(sess, {'DiagAutoTestQuests': False, 'DiagAutoSkip': False})
+            call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'StopSession')
+        except Exception as ex:
+            print(f"[QUEST_TEST] [CLEANUP] FALHA ao restaurar (verifique o mapa manualmente): {ex}")
 
 if __name__ == '__main__':
     run_quest_test_suite()
