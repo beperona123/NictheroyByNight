@@ -30,8 +30,6 @@ Hospedado no ator `Verse_Sys_QuestHUDManager` (classe `quest_hud_device`).
 - `[QUEST_LOG] [STARTED] QuestIndex={Index} | Title="{Title}" | Value={Val}/{Target}`
 - `[QUEST_LOG] [UPDATED] QuestIndex={Index} | Progress={Val}/{Target}`
 - `[QUEST_LOG] [COMPLETED] QuestIndex={Index} -> NextQuestIndex={NextIndex}`
-- `[QDIAG] QuestHud tracker subscriptions rearmed previous={Old} current={New}`
-- `[QDIAG] QuestHud RoundBegin ready players={Count}`
 - `[TEST_RUNNER] [INIT] Iniciando teste automatizado de ponta a ponta...`
 - `[TEST_RUNNER] [STEP_START] Quest={Step}`
 - `[TEST_RUNNER] [STEP_READY_CAPTURE] Quest={Step} | CurrentQuest={Index}`
@@ -42,8 +40,8 @@ Hospedado no ator `Verse_Sys_QuestHUDManager` (classe `quest_hud_device`).
 ### 2. Ferramenta de Orquestração (`tools/run_quest_automation.py`)
 Script em Python acionado via terminal / MCP para rodar o ciclo completo:
 1. Conecta ao MCP do UEFN (`http://127.0.0.1:8000/mcp`).
-2. Configura as propriedades do `Verse_Sys_QuestHUDManager` via `ValkyrieFortniteToolset.DeviceToolset.SetDeviceProperty`.
-3. Salva pacotes sujos e drena o buffer histórico de `GetVerseOutput` para que eventos passados não interfiram na rodada atual.
+2. Configura as propriedades `DiagAutoTest*` no sub-objeto `quest_hud_device_0` do ator via `EditorToolset.ObjectToolset.SetProperties` e salva o level com `EditorToolset.LevelToolset.SaveCurrentLevel` (a sessão só enxerga o valor salvo).
+3. Inicia a sessão (`SessionToolset.StartSession`) ou envia as alterações (`PushChanges`) e drena o buffer histórico de `GetVerseOutput` para que eventos passados não interfiram na rodada atual. O primeiro envio após alterar o level pode levar vários minutos (cook de conteúdo, estado `UpdatingContent`).
 4. Reinicia a partida (`StopGame` → `StartGame`).
 5. Aguarda o término das cutscenes iniciais e escuta os eventos `[STEP_READY_CAPTURE]`.
 6. Para cada evento:
@@ -53,7 +51,7 @@ Script em Python acionado via terminal / MCP para rodar o ciclo completo:
 7. No bloco `finally`, **garante a restauração do estado limpo de produção**:
    - `DiagAutoTestQuests = false`
    - `DiagAutoSkip = false`
-   - Salva os pacotes via `unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)`.
+   - Salva o level (`SaveCurrentLevel`) e encerra a sessão (`StopSession`).
 
 ---
 
@@ -90,4 +88,4 @@ Depois de qualquer alteração no ciclo de vida das quests, valide duas partidas
 1. Na primeira partida, conclua a M00 e confirme exatamente uma transição M00 -> M01.
 2. Execute `StopGame` e `StartGame` sem encerrar a sessão UEFN.
 3. Conclua novamente a M00 e confirme a mesma transição, sem callbacks duplicados ou salto para M02.
-4. Confirme no Verse Output as mensagens de rearmamento e `RoundBegin ready` antes da conclusão da M00.
+4. Confirme que o HUD responde à conclusão da M00 na segunda partida (os logs `[QDIAG]` de rearmamento foram removidos).

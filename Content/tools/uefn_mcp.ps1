@@ -52,8 +52,8 @@ try {
             id = 2
             method = "tools/call"
             params = @{
-                name = "describe_toolset"
-                arguments = @{ toolset_name = $Toolset }
+                name = "describe_toolsets"
+                arguments = @{ toolset_names = @($Toolset) }
             }
         } | ConvertTo-Json -Depth 5
         $res = Send-Mcp $payload $sessionId
