@@ -88,4 +88,4 @@ Depois de qualquer alteração no ciclo de vida das quests, valide duas partidas
 1. Na primeira partida, conclua a M00 e confirme exatamente uma transição M00 -> M01.
 2. Execute `StopGame` e `StartGame` sem encerrar a sessão UEFN.
 3. Conclua novamente a M00 e confirme a mesma transição, sem callbacks duplicados ou salto para M02.
-4. Confirme que o HUD responde à conclusão da M00 na segunda partida (os logs `[QDIAG]` de rearmamento foram removidos).
+4. Confirme que o HUD responde à conclusão da M00 na segunda partida.

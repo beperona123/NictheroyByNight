@@ -81,3 +81,22 @@ Este documento estabelece regras obrigatórias para qualquer agente de IA ou des
 * **Garantia de Estado Limpo em Produção:**
   * **NUNCA** deixe o mapa configurado com testes habilitados ao submeter commits ou concluir tarefas. As propriedades `DiagAutoTestQuests` e `DiagAutoSkip` no ator `Verse_Sys_QuestHUDManager` **DEVEM SEMPRE estar com valor `false`**.
 * **Documentação Detalhada:** Consulte `Content/Architecture/systems/quest_test_automation.md`.
+
+---
+
+## Documentação Viva (PT-BR)
+
+A documentação técnica fica em `Content/Architecture/` (ponto de entrada: [`INDEX.md`](Content/Architecture/INDEX.md)), em português. Exceções intencionais: `README.en.md` e `LICENSE`.
+
+| Área alterada | Documentação a atualizar |
+|---|---|
+| Quest, tracker ou binding | `Content/Architecture/quests/<ID>_*.md` e a linha do `INDEX.md` |
+| `Content/*.verse` | `Content/Architecture/scripts/<arquivo>.md` |
+| Sistemas globais e `Content/tools/` | `Content/Architecture/systems/<nome>.md` |
+| Suíte E2E | `Content/Architecture/systems/quest_test_automation.md` |
+
+- Atualize os documentos mapeados no mesmo PR da mudança.
+- Se notar divergência entre doc e código, corrija a doc junto.
+- Descreva só o estado atual: sem histórico, sem planos futuros. Planejamento vai nas issues.
+- Agrupe por domínio. Não crie um `.md` por entidade.
+- Valide com `python Content/tools/check_doc_labels.py <arquivos>` e `python Content/tools/check_doc_encoding.py <arquivos>`.
