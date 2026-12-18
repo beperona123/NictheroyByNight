@@ -54,7 +54,6 @@ global_cutscene_manager := class(creative_device):
             Players := GetPlayspace().GetPlayers()
             if (Player := Players[0], PlayerAgent := agent[Player]):
                 Sleep(DiagAutoSkipCutsceneDelay)
-                Print("DiagAutoSkipCutscene: pulando as cutscenes")
                 OnSkipPressed(PlayerAgent)
                 break
             Sleep(0.5)
@@ -72,14 +71,12 @@ global_cutscene_manager := class(creative_device):
          for(Player : GetPlayspace().GetPlayers(), PlayerAgent := agent[Player]):
             # Habilita o botão de skip apenas para este jogador
             SkipInput.Enable()
-           # Print("Jogador pode skippar a cutscene.")
 
     # Quando a cutscene acaba naturalmente
     OnExitCutscene(MaybeAgent : ?agent):void=
           for(Player : GetPlayspace().GetPlayers(), PlayerAgent := agent[Player]):
             # Desabilita o botão de skip
             SkipInput.Disable()
-           # Print("Botao de skip desativado.")
 
     # Quando o jogador aperta o botão de pular
     OnSkipPressed(Agent : agent):void=
@@ -92,10 +89,8 @@ global_cutscene_manager := class(creative_device):
 
             if(Index = 0):
                 TurnToNightCinematicDevice.Play()
-                #Print("Cutscene inicial skipada!")
             Cinematic.GoToEndAndStop()
             
         # Opcional, mas recomendado: Desregistra o jogador na hora do skip 
         # para ele não conseguir apertar o botão de novo enquanto o jogo processa o fim
         OnExitCutscene(false)
-        #Print("Cutscenes skippadas pelas sombras de Nictheroy!")

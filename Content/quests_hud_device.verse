@@ -7,7 +7,7 @@ using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Temporary/SpatialMath}
 using { /Verse.org }
 using{UserInterfaces}
-# --- CLASSE DE APOIO PARA OS TRACKERS ---
+# CLASSE DE APOIO PARA OS TRACKERS
 main_tracker_handler := class:
     Device : quest_hud_device
     NextQuestIndex : int
@@ -32,17 +32,15 @@ side_tracker_handler := class:
     var UpdateQuestCounterTrigger : ?trigger_device
 
     OnTrackerCompleted(Agent : agent):void=
-        #Print("Side Tracker Completed")
         Device.UpdateGlobalSideQuest(NextQuestIndex)
 
     OnTrackerUpdated(Agent : ?agent):void=
         CurrentValue := Tracker.GetValue()
         TargetValue := Tracker.GetTarget()
         if(CurrentValue < TargetValue):
-            #Print("Side Tracker Updated")
             Device.UpdateGlobalSideQuest(NextQuestIndex - 1)
 
-# --- GERENCIADOR DO HUD INDIVIDUAL DO JOGADOR ---
+# GERENCIADOR DO HUD INDIVIDUAL DO JOGADOR
 quest_hud := class:
     Player : player
     var RemoveHUD : logic = false
@@ -77,7 +75,6 @@ quest_hud := class:
         set QuestsWidgetSlot.ActivateMainChangeText = 1.0
         Sleep(0.1)
         set QuestsWidgetSlot.ActivateMainChangeText = 0.0
-        #Print("Player Quest updated to {QuestText}")
 
     ShowMainHUD()<suspends>:void=
         if (IsMainVisible = false):
@@ -107,7 +104,6 @@ quest_hud := class:
         set QuestsWidgetSlot.ActivateSideChangeText = 1.0
         Sleep(0.1)
         set QuestsWidgetSlot.ActivateSideChangeText = 0.0
-        #Print("Player Side Quest updated to {QuestText}")
 
     ShowSideHUD()<suspends>:void=
         if (IsSideVisible = false):
@@ -129,7 +125,7 @@ quest_hud := class:
             PlayerUI.RemoveWidget(QuestsWidgetSlot)
 
 
-# --- DEVICE PRINCIPAL DO SISTEMA ---
+# DEVICE PRINCIPAL DO SISTEMA
 quest_hud_device := class(creative_device):
 
     @editable QuestTexts : []string = array{}
@@ -182,7 +178,6 @@ quest_hud_device := class(creative_device):
     var TrackerSubscriptions : []cancelable = array{}
 
     OnBegin<override>()<suspends>:void=
-        Print("[QDIAG] QuestHud OnBegin start trackers={QuestTrackers.Length} side={SideQuestTrackers.Length}")
         GetPlayspace().PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         GetPlayspace().PlayerAddedEvent().Subscribe(OnPlayerJoined)
 
@@ -194,13 +189,10 @@ quest_hud_device := class(creative_device):
         SkipToQuestButton.InteractedWithEvent.Subscribe(OnSkipToQuestButtonPressed)
 
         InitializeHUDForAll()
-        Print("[QDIAG] QuestHud InitializeHUDForAll done players={GetPlayspace().GetPlayers().Length}")
 
-        Print("[QDIAG] OnBegin check: DiagAutoTestQuests={if (DiagAutoTestQuests?) then 1 else 0} DiagAutoSkip={if (DiagAutoSkip?) then 1 else 0}")
         if (DiagAutoSkip?):
             spawn{RunDiagAutoSkip()}
         if (DiagAutoTestQuests?):
-            Print("[QDIAG] Spawning RunDiagAutoTestQuests...")
             spawn{RunDiagAutoTestQuests()}
 
     # Tracker signal subscriptions can become stale when a new game starts inside the
@@ -217,7 +209,6 @@ quest_hud_device := class(creative_device):
             var Handler : main_tracker_handler = main_tracker_handler{Device := Self, Tracker := Tracker, UpdateQuestCounterTrigger := false, NextQuestIndex := NextIndex}
 
             if(CurrentUpdateQuestCounterTrigger := UpdateQuestCounterTrigger[Index]):
-                #Print("Subscribing to UpdateQuestCounterTrigger for Quest with index {NextIndex}")
                 set Handler.UpdateQuestCounterTrigger = option{CurrentUpdateQuestCounterTrigger}
                 CounterSubscription := CurrentUpdateQuestCounterTrigger.TriggeredEvent.Subscribe(Handler.OnTrackerUpdated)
                 set TrackerSubscriptions += array{CounterSubscription}
@@ -237,10 +228,7 @@ quest_hud_device := class(creative_device):
             CompleteSubscription := Tracker.CompleteEvent.Subscribe(Handler.OnTrackerCompleted)
             set TrackerSubscriptions += array{CompleteSubscription}
 
-        Print("[QDIAG] QuestHud tracker subscriptions rearmed previous={PreviousCount} current={TrackerSubscriptions.Length}")
-
     OnRoundBegin():void=
-        Print("[QDIAG] QuestHud RoundBegin rearming trackers and resetting HUD state")
         RearmTrackerSubscriptions()
 
         # A player can survive an in-session game restart while its old widget does not.
@@ -254,7 +242,6 @@ quest_hud_device := class(creative_device):
         set JumpTargetQuestIndex = -1
         set CurrentSideQuestIndex = 0
         InitializeHUDForAll()
-        Print("[QDIAG] QuestHud RoundBegin ready players={GetPlayspace().GetPlayers().Length}")
 
     UpdateGlobalMainQuest(NewIndex : int):void=
         # Em modo Jump: ignora updates de quests anteriores. Volta ao modo normal quando atinge ou passa da target.
@@ -314,7 +301,6 @@ quest_hud_device := class(creative_device):
                 if (set ModalSavedVisibility[Player] = (Saved(0), false)) {}
             return
 
-        #Print("Trying to Update Side Global Quest")
         if (NewText := SideQuestTexts[CurrentSideQuestIndex]):
             AllPlayers := GetPlayspace().GetPlayers()
             for(Player : AllPlayers):
@@ -340,10 +326,8 @@ quest_hud_device := class(creative_device):
             set JumpTargetQuestIndex = TargetQuestIndex
             set CurrentMainQuestIndex = TargetQuestIndex
             UpdateGlobalMainQuest(TargetQuestIndex)
-            Print("Jumped to Main Quest {TargetQuestIndex}")
 
     OnShowHudTriggered(Agent : ?agent):void=
-        Print("[QDIAG] ShowHudTrigger huds={PlayerHuds.Length} players={GetPlayspace().GetPlayers().Length}")
         # Se veio de um instigador específico, afeta apenas ele. Se não, afeta todos.
         if(PlayerAgent := Agent?, Player := player[PlayerAgent], TaskHUD := PlayerHuds[Player]):
             ShowHUDForPlayer(Player, TaskHUD)
@@ -353,19 +337,16 @@ quest_hud_device := class(creative_device):
     ShowHUDForPlayer(Player : player, TaskHUD : quest_hud):void=
         # During a modal UI only remember the request; RestoreAfterModal applies it on close.
         if (ModalSavedVisibility[Player]):
-            Print("[QDIAG] ShowHUDForPlayer adiado (modal salvo)")
             SideVisible : logic = IsSideQuestActive()
             if (set ModalSavedVisibility[Player] = (true, SideVisible)) {}
             return
-        Print("[QDIAG] ShowHUDForPlayer -> ShowMainHUD visible={if (TaskHUD.IsMainVisible?) then 1 else 0}")
         spawn{TaskHUD.ShowMainHUD()}
         if (IsSideQuestActive()?):
             spawn{TaskHUD.ShowSideHUD()}
 
-    # --- Modal UI coordination (see modal_ui_coordinator.verse) ---
+    # Modal UI coordination (see modal_ui_coordinator.verse)
 
     HideForModal(Player : player):void=
-        Print("[QDIAG] HideForModal hasHud={if (PlayerHuds[Player]) then 1 else 0}")
         # Fallback for UEFN hot reload: the Verse device instance can survive StopSession/StartSession,
         # so the updated OnBegin cannot register RoundBeginEvent until the editor itself restarts.
         # This path runs during the initial cutscene of every game and rearming is idempotent.
@@ -385,9 +366,7 @@ quest_hud_device := class(creative_device):
             spawn{TaskHUD.HideSideHUD()}
 
     RestoreAfterModal(Player : player):void=
-        Print("[QDIAG] RestoreAfterModal hasSaved={if (ModalSavedVisibility[Player]) then 1 else 0}")
         if (Saved := ModalSavedVisibility[Player]):
-            Print("[QDIAG] Restore saved main={if (Saved(0)?) then 1 else 0}")
             var NewSaved : [player]tuple(logic, logic) = map{}
             for (Key -> Value : ModalSavedVisibility, Key <> Player):
                 if (set NewSaved[Key] = Value) {}
@@ -400,7 +379,6 @@ quest_hud_device := class(creative_device):
                     spawn{TaskHUD.ShowSideHUD()}
 
     OnHideHudTriggered(Agent : ?agent):void=
-        Print("[QDIAG] HideHudTrigger")
         if(PlayerAgent := Agent?, Player := player[PlayerAgent], TaskHUD := PlayerHuds[Player]):
             spawn{TaskHUD.HideMainHUD()}
             if (IsSideQuestActive()?):
@@ -414,11 +392,9 @@ quest_hud_device := class(creative_device):
             InitializePlayerHUD(Player)
 
     InitializePlayerHUD(Player : player):void=
-        Print("[QDIAG] InitializePlayerHUD")
         if (not PlayerHuds[Player]):
             TaskHUD := quest_hud{Player := Player}
             if (set PlayerHuds[Player] = TaskHUD):
-                #Print("Task Hud do Player Settado")
                 # Busca o texto atual, se existir. Caso não exista texto configurado no array, envia vazio.
                 var InitialText : string = ""
                 if (Text := QuestTexts[CurrentMainQuestIndex]):
@@ -472,50 +448,40 @@ quest_hud_device := class(creative_device):
 
     OnSkipToQuestButtonPressed(Agent : agent):void=
         if(Player := player[Agent], TaskHUD := PlayerHuds[Player]):
-            Print("[TELEPORT_DIAG] Botao SkipToQuestButton pressionado!")
             set CurrentMainQuestIndex = QuestToSkipTo
             TargetLoc := FromVector3(TeleportLocationToSkipTo)
-            Print("[TELEPORT_DIAG] Destino do botao: X={TargetLoc.X}, Y={TargetLoc.Y}, Z={TargetLoc.Z}")
             spawn{SkipThenTeleport(CurrentMainQuestIndex, TargetLoc)}
 
     # Mesmo efeito do botão, disparado sozinho quando o primeiro jogador já tem HUD.
     RunDiagAutoSkip()<suspends>:void=
-        Print("[TELEPORT_DIAG] [AUTO_SKIP] Aguardando jogador com HUD para iniciar skip...")
         loop:
             Players := GetPlayspace().GetPlayers()
             if (Player := Players[0]):
                 if (not PlayerHuds[Player]):
                     InitializePlayerHUD(Player)
                 if (PlayerHuds[Player]):
-                    Print("[TELEPORT_DIAG] [AUTO_SKIP] Jogador com HUD pronto. Aguardando delay configurado de {DiagAutoSkipDelay}s...")
                     break
             Sleep(0.5)
         Sleep(DiagAutoSkipDelay)
         RawLoc := if (DiagAutoSkipLocation.Forward = 0.0, DiagAutoSkipLocation.Left = 0.0) then TeleportLocationToSkipTo else DiagAutoSkipLocation
         TargetPos := FromVector3(RawLoc)
-        Print("[TELEPORT_DIAG] [AUTO_SKIP] Disparando skip para Quest {QuestToSkipTo}. Coordenadas brutas: Fwd={RawLoc.Forward}, Left={RawLoc.Left}, Up={RawLoc.Up}")
-        Print("[TELEPORT_DIAG] [AUTO_SKIP] Coordenadas convertidas para vector3: X={TargetPos.X}, Y={TargetPos.Y}, Z={TargetPos.Z}")
         set CurrentMainQuestIndex = QuestToSkipTo
         SkipThenTeleport(CurrentMainQuestIndex, TargetPos)
 
     # Teleporta só depois de completar os trackers: se o jogador chegar antes,
     # entra em mutator zones que ainda não foram habilitadas pela quest anterior.
     SkipThenTeleport(QuestIndex : int, Location : vector3)<suspends>:void=
-        Print("[TELEPORT_DIAG] SkipThenTeleport iniciado para Quest {QuestIndex}. Destino: ({Location.X}, {Location.Y}, {Location.Z})")
         SkipTrackersToQuest(QuestIndex)
-        Print("[TELEPORT_DIAG] Trackers anteriores concluidos com sucesso. Chamando TeleportAllPlayers...")
         TeleportAllPlayers(Location)
 
     SkipTrackersToQuest(QuestIndex : int)<suspends>:void=
         AllPlayers := GetPlayspace().GetPlayers()
-        Print("[TELEPORT_DIAG] Iniciando conclusao em cadeia de 0 ate {QuestIndex - 1} para {AllPlayers.Length} jogador(es)...")
 
         # Concede a tocha oficial ao jogador se o TorchManager estiver configurado
         if (TM := TorchManager?):
             for(Player : AllPlayers, PlayerAgent := agent[Player]):
                 TM.RestoreAfterModal(PlayerAgent)
                 TM.GrantNormalTorch(PlayerAgent)
-                Print("[TELEPORT_DIAG] Tocha oficial concedida via TorchManager!")
 
         # Completa os trackers ANTERIORES à quest alvo, deixando a quest alvo ativa.
         # AssignToAll antes do Complete: alguns trackers só são atribuídos por cutscenes
@@ -524,19 +490,15 @@ quest_hud_device := class(creative_device):
             Tracker.AssignToAll()
             for(Player : AllPlayers, PlayerAgent := agent[Player]):
                 Tracker.Complete(PlayerAgent)
-            if (Index = 0 or Index = 20 or Index = 41):
-                Print("[TELEPORT_DIAG] Tracker pulado ate quest {Index}...")
             Sleep(0.1)
 
         # Garante que a quest alvo fique atribuída e com o texto correto no HUD.
         if (TargetTracker := QuestTrackers[QuestIndex]):
             TargetTracker.AssignToAll()
         UpdateGlobalMainQuest(QuestIndex)
-        Print("[TELEPORT_DIAG] Quest alvo {QuestIndex} atribuida e HUD atualizado!")
 
     TeleportAllPlayers(Location : vector3)<suspends>:void=
         AllPlayers := GetPlayspace().GetPlayers()
-        Print("[TELEPORT_DIAG] TeleportAllPlayers chamado para {AllPlayers.Length} jogador(es). Alvo: ({Location.X}, {Location.Y}, {Location.Z})")
         for(Player : AllPlayers, PlayerAgent := agent[Player]):
             RestoreAfterModal(Player)
             ShowHUDForAll()
@@ -544,13 +506,9 @@ quest_hud_device := class(creative_device):
                 TM.RestoreAfterModal(PlayerAgent)
             if(AgentChar := PlayerAgent.GetFortCharacter[]):
                 PrePos := AgentChar.GetTransform().Translation
-                Print("[TELEPORT_DIAG] Posicao ANTES do teleporte: ({PrePos.X}, {PrePos.Y}, {PrePos.Z})")
                 TryTeleportUpward(AgentChar, Location)
                 Sleep(0.3)
                 PostPos := AgentChar.GetTransform().Translation
-                Print("[TELEPORT_DIAG] Posicao IMEDIATAMENTE APOS teleporte: ({PostPos.X}, {PostPos.Y}, {PostPos.Z})")
-            else:
-                Print("[TELEPORT_DIAG] ERRO: FortCharacter nao encontrado para o jogador!")
 
         # Verificação e reforço de segurança 1.5s depois
         Sleep(1.5)
@@ -565,13 +523,10 @@ quest_hud_device := class(creative_device):
                 Dy := CurPos.Y - Location.Y
                 Dz := CurPos.Z - Location.Z
                 Dist := Sqrt(Dx * Dx + Dy * Dy + Dz * Dz)
-                Print("[TELEPORT_DIAG] Verificacao de estabilidade: Posicao atual ({CurPos.X}, {CurPos.Y}, {CurPos.Z}), Distancia ao alvo = {Dist} cm")
                 if (Dist > 1000.0):
-                    Print("[TELEPORT_DIAG] AVISO: Jogador ainda distante do alvo ({Dist} cm)! Executando teleporte de reforco...")
                     TryTeleportUpward(AgentChar, Location)
                     Sleep(0.3)
                     FinalPos := AgentChar.GetTransform().Translation
-                    Print("[TELEPORT_DIAG] Posicao apos reforco: ({FinalPos.X}, {FinalPos.Y}, {FinalPos.Z})")
 
     # Tenta o teleporte; se algo colidir no destino, sobe 10 unidades e tenta de novo.
     TryTeleportUpward(AgentChar : fort_character, Location : vector3):void=
@@ -583,16 +538,14 @@ quest_hud_device := class(creative_device):
         loop:
             TryPos := vector3{X := Location.X, Y := Location.Y, Z := Location.Z + Offset}
             if(AgentChar.TeleportTo[TryPos, Rotation]):
-                Print("[TELEPORT_DIAG] [SUCESSO] TeleportTo CONCLUIDO na tentativa {Attempt}! Offset Z={Offset}. Posicao alcancada: ({TryPos.X}, {TryPos.Y}, {TryPos.Z})")
                 break
             set Attempt += 1
             if(Attempt >= MaxAttempts):
-                Print("[TELEPORT_DIAG] [FALHA] TeleportTo FALHOU apos {Attempt} tentativas! Tentou ate Z={Location.Z + Offset}")
                 break
             set Offset += StepUp
             
             
-    # --- ROTINA DE TESTE AUTOMATIZADO END-TO-END VIA MCP ---
+    # ROTINA DE TESTE AUTOMATIZADO END-TO-END VIA MCP
 
     RunDiagAutoTestQuests()<suspends>:void=
         loop:

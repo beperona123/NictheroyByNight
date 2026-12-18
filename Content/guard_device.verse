@@ -132,7 +132,7 @@ guard_device := class(creative_device):
     var FallRecoveries : int = 0
     StopEvent : event() = event(){}
 
-    # --- estado só do diagnóstico ---
+    # estado só do diagnóstico
     OnBegin<override>()<suspends>:void =
         if (DiagNavigationRoutes?):
             Sleep(17.0)
@@ -206,7 +206,7 @@ guard_device := class(creative_device):
         if (M := Manager?):
             M.CancelGuardStun(Agent)
 
-    # --- CICLO DE VIDA ---
+    # CICLO DE VIDA
 
     # Teleporta para Base + Z, subindo de 10 em 10 cm até MaxUp. Retorna o deslocamento que funcionou.
     TryTeleportUp(Char : fort_character, Base : vector3, Rot : rotation, MaxUp : float):?float =
@@ -216,12 +216,7 @@ guard_device := class(creative_device):
     # o TeleportTo põe no lugar certo. Por isso todo guarda é levado ao ponto de spawn logo depois de nascer.
     PlaceAtSpawn(Agent : agent, SpawnT : transform):void =
         if (Char := Agent.GetFortCharacter[]):
-            Before := Char.GetTransform().Translation
             MaybeOffset := TryTeleportUp(Char, SpawnT.Translation, SpawnT.Rotation, 150.0)
-            if (Offset := MaybeOffset?):
-                Log("teleportado para o ponto de spawn (+{F0(Offset)}) | o SpawnAt tinha posto em {V0(Before)}")
-            else:
-                Log("ERRO: TeleportTo para o ponto de spawn falhou; ficou em {V0(Before)}")
 
     Activate()<suspends>:void =
         Despawn()
@@ -245,7 +240,6 @@ guard_device := class(creative_device):
         if (Agent := MaybeAgent?):
             set GuardAgent = option{Agent}
             PlaceAtSpawn(Agent, SpawnTransform)
-            Log("spawnado (rotina {RoutineIndex}) | alvo do spawn {V0(SpawnTransform.Translation)} | spawner em {V0(Spawner.GetTransform().Translation)}")
             if (DiagNavigationRoutes?):
                 spawn{RunGuardRouteTest(Agent)}
             else if (DiagPropTest?):
@@ -261,8 +255,6 @@ guard_device := class(creative_device):
                 spawn{RunGuard(Agent, MyGen)}
             if (DiagFall?):
                 spawn{FallMonitor(Agent, MyGen)}
-        else:
-            Log("ERRO: SpawnAt falhou (spawner sem CD ou no limite)")
 
     # Diagnóstico do spawn: onde o NPC realmente está logo depois de nascer, e um "batimento"
     # periódico de posição enquanto esta geração do guarda estiver viva.
@@ -295,7 +287,6 @@ guard_device := class(creative_device):
                 RunNpcRouteTest(C, GuardName, DiagRoutePoints, DiagRouteRepeats, DiagRouteWalk, DiagRouteSpeed)
 
     Despawn():void =
-        Log("Despawn: DespawnAll no spawner em {V0(Spawner.GetTransform().Translation)} (mata QUALQUER NPC desse spawner)")
         set Generation += 1
         StopEvent.Signal()
         EndChase()
@@ -324,7 +315,6 @@ guard_device := class(creative_device):
             BrainLoop(Agent)
         # Saiu sem Stop/Freeze: o NPC morreu ou sumiu.
         if (Gen = Generation, not Frozen?):
-            Log("NPC inativo; respawnando em 2 s")
             Sleep(2.0)
             if (Gen = Generation, not Frozen?):
                 Activate()
@@ -337,7 +327,7 @@ guard_device := class(creative_device):
             set Moving = false
             Chase(Agent)
 
-    # --- PATRULHA ---
+    # PATRULHA
 
     GetWaypoint(R : int, W : int)<transacts><decides>:ai_patrol_path_device =
         Routines[R].Waypoints[W]
@@ -361,9 +351,7 @@ guard_device := class(creative_device):
                 if (WaypointIndex >= Routine.Waypoints.Length):
                     set RoutineIndex = PickRoutine()
                     set WaypointIndex = 0
-                    Log("nova rotina: {RoutineIndex}")
             else:
-                Log("ERRO: sem waypoints válidos; parado")
                 set RoutineIndex = PickRoutine()
                 set WaypointIndex = 0
                 Sleep(3.0)
@@ -392,7 +380,6 @@ guard_device := class(creative_device):
                 Sleep(0.1)
             # Caiu pelo piso indo para este waypoint: tentar de novo repetiria a mesma borda.
             if (FallRecoveries <> FallsAtStart):
-                Log("pulando waypoint {WaypointIndex} (caiu pelo piso indo para ele)")
                 break
             if (Char := Agent.GetFortCharacter[], Nav := Char.GetNavigatable[]):
                 Here := Char.GetTransform().Translation
@@ -422,9 +409,7 @@ guard_device := class(creative_device):
                 # Stun não conta como tentativa falha (não pula waypoint por causa da tocha).
                 if (not GotStunned?):
                     set Attempt += 1
-                    Log("waypoint {WaypointIndex}: tentativa {Attempt} falhou ({ResultName}), dist {F0(DistanceXY(Char.GetTransform().Translation, Target))} | guarda {CharState(Char)} | alvo {V0(Target)}")
                     if (Attempt >= 3):
-                        Log("pulando waypoint {WaypointIndex} ({ResultName})")
                         break
                     # Espera a detecção de queda (0,2 s por amostra) antes da próxima tentativa.
                     Sleep(0.8)
@@ -442,7 +427,7 @@ guard_device := class(creative_device):
         else:
             Sleep(WaitTime)
 
-    # --- VISÃO ---
+    # VISÃO
 
     VisionFollowLoop(Agent : agent)<suspends>:void =
         loop:
@@ -453,7 +438,6 @@ guard_device := class(creative_device):
                     set VisionFailLogged = false
                 else if (not VisionFailLogged?):
                     set VisionFailLogged = true
-                    Log("ERRO: Vision.TeleportTo falhou em {V0(Pos)} (teto baixo? VisionUpOffset {F0(VisionUpOffset)})")
             Sleep(0.1)
 
     TargetIsHidden(Target : agent)<transacts>:logic =
@@ -502,7 +486,7 @@ guard_device := class(creative_device):
                 set ChaseTarget = option{Target}
                 return
 
-    # --- PERSEGUIÇÃO ---
+    # PERSEGUIÇÃO
 
     BeginChase():void =
         if (not Chasing?):
@@ -563,14 +547,11 @@ guard_device := class(creative_device):
             else:
                 set NavOk += 1
                 set ConsecutiveFails = 0
-            if (Failed?, Name <> LastNavResultName):
-                Log("chase nav ({Kind}): {Name}; dist ao emitir {IssueDist} (renovando)")
             set LastNavResultName = Name
 
     Chase(Agent : agent)<suspends>:void =
         if (Initial := ChaseTarget?):
             BeginChase()
-            Log("perseguindo")
             set GiveUpChase = false
             set ChaseNavDone = true
             var Target : agent = Initial
@@ -599,7 +580,6 @@ guard_device := class(creative_device):
 
             loop:
                 if (GiveUpChase?):
-                    Log("desistiu (teleporte de destravamento); pausa de {ChaseCooldownAfterTeleport} s")
                     set ChaseCooldownUntil = GetSimulationElapsedTime() + ChaseCooldownAfterTeleport
                     break
                 if:
@@ -626,21 +606,18 @@ guard_device := class(creative_device):
                         set HidWhileSeen = logic{Now - LastSeen <= 0.5}
                     set WasHidden = IsHidden
                     if (IsHidden?, HidWhileSeen?, Dist <= HidingEjectDistance, M := Manager?, P := player[Target]):
-                        Log("ejetando do esconderijo")
                         M.EjectPlayer(P)
                         set HidWhileSeen = false
                         set LastSeen = Now
 
                     # Pegou: encostado e visto há pouco. De muito perto o cone pode falhar (jogador ao lado).
                     if (Dist <= CatchDistance, Now - LastSeen <= 1.0, not IsHidden?, M := Manager?):
-                        Log("PEGOU o jogador")
                         Nav.StopNavigation()
                         M.ReportCatch(Self)
                         StopEvent.Await()
 
                     # Desistir: longe demais ou sem ver por LoseSightTime.
                     if (Dist > LoseDistance or Now - LastSeen > LoseSightTime):
-                        Log("perdeu o alvo")
                         break
 
                     # Ordens de navegação (Blocked/Unreachable nunca fazem desistir; só renova a ordem).
@@ -668,7 +645,6 @@ guard_device := class(creative_device):
                     # Troca para outro jogador visto mais perto.
                     if (Other := FindVisiblePlayer(Char)?, Other <> Target, OtherChar := Other.GetFortCharacter[]):
                         if (Distance(GuardPos, OtherChar.GetTransform().Translation) < Dist):
-                            Log("trocou de alvo")
                             set Target = Other
                             set ChaseTarget = option{Other}
                             set LastSeen = Now
@@ -681,7 +657,6 @@ guard_device := class(creative_device):
                     set Following = false
                     set LastSeen = GetSimulationElapsedTime()
                 else:
-                    Log("alvo saiu/inativo")
                     break
                 Sleep(0.15)
 
@@ -694,7 +669,7 @@ guard_device := class(creative_device):
             if (Char := Agent.GetFortCharacter[], Nav := Char.GetNavigatable[]):
                 Nav.StopNavigation()
 
-    # --- DESTRAVAMENTO (teleporte com fumaça) ---
+    # DESTRAVAMENTO (teleporte com fumaça)
 
     # Tempo parado que dispara o teleporte: nunca menor que a maior parada planejada (pausa no waypoint,
     # espera onde viu o jogador por último) + 3 s, para essas paradas não dispararem o teleporte.
@@ -743,7 +718,6 @@ guard_device := class(creative_device):
                             Motion.Reset()
                         if (Confined?):
                             set StuckFor = 6.0
-                            Log("RECOVERY movimento confinado por 6 s")
                         if (Chasing? and not ChaseWantsMove?):
                             set Anchor = Pos
                             set StuckFor = 0.0
@@ -758,9 +732,7 @@ guard_device := class(creative_device):
                                 set ChaseNavDone = true
                                 if (Nav := Char.GetNavigatable[]):
                                     Nav.StopNavigation()
-                                Log("RECOVERY replan after 2s without movement")
                             if (StuckFor >= StuckLimit()):
-                                Log("parado há {F2(StuckFor)}s (andou menos de {F0(StuckMoveThreshold)} cm) em {V0(Pos)}")
                                 set StuckFor = 0.0
                                 TeleportUnstuck(Agent)
                                 if (C3 := Agent.GetFortCharacter[]):
@@ -780,13 +752,9 @@ guard_device := class(creative_device):
                     Nav.StopNavigation()
                 MaybeOffset := TryTeleportUp(Char, Safe, Char.GetTransform().Rotation, 150.0)
                 set Teleporting = false
-                if (MaybeOffset?):
-                    Log("CAIU pelo piso em {V0(FallPos)} ({F0(Drop)} cm abaixo do chão; queda {FallRecoveries}); voltou para {V0(Safe)}")
-                else:
-                    Log("CAIU pelo piso em {V0(FallPos)} (queda {FallRecoveries}); volta para {V0(Safe)} falhou, usando waypoint")
+                if (not MaybeOffset?):
                     TeleportUnstuck(Agent)
             else:
-                Log("CAIU pelo piso em {V0(FallPos)} (queda {FallRecoveries}); sem ponto seguro, usando waypoint")
                 TeleportUnstuck(Agent)
             # Repeated falls request a waypoint recovery without abandoning the chase.
             Now := GetSimulationElapsedTime()
@@ -825,7 +793,6 @@ guard_device := class(creative_device):
         if (Char := Agent.GetFortCharacter[]):
             From := Char.GetTransform().Translation
             if (WP := FindUnstuckWaypoint(From)?):
-                Log("travado; teleportando para o waypoint {WaypointIndex}")
                 Dest := WP.GetTransform()
                 set Teleporting = true
                 set ChaseNavId += 1
@@ -840,19 +807,14 @@ guard_device := class(creative_device):
                 MaybeOffset := TryTeleportUp(Char, Dest.Translation, Dest.Rotation, 150.0)
                 if (MaybeOffset?):
                     spawn{FireVFX(TeleportVFXIn, Dest.Translation)}
-                else:
-                    Log("ERRO: TeleportTo falhou")
                 Sleep(0.3)
                 Char.Show()
                 Char.ReleaseFromStasis()
                 set Teleporting = false
                 if (Chasing?):
                     set ChaseNavDone = true
-                    Log("RECOVERY completed; continuing chase")
-            else:
-                Log("travado, mas sem waypoint livre para teleporte")
 
-    # --- DIAGNÓSTICO DE SPAWN/NAVEGAÇÃO (DiagNavProbe / DiagTour) ---
+    # DIAGNÓSTICO DE SPAWN/NAVEGAÇÃO (DiagNavProbe / DiagTour)
     # Só coleta evidência: não patrulha, não vê, não persegue e não captura.
 
     PLog(Msg : string):void =
@@ -1039,7 +1001,7 @@ guard_device := class(creative_device):
                     PLog("P5 ERRO: SpawnAt falhou (spawner no limite?)")
         PLog("FIM")
 
-    # --- DIAGNÓSTICO DE ALCANCE (DiagReachMap) ---
+    # DIAGNÓSTICO DE ALCANCE (DiagReachMap)
 
     ReachLog(Msg : string):void =
         Print("[REACH][{GuardName}] {Msg}", ?Duration := 0.0)
@@ -1189,7 +1151,7 @@ guard_device := class(creative_device):
         else:
             ReachLog("ERRO: sem fort_character/navigatable")
 
-    # --- DIAGNÓSTICO DE MÓVEL (DiagPropTest) ---
+    # DIAGNÓSTICO DE MÓVEL (DiagPropTest)
 
     PropLog(Msg : string):void =
         Print("[PROP][{GuardName}] {Msg}", ?Duration := 0.0)

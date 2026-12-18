@@ -10,9 +10,7 @@ verified_leaderboard_device := class(creative_device):
     LeaderboardEntity : entity = entity{}
 
 
-    # ============================================================
     # RANKING MANUAL
-    # ============================================================
 
     @editable
     RankNames : []string = array{
@@ -74,8 +72,3 @@ verified_leaderboard_device := class(creative_device):
 
             set Board.LeaderboardTimesMessage =
                 TextToMessage(TimesText)
-
-            Print("LEADERBOARD: atualizado.")
-
-        else:
-            Print("LEADERBOARD: entidade configurada não é WBP_VerifiedLeaderboard.")

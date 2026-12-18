@@ -9,9 +9,7 @@ using { /Verse.org/Colors }
 using { UserInterfaces }
 
 
-# =========================================================
 # PICKUP
-# =========================================================
 
 pickable_torch := class<concrete>:
     @editable
@@ -29,9 +27,7 @@ torch_pickup_handler := class:
         Manager.OnTorchButtonInteracted(Agent, Pickable)
 
 
-# =========================================================
 # STATES
-# =========================================================
 
 torch_enemy_state := class:
     var IsActive : logic = true
@@ -66,15 +62,11 @@ torch_player_state := class:
     var HasSeenDrainMessage : logic = false
 
 
-# =========================================================
 # MANAGER
-# =========================================================
 
 torch_manager_device := class(creative_device):
 
-    # -----------------------------------------------------
     # REFERENCES
-    # -----------------------------------------------------
 
     @editable
     TorchInput : input_trigger_device = input_trigger_device{}
@@ -103,10 +95,8 @@ torch_manager_device := class(creative_device):
     TorchQuestIndex : int = 0
 
 
-    # -----------------------------------------------------
     # LIGHT TRACKING
     # Same pattern used by flashlight_manager.
-    # -----------------------------------------------------
 
     @editable
     TorchOffset : vector3 =
@@ -117,9 +107,7 @@ torch_manager_device := class(creative_device):
         }
 
 
-    # -----------------------------------------------------
     # FUEL
-    # -----------------------------------------------------
 
     @editable
     NormalFuel : float = 180.0
@@ -140,11 +128,9 @@ torch_manager_device := class(creative_device):
     EffectTick : float = 0.25
 
 
-    # -----------------------------------------------------
     # STUN AREA
     # Values are in centimeters.
     # 250 = 2.5 meters.
-    # -----------------------------------------------------
 
     @editable
     NormalStunRange : float = 400.0
@@ -184,10 +170,6 @@ torch_manager_device := class(creative_device):
     @editable
     StunFlashDuration : float = 1.0
 
-    # DEBUG: loga no Output Log toda chamada de TurnOn/DimLight/UndimLight da tocha.
-    @editable
-    DebugTorchLightLogs : logic = true
-
     # DEBUG: ao acender, alterna UNDIM/DIM 3 vezes (1 s cada) para comparar o brilho a olho.
     @editable
     DebugDimTest : logic = false
@@ -196,10 +178,8 @@ torch_manager_device := class(creative_device):
     @editable
     StunScreamPlayers : []audio_player_device = array{}
 
-    # -----------------------------------------------------
     # TOCHA NORMAL (tipo 0): stun -> brilho -> apaga -> recarga
     # As tochas da loja não usam isto.
-    # -----------------------------------------------------
 
     # Segundos de recarga, contados depois do brilho (quando a tocha apaga); a barra sobe nesse tempo.
     @editable
@@ -224,9 +204,7 @@ torch_manager_device := class(creative_device):
     IncendiaryDamagePerSecond : float = 30.0
 
 
-    # -----------------------------------------------------
     # UI
-    # -----------------------------------------------------
 
     @editable
     FuelBarWidth : float = 300.0
@@ -242,9 +220,7 @@ torch_manager_device := class(creative_device):
     FuelBarBottomMargin : float = 140.0
 
 
-    # -----------------------------------------------------
     # RUNTIME STATE
-    # -----------------------------------------------------
 
     var PlayerStates : [agent]torch_player_state = map{}
     var EnemyStates : [agent]torch_enemy_state = map{}
@@ -276,9 +252,7 @@ torch_manager_device := class(creative_device):
             set State.IsStunned = false
 
 
-    # =====================================================
     # BEGIN
-    # =====================================================
 
     OnBegin<override>()<suspends> : void =
 
@@ -287,8 +261,6 @@ torch_manager_device := class(creative_device):
         for (Light : TorchLights):
             Light.DimLight()
             Light.TurnOff()
-
-        TorchLightLog("OnBegin: DimLight + TurnOff em {TorchLights.Length} luzes")
 
         for (Pickable : NormalTorchPickups):
             Handler :=
@@ -317,12 +289,7 @@ torch_manager_device := class(creative_device):
         Sleep(1.0)
         UpdateTorchQuest()
 
-        Print("TORCH QUEST: target configured.")
-
-
-    # =====================================================
     # ENEMIES
-    # =====================================================
     CountTorchForQuest(Agent : agent) : void =
 
         if (State := PlayerStates[Agent]):
@@ -333,15 +300,10 @@ torch_manager_device := class(creative_device):
 
                 UpdateTorchQuest()
 
-                Print("TORCH QUEST: pickup counted.")
-
-
-    # =====================================================
     # TORCH QUEST (Mission0)
     # Target = players in the session, value = how many of
     # them already picked up a torch. Recomputed on every
     # pickup, join and leave, then pushed to the quest HUD.
-    # =====================================================
 
     UpdateTorchQuest() : void =
 
@@ -378,9 +340,6 @@ torch_manager_device := class(creative_device):
             if (QH := QuestHud?):
                 QH.RefreshMainQuest(TorchQuestIndex)
 
-        Print("TORCH QUEST: {CollectedCount}/{Target}")
-
-
     OnTorchQuestCompleted(Agent : agent) : void =
         set TorchQuestDone = true
         DisableAllTorchPickups()
@@ -390,8 +349,6 @@ torch_manager_device := class(creative_device):
     DisableAllTorchPickups() : void =
         for (Pickable : NormalTorchPickups):
             Pickable.Button.Disable()
-        Print("TORCH QUEST: all torch pickup buttons disabled.")
-
 
     OnPlayerCountChanged(Player : player) : void =
         spawn{DelayedTorchQuestUpdate()}
@@ -428,9 +385,7 @@ torch_manager_device := class(creative_device):
                 set EnemyState.IsStunned = false
 
 
-    # =====================================================
     # PLAYER STATE / LIGHT ALLOCATION
-    # =====================================================
 
     EnsurePlayerState(Agent : agent) : void =
 
@@ -469,12 +424,10 @@ torch_manager_device := class(creative_device):
             set UnusedTorchLights = NewArray
 
 
-    # =====================================================
     # PICKUP
     # Mirrors flashlight_manager:
     # hide pickup prop, allocate a real light, turn it on,
     # register input and start tracking.
-    # =====================================================
 
     OnTorchButtonInteracted(
         Agent : agent,
@@ -486,7 +439,6 @@ torch_manager_device := class(creative_device):
         if (State := PlayerStates[Agent]):
 
             if (State.HasTorch = true):
-                Print("TORCH: player already has a torch.")
                 AlreadyHasTorchHUDMessage.Show(Agent, AlreadyHasTorchText)
                 return
 
@@ -507,7 +459,6 @@ torch_manager_device := class(creative_device):
 
                 Light.TurnOn()
                 Light.DimLight()
-                TorchLightLog("pickup: TurnOn + DimLight")
 
                 if (DebugDimTest?):
                     spawn{RunDimTest(Agent, Light)}
@@ -530,20 +481,10 @@ torch_manager_device := class(creative_device):
                 if (State.IsTorchOn = true):
                     StartUseLoopIfNeeded(Agent)
 
-                Print("TORCH: pickup OK, light allocated.")
-
-            else:
-                Print("TORCH ERROR: no light available. Fill TorchLights in the device.")
-
-
-    # =====================================================
     # PUBLIC GRANTS
     # Kept so existing scripts do not break.
-    # =====================================================
 
-    # =====================================================
     # PUBLIC GRANTS
-    # =====================================================
 
     GrantNormalTorch<public>(Agent : agent) : void =
         GrantTorch(
@@ -619,7 +560,6 @@ torch_manager_device := class(creative_device):
 
             Light.TurnOn()
             Light.DimLight()
-            TorchLightLog("grant tipo {TorchType}: TurnOn + DimLight")
 
             CreateTorchUI(Agent)
             UpdateTorchUI(Agent)
@@ -639,11 +579,6 @@ torch_manager_device := class(creative_device):
             if (State.IsTorchOn = true):
                 StartUseLoopIfNeeded(Agent)
 
-            Print("TORCH: special torch granted.")
-
-        else:
-            Print("TORCH ERROR: GrantTorch failed because no TorchLight is available.")
-
     UpgradeToBetterTorch<public>(Agent : agent) : void =
 
         if (
@@ -659,12 +594,7 @@ torch_manager_device := class(creative_device):
 
             UpdateTorchUI(Agent)
 
-            Print("TORCH: upgraded to Better Torch.")
-
-
-    # =====================================================
     # INPUT / MODAL COMPATIBILITY
-    # =====================================================
 
     HasTorchEquipped<public>(Agent : agent)<transacts> : logic =
 
@@ -762,16 +692,9 @@ torch_manager_device := class(creative_device):
                 StartUseLoopIfNeeded(Agent)
 
 
-    # =====================================================
     # TOGGLE
-    # =====================================================
 
     ToggleTorch(Agent : agent) : void =
-
-        if (State := PlayerStates[Agent]):
-            TorchLightLog("F recebido: HasTorch={YesNo(State.HasTorch)} IsTorchOn={YesNo(State.IsTorchOn)} Fuel={State.FuelRemaining} Recharging={YesNo(State.IsRecharging)}")
-        else:
-            TorchLightLog("F recebido: jogador sem estado de tocha")
 
         if (
             State := PlayerStates[Agent],
@@ -787,7 +710,6 @@ torch_manager_device := class(creative_device):
 
                 Light.TurnOff()
                 Light.DimLight()
-                TorchLightLog("toggle: TurnOff + DimLight")
 
             else:
 
@@ -795,7 +717,6 @@ torch_manager_device := class(creative_device):
 
                 Light.TurnOn()
                 Light.DimLight()
-                TorchLightLog("toggle: TurnOn + DimLight")
 
                 if (DebugDimTest?):
                     spawn{RunDimTest(Agent, Light)}
@@ -812,11 +733,9 @@ torch_manager_device := class(creative_device):
                 spawn{TorchUseLoop(Agent)}
 
 
-    # =====================================================
     # TRACKING
     # Deliberately mirrors flashlight_manager's successful
     # tracking pattern.
-    # =====================================================
 
     # Sobrevive a mortes: depois de eliminado, espera o respawn e volta a seguir o jogador.
     # (Antes encerrava na morte e a luz ficava parada onde o jogador morreu ao reacender.)
@@ -836,9 +755,7 @@ torch_manager_device := class(creative_device):
 
                 race:
 
-                    # -----------------------------------------
                     # FOLLOW PLAYER WHILE ALIVE
-                    # -----------------------------------------
 
                     loop:
                         Sleep(0.0)
@@ -870,9 +787,7 @@ torch_manager_device := class(creative_device):
                             )
 
 
-                    # -----------------------------------------
                     # PLAYER DEATH
-                    # -----------------------------------------
 
                     block:
                         FortCharacter.EliminatedEvent().Await()
@@ -889,8 +804,6 @@ torch_manager_device := class(creative_device):
                     set PlayerState.IsTorchOn = false
                     set PlayerState.IsUseLoopRunning = false
 
-                TorchLightLog("morte: luz apagada, aguardando respawn")
-
             # Morto (ou ainda não spawnado): espera o personagem voltar.
             Sleep(0.1)
 
@@ -900,9 +813,7 @@ torch_manager_device := class(creative_device):
             set PlayerState.IsTracking = false
 
 
-    # =====================================================
     # FUEL + STUN AREA
-    # =====================================================
 
     TorchUseLoop(Agent : agent)<suspends> : void =
 
@@ -924,9 +835,7 @@ torch_manager_device := class(creative_device):
                     PlayerChar.IsActive[]
                 ):
 
-                    # ==========================================
                     # TOCHA SAGRADA
-                    # ==========================================
 
                     if (State.TorchType = 2):
 
@@ -936,10 +845,8 @@ torch_manager_device := class(creative_device):
                         )
 
 
-                    # ==========================================
                     # STUN
                     # Continua funcionando inclusive na normal.
-                    # ==========================================
 
                     ApplyTorchStunArea(
                         Agent,
@@ -948,12 +855,10 @@ torch_manager_device := class(creative_device):
                     )
 
 
-                    # ==========================================
                     # COMBUSTÍVEL
                     #
                     # TorchType 0 = NORMAL = INFINITA
                     # Tipos 1, 2, 3, 4 = gastam combustível
-                    # ==========================================
 
                     if (State.TorchType <> 0):
 
@@ -1123,11 +1028,6 @@ torch_manager_device := class(creative_device):
         if (Value?) then "sim" else "não"
 
 
-    TorchLightLog(Msg : string) : void =
-        if (DebugTorchLightLogs?):
-            Print("[TorchLight t={GetSimulationElapsedTime()}] {Msg}", ?Duration := 0.0)
-
-
     RunDimTest(Agent : agent, Light : customizable_light_device)<suspends> : void =
 
         for (Cycle := 1..3):
@@ -1136,14 +1036,11 @@ torch_manager_device := class(creative_device):
             if (State := PlayerStates[Agent], State.IsTorchOn = false):
                 return
             Light.UndimLight()
-            TorchLightLog("DIM TEST {Cycle}/3: UndimLight (deveria ficar MAIS FORTE)")
 
             Sleep(1.0)
             if (State := PlayerStates[Agent], State.IsTorchOn = false):
                 return
             Light.DimLight()
-            TorchLightLog("DIM TEST {Cycle}/3: DimLight (deveria ficar MAIS FRACA)")
-
 
     # Jogador com tocha acesa (fora de recarga) mais próximo do inimigo e dentro do alcance da própria tocha.
     FindClosestLitTorchOwner(EnemyPos : vector3)<transacts> : ?agent =
@@ -1171,9 +1068,7 @@ torch_manager_device := class(creative_device):
         return Best
 
 
-    # =====================================================
     # TOCHA NORMAL: BRILHO -> APAGA -> RECARGA
-    # =====================================================
 
     RechargeBasicTorch(Agent : agent, Gen : int)<suspends> : void =
 
@@ -1184,7 +1079,6 @@ torch_manager_device := class(creative_device):
 
             # Brilho forte (o stun já aconteceu) e apaga.
             Light.UndimLight()
-            TorchLightLog("stun (normal): UndimLight (brilho)")
 
             Sleep(StunFlashDuration)
 
@@ -1194,11 +1088,9 @@ torch_manager_device := class(creative_device):
 
             Light.DimLight()
             Light.TurnOff()
-            TorchLightLog("stun (normal): DimLight + TurnOff (recarga)")
 
             if (State.HasSeenDrainMessage = false):
                 set State.HasSeenDrainMessage = true
-                Print("[HUDMSG_DIAG] torch: DrainHUDMessage.Show")
                 DrainHUDMessage.Show(Agent, TorchDrainedText)
 
             # Só agora aparece a barra, subindo do zero.
@@ -1233,9 +1125,6 @@ torch_manager_device := class(creative_device):
             ):
                 TorchInput.Register(Agent)
 
-            Print("TORCH: normal torch recharged.")
-
-
     # Tira o dim da tocha do jogador por StunFlashDuration e volta ao dim.
     FlashTorchLight(Agent : agent)<suspends> : void =
 
@@ -1249,7 +1138,6 @@ torch_manager_device := class(creative_device):
             if (set FlashGenerations[Agent] = MyGen) {}
 
             Light.UndimLight()
-            TorchLightLog("stun (loja): UndimLight (brilho)")
 
             Sleep(StunFlashDuration)
 
@@ -1261,7 +1149,6 @@ torch_manager_device := class(creative_device):
                 State.IsTorchOn = true
             ):
                 Light.DimLight()
-                TorchLightLog("stun (loja): DimLight (fim do brilho)")
 
     GetTorchStunRange(
         State : torch_player_state
@@ -1283,9 +1170,7 @@ torch_manager_device := class(creative_device):
         return NormalStunDuration
 
 
-    # =====================================================
     # STUN
-    # =====================================================
 
     ApplyTorchStun(
         EnemyAgent : agent,
@@ -1325,9 +1210,7 @@ torch_manager_device := class(creative_device):
             set EnemyState.IsStunned = false
 
 
-    # =====================================================
     # FUEL EMPTY
-    # =====================================================
 
     BurnOutTorch(Agent : agent) : void =
 
@@ -1345,14 +1228,9 @@ torch_manager_device := class(creative_device):
             UpdateTorchUI(Agent)
             HideTorchUI(Agent)
 
-            Print("TORCH: fuel empty.")
-
-
-    # =====================================================
     # UI
     # Ícone da tocha (aceso com brilho / apagado) + barra laranja de combustível ou recarga.
     # O ícone aparece desde o pickup; a barra só na tocha da loja ou na recarga da tocha normal.
-    # =====================================================
 
     CreateTorchUI(Agent : agent) : void =
 

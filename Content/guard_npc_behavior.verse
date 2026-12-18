@@ -5,5 +5,4 @@ using { /Fortnite.com/AI }
 guard_npc_behavior := class(npc_behavior):
 
     OnBegin<override>()<suspends>:void=
-        #Print("Guard NPC spawned")
         return

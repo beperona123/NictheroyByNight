@@ -23,31 +23,31 @@ cross_turn_button_handler := class:
 # Dispositivo principal que gerencia o puzzle das cruzes
 cross_ritual_device := class(creative_device):
 
-    # --- CRUZ 1 ---
+    # CRUZ 1
     @editable Cross1_Prop : creative_prop = creative_prop{}
     @editable Cross1_Button : button_device = button_device{}
     @editable Cross1_ExpectedPosition : int = 0    # 0 = Cima, 1 = 45° CW, 2 = Direita (90°), etc. (0..7)
     @editable Cross1_InitialPosition : int = 0     # Posição de início (0..7)
 
-    # --- CRUZ 2 ---
+    # CRUZ 2
     @editable Cross2_Prop : creative_prop = creative_prop{}
     @editable Cross2_Button : button_device = button_device{}
     @editable Cross2_ExpectedPosition : int = 0
     @editable Cross2_InitialPosition : int = 0
 
-    # --- CRUZ 3 ---
+    # CRUZ 3
     @editable Cross3_Prop : creative_prop = creative_prop{}
     @editable Cross3_Button : button_device = button_device{}
     @editable Cross3_ExpectedPosition : int = 0
     @editable Cross3_InitialPosition : int = 0
 
-    # --- CRUZ 4 ---
+    # CRUZ 4
     @editable Cross4_Prop : creative_prop = creative_prop{}
     @editable Cross4_Button : button_device = button_device{}
     @editable Cross4_ExpectedPosition : int = 0
     @editable Cross4_InitialPosition : int = 0
 
-    # --- CRUZ 5 ---
+    # CRUZ 5
     @editable Cross5_Prop : creative_prop = creative_prop{}
     @editable Cross5_Button : button_device = button_device{}
     @editable Cross5_ExpectedPosition : int = 0
@@ -87,9 +87,6 @@ cross_ritual_device := class(creative_device):
     # SetValue não tem jogador atribuído e o HUD fica em 0/5. Atribuímos nós mesmos uma vez.
     var TrackerAssigned : logic = false
 
-    Log(Msg : string) : void =
-        Print("[CrossRitual] {Msg}")
-
     ApplyRotation(BaseRot : rotation, AngleRad : float) : rotation =
         case (RotationAxis):
             "X" => BaseRot.ApplyRoll(AngleRad)
@@ -97,7 +94,6 @@ cross_ritual_device := class(creative_device):
             _ => BaseRot.ApplyLocalRotationY(AngleRad)
 
     OnBegin<override>()<suspends> : void =
-        Log("Inicializando novo sistema de cruzes em steps de 45 graus...")
 
         # Conecta botões do grimório (opcionais, leitura livre)
         UnlockTrigger.TriggeredEvent.Subscribe(OnUnlockTriggered)
@@ -116,8 +112,6 @@ cross_ritual_device := class(creative_device):
         for (Idx -> Cross : Crosses):
             InitCross(Idx, Cross)
 
-        Log("Todas as 5 cruzes estão prontas para interação!")
-
     InitCross(Idx : int, Cross : cross_data) : void =
         Transform := Cross.Prop.GetTransform()
         set Cross.BaseRotation = Transform.Rotation
@@ -133,8 +127,6 @@ cross_ritual_device := class(creative_device):
         # Botão começa desabilitado até a quest de libertar o pai ser concluída
         Cross.Button.Disable()
         Cross.Button.InteractedWithEvent.Subscribe(cross_turn_button_handler{Device := Self, CrossIndex := Idx}.OnInteracted)
-
-        Log("Cruz {Idx + 1} iniciada na Posicao {Cross.CurrentPosition} (Esperada: {Cross.ExpectedPosition}).")
 
     RestoreGrimoireQuest():void =
         Players := GetPlayspace().GetPlayers()
@@ -180,7 +172,6 @@ cross_ritual_device := class(creative_device):
             ProgressTracker.Reset(Player)
             ProgressTracker.Remove(Player)
         RestoreGrimoireQuest()
-        Log("Reset das cruzes: posições iniciais restauradas ({CorrectCount}/5 corretas).")
 
     ExecuteTurn(Idx : int, Cross : cross_data, Agent : agent)<suspends> : void =
         if (set IsTurningMap[Idx] = true) {}
@@ -193,8 +184,6 @@ cross_ritual_device := class(creative_device):
             set NextPos = M
         set Cross.CurrentPosition = NextPos
 
-        Log("Girando Cruz {Idx + 1} para a Posicao {Cross.CurrentPosition} (Esperada: {Cross.ExpectedPosition})...")
-
         # Calcula a rotação alvo com base na BaseRotation (Posição 0 = BaseRotation)
         AngleRad := DegreesToRadians(Cross.CurrentPosition * StepDegrees * ClockwiseSign)
         TargetRot := ApplyRotation(Cross.BaseRotation, AngleRad)
@@ -205,9 +194,7 @@ cross_ritual_device := class(creative_device):
         MoveResult := Cross.Prop.MoveTo(Cross.WorldPosition, TargetRot, TurnTime)
         case (MoveResult):
             move_to_result.DestinationReached =>
-                Log("Cruz {Idx + 1} alcançou a rotação da Posicao {Cross.CurrentPosition} com sucesso!")
             move_to_result.WillNotReachDestination =>
-                Log("AVISO: Cruz {Idx + 1} MoveTo retornou WillNotReachDestination (verifique mobilidade/colisão). Tentando TeleportTo...")
                 if (Cross.Prop.TeleportTo[Cross.WorldPosition, TargetRot]) {}
 
         # Um reset aconteceu durante o giro: reaplica o transform inicial e não conta este giro.
@@ -235,11 +222,9 @@ cross_ritual_device := class(creative_device):
                 ProgressTracker.SetValue(CorrectCount)
                 Sleep(0.5)
                 CounterUpdateTrigger.Trigger()
-        Log("Status do Puzzle: {CorrectCount}/5 cruzes corretas.")
 
         if (CorrectCount >= 5):
             set IsSolved = true
-            Log("PUZZLE RESOLVIDO! Todas as 5 cruzes estao na posicao esperada!")
             
             # Toca som de vitória
             SolvedSound.Play()

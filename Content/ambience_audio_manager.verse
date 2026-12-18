@@ -37,18 +37,15 @@ ambience_audio_manager := class(creative_device):
         if (StartWhenEntersZone?):
             # Se a flag for true, inscreve o evento de entrada do agente na zona
             TriggerZone.AgentEntersEvent.Subscribe(OnAgentEntersZone)
-            Print("Gerenciador de Áudio: Aguardando jogador entrar na zona.")
         else:
             # Se for false, desativa a zona por segurança e inicia o loop direto
             TriggerZone.Disable()
             spawn{ StartAudioLoop() }
-            Print("Gerenciador de Áudio: Iniciando loop automaticamente no OnBegin.")
 
     # Função chamada quando um jogador/agente cruza a borda da Mutator Zone
     OnAgentEntersZone(Agent : agent):void =
         # Desativa a zona imediatamente para que múltiplos jogadores entrando não spawneem múltiplos loops concorrentes
         TriggerZone.Disable()
-        Print("Gerenciador de Áudio: Jogador detectado. Desativando zona e iniciando loop.")
         
         # Dispara a função assíncrona (com bloco suspensivo/Sleep) em uma linha de execução separada
         set AudioLooping = true
@@ -66,7 +63,6 @@ ambience_audio_manager := class(creative_device):
                 
                 # Pega o áudio player selecionado de forma segura dentro do contexto failable []
                 if (SelectedAudio := AudioPlayers[RandomIndex]):
-                    Print("Gerenciador de Áudio: Tocando index randômico {RandomIndex}")
                     SelectedAudio.Play()
                 
                 # Calcula um tempo de repouso aleatório entre o valor mínimo e máximo definidos
@@ -74,8 +70,6 @@ ambience_audio_manager := class(creative_device):
                 
                 # Suspende o loop pelo tempo gerado antes de avançar para a próxima repetição
                 Sleep(RandomSleepTime)
-        else:
-            Print("Gerenciador de Áudio: ERRO! O array AudioPlayers está vazio no Details Panel.")
 
     StopAudioLoop(Agent : ?agent):void = 
         set AudioLooping = false

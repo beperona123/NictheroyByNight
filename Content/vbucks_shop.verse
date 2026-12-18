@@ -304,14 +304,11 @@ MyTransactionsDevice := class(creative_device):
 
                     SpeedManager.GrantBoost(Result(0))
 
-                    #Print("Velocidade aplicada ao comprador.")
                 else:
                     SpeedManager.RevokeBoost(Result(0))
 
             else if (MyEntitlements.basic_Scare[Entitlement]):
                 if (EntitlementChange.Quantity > 0):
-                    Print("STORE: SCARE COMPRADO")
-
                     # Fecha UIs modais abertas (ex.: documento) e oculta a HUD antes do susto.
                     if (C := Coordinator?):
                         C.BeginScareForAll()
@@ -323,9 +320,7 @@ MyTransactionsDevice := class(creative_device):
                     else:
                         for (Target : GetPlayspace().GetPlayers()):
                             ScareCinematic.Play(Target)
-                    Print("STORE: CINEMATIC PLAY CHAMADO")
 
-                    #Print("Susto coletivo iniciado.")
 
                     spawn{ConsumeScare(Result(0))}
 
@@ -334,7 +329,6 @@ MyTransactionsDevice := class(creative_device):
 
                     TorchManager.GrantContainmentTorch(Result(0))
 
-                    #Print("Tocha de Contenção comprada.")
 
                     spawn{
                         TryConsumeEntitlement(
@@ -350,7 +344,6 @@ MyTransactionsDevice := class(creative_device):
 
                     TorchManager.GrantHolyTorch(Result(0))
 
-                    #Print("Tocha Sagrada comprada.")
 
                     spawn{
                         TryConsumeEntitlement(
@@ -366,7 +359,6 @@ MyTransactionsDevice := class(creative_device):
 
                     TorchManager.GrantIncendiaryTorch(Result(0))
 
-                    #Print("Tocha Incendiária comprada.")
 
                     spawn{
                         TryConsumeEntitlement(
@@ -392,9 +384,7 @@ MyTransactionsDevice := class(creative_device):
             )
 
         if (Result?):
-            #Print("Susto consumido com sucesso.")
         else:
-            #Print("Não foi possível consumir o susto.")
  
     OnEnd<override>() : void =
         if(Subscription := PlayerJoinSubscription?):
@@ -406,18 +396,11 @@ MyTransactionsDevice := class(creative_device):
     # When a player joins you subscribe to listen to any changes in the entitlements they own.
     OnPlayerJoin(InPlayer : player):void =
 
-        Print("STORE: registrando jogador")
-
         # Faz a tecla da loja funcionar
         StoreInput.Register(InPlayer)
 
         # Evita criar duas subscriptions para o mesmo player
-        if (ExistingSubscription := EntitlementChangeSubscription[InPlayer]?):
-
-            Print("STORE: jogador já possuía subscription")
-
-        else:
-
+        if (not EntitlementChangeSubscription[InPlayer]?):
             Subscription :=
                 GetEntitlementsChangedEvent(
                     InPlayer,
@@ -428,7 +411,6 @@ MyTransactionsDevice := class(creative_device):
                 set EntitlementChangeSubscription[InPlayer] =
                     option{Subscription}
             ):
-                Print("STORE: entitlement subscription OK")
 
             spawn{
                 ValidatePreviousPurchases(InPlayer)
@@ -455,15 +437,6 @@ MyTransactionsDevice := class(creative_device):
 
         set EntitlementChangeSubscription = TempMap
  
-    # How to respond to the Player's purchases having changed for whatever reason, purchasing something
-    OnPurchasesChanged(Player:player, EntitlementChanges:[]entitlement_change(entitlement)):void=
-        # Adjust Game Values
-        # Process refunds
-        Print("On Purchases Changed callback called")
- 
- 
- 
- 
     ValidatePreviousPurchases(Player:player)<suspends>:void=
         # O boost de velocidade é permanente: reaplica para quem já comprou em outra sessão.
         SpeedPurchases := GetPurchasedEntitlements(Player, MyEntitlements.basic_Speed)
@@ -477,17 +450,14 @@ MyTransactionsDevice := class(creative_device):
         if (Result?):
             # do nothing it should respond in the purchase subscription, see OnPurchasesChanged for details
         else:
-            #Print("Failed to buy the offer")
  
     # Base Implementation of how to flag a consumable in your experience as being consumed
     TryConsumeEntitlement(Player:player, Entitlement:concrete_subtype(entitlement), NumberConsuming:int)<suspends>:void =
         Result := ConsumeEntitlement(Player, Entitlement, ?Count := NumberConsuming)
  
         if (Result?):
-            #Print("Successfully consumed entitlement!")
             # give the player the effect of consuming the thing/react in your game, you can also respond in OnPurchasesChanged as with purchase if you choose
         else:
-            #Print("Failed to consume the entitlement")
  
     # Base Implementation of how to give players a entitlement in your experience without them purchasing it
     TryGrantEntitlement(Player:player, Entitlement:concrete_subtype(entitlement), NumberToGrant:int)<suspends>:void =
@@ -495,7 +465,6 @@ MyTransactionsDevice := class(creative_device):
  
         if (Result?):
         else:
-            #Print("Failed to grant the entitlement")
  
     # Base Implementation of how to show an array of offers to the player that are available for purchase
     ShowArrayOfOffers(Player:player)<suspends>:void =

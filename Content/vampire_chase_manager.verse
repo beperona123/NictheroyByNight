@@ -20,7 +20,7 @@ vampire_chase_manager := class(creative_device):
     @editable DiagRouteWalk : logic = false
     @editable DiagRouteSpeed : float = 1.0
 
-    # --- GATILHO E CUTSCENE INICIAL ---
+    # GATILHO E CUTSCENE INICIAL
     @editable StartChaseMutator : mutator_zone_device = mutator_zone_device{}
     @editable PreChaseCutscene : cinematic_sequence_device = cinematic_sequence_device{}
     @editable PreChaseDuration : float = 12.0
@@ -28,7 +28,7 @@ vampire_chase_manager := class(creative_device):
     # O vilão spawna escondido e só aparece este tempo antes do fim da PreChaseCutscene.
     @editable MonsterShowLeadTime : float = 0.2
 
-    # --- VILÃO NPC ---
+    # VILÃO NPC
     # O vilão nasce na posição e rotação do próprio spawner (onde ele termina a caminhada na cutscene).
     @editable MonsterSpawner : npc_spawner_device = npc_spawner_device{}
     # Fora da cutscene o spawner fica estacionado aqui (longe da câmera). A posição dele no editor
@@ -51,7 +51,7 @@ vampire_chase_manager := class(creative_device):
     # 3 quedas em 20 s (jogador parado num lugar sem caminho): fica sem novas ordens por este tempo.
     @editable FallLoopHoldTime : float = 4.0
 
-    # --- CHECKPOINT & SUSTO (GAME OVER) ---
+    # CHECKPOINT & SUSTO (GAME OVER)
     @editable StartCheckpointDevice : player_checkpoint_device = player_checkpoint_device{}
     @editable SuccessCheckpointDevice : player_checkpoint_device = player_checkpoint_device{}
     @editable CheckpointUpOffset : float = 100.0
@@ -61,19 +61,19 @@ vampire_chase_manager := class(creative_device):
     @editable JumpscareTeleportLead : float = 0.5
     @editable ScreamAudioPlayer : audio_player_device = audio_player_device{}
 
-    # --- DESTINO (END CHASE MUTATOR ZONE) ---
+    # DESTINO (END CHASE MUTATOR ZONE)
     @editable EndChaseMutator : mutator_zone_device = mutator_zone_device{}
     @editable EndChaseCutscene : cinematic_sequence_device = cinematic_sequence_device{}
     @editable EndChaseDuration : float = 6.0
 
-    # --- MISSÕES & QUEST HUD DEVICE ---
+    # MISSÕES & QUEST HUD DEVICE
     @editable QuestHUDDevice : quest_hud_device = quest_hud_device{}
     @editable Mission23Tracker : tracker_device = tracker_device{}
     @editable Mission24Tracker : tracker_device = tracker_device{}
     @editable Mission23Index : int = 23
     @editable Mission24Index : int = 24
 
-    # --- ÁUDIO E HUD TRIGGERS ---
+    # ÁUDIO E HUD TRIGGERS
     @editable ChaseAudioPlayer : audio_player_device = audio_player_device{}
     @editable AmbientAudioPlayer : audio_player_device = audio_player_device{}
     @editable HideHUDTrigger : trigger_device = trigger_device{}
@@ -93,16 +93,16 @@ vampire_chase_manager := class(creative_device):
 
     FacingDraw : debug_draw = debug_draw{Channel := villain_facing_debug_channel}
 
-    # --- VELOCIDADE DOS JOGADORES (corrida da quest + boost da loja) ---
+    # VELOCIDADE DOS JOGADORES (corrida da quest + boost da loja)
     @editable SpeedManager : player_speed_manager_device = player_speed_manager_device{}
 
-    # --- TOCHA: vilão atordoado não persegue nem captura ---
+    # TOCHA: vilão atordoado não persegue nem captura
     @editable TorchManager : torch_manager_device = torch_manager_device{}
     # Fecha qualquer UI aberta (inventário, documento, terminal...) antes do susto.
     @editable Coordinator : ?modal_ui_coordinator = false
 
 
-    # --- ESTADO INTERNO ---
+    # ESTADO INTERNO
     var MonsterAgent : ?agent = false
     var MonsterGeneration : int = 0
     var ChaseActive : logic = false
@@ -217,9 +217,8 @@ vampire_chase_manager := class(creative_device):
 
         ChaseAudioPlayer.Stop()
         AmbientAudioPlayer.Play()
-        Log("Pronto para iniciar perseguição na Missão 23.")
 
-    # --- INÍCIO DO FLUXO (PISOU NA START ZONE) ---
+    # INÍCIO DO FLUXO (PISOU NA START ZONE)
 
     OnPlayerEnteredStartZone(Agent : agent):void =
         if (not player[Agent]):
@@ -229,7 +228,6 @@ vampire_chase_manager := class(creative_device):
             Diag("START ignorado: chase={LogicText(ChaseActive)}, game over={LogicText(GameOverRunning)}, vitória={LogicText(VictoryAchieved)}")
             return
 
-        Log("Jogador pisou na Start Zone! Iniciando agrupamento e cutscene...")
         StartChaseMutator.Disable()
 
         # 1. Registra todos os jogadores no Checkpoint da sessão e teleporta todos juntos
@@ -260,7 +258,6 @@ vampire_chase_manager := class(creative_device):
         Diag("CUTSCENE aguardando {PreSpawnDelay}s até tentar spawn")
         Sleep(PreSpawnDelay)
 
-        Log("Spawnando o monstro vilão...")
         SpawnMonster()
         if (MonsterAgent?):
             Diag("SPAWN agente registrado antes do início da perseguição")
@@ -301,7 +298,6 @@ vampire_chase_manager := class(creative_device):
         set NavigationOrdersIssued = 0
         set NavigationResultsReceived = 0
         set LastNavigationSummaryTime = GetSimulationElapsedTime()
-        Log("Perseguição irrestrita iniciada!")
         spawn{ RunRelentlessChaseLoop() }
 
     ShowMonster():void =
@@ -309,7 +305,7 @@ vampire_chase_manager := class(creative_device):
             Char.Show()
             Diag("SPAWN NPC visível ({MonsterShowLeadTime}s antes do fim da cutscene)")
 
-    # --- DIAGNÓSTICO DE ROTAÇÃO ---
+    # DIAGNÓSTICO DE ROTAÇÃO
 
     YawOf(Rot : rotation)<reads>:float =
         if (Y := Rot.GetYawPitchRollDegrees()[0]) then Y else 0.0
@@ -389,7 +385,7 @@ vampire_chase_manager := class(creative_device):
                 StuckWatchdog()
                 ChaseWorker()
 
-    # --- SPAWN DO VILÃO ---
+    # SPAWN DO VILÃO
 
     ParkMonsterSpawner():void =
         if (MonsterSpawner.TeleportTo[MonsterSpawnerParkPosition, MonsterSpawnRotation]):
@@ -418,20 +414,16 @@ vampire_chase_manager := class(creative_device):
         MaybeAgent := MonsterSpawner.SpawnAt(FromVector3(MonsterSpawnPosition), ?Rotation := option{FromRotation(MonsterSpawnRotation)})
         if (SpawnAgent := MaybeAgent?):
             set MonsterAgent = option{SpawnAgent}
-            Log("Vilão spawnado com sucesso!")
             Diag("SPAWN SpawnAt retornou agente na geração {MonsterGeneration}")
             if (SpawnChar := SpawnAgent.GetFortCharacter[]):
                 # O SpawnAt pode pôr o NPC num piso de cima (provado no MAC em 2026-11-02); o TeleportTo corrige.
                 MaybeOffset := TeleportCharUp(SpawnChar, MonsterSpawnPosition, MonsterSpawnRotation, 150.0)
-                if (not MaybeOffset?):
-                    Log("ERRO SPAWN TeleportTo para o ponto de spawn falhou")
                 # Fica invisível até a quest virar: a cutscene usa outro vampiro
                 SpawnChar.Hide()
                 Diag("SPAWN posição real do NPC={VectorText(SpawnChar.GetTransform().Translation)}; yaw real={YawOf(SpawnChar.GetTransform().Rotation)}; yaw do spawner={YawOf(MonsterSpawnRotation)}; NPC escondido")
             else:
                 Diag("ERRO SPAWN agente sem fort_character após SpawnAt")
         else:
-            Log("AVISO: SpawnAt retornou vazio; tentando Spawn() padrão do spawner")
             MonsterSpawner.Spawn()
             Agents := MonsterSpawner.GetAgents()
             Diag("SPAWN fallback Spawn() chamado; GetAgents imediato retornou {Agents.Length} agentes")
@@ -443,7 +435,7 @@ vampire_chase_manager := class(creative_device):
             else:
                 Diag("ERRO SPAWN fallback não encontrou agente; verificar CD, limite e timing do spawner")
 
-    # --- LOOP DE PERSEGUIÇÃO IRRESTRITA (FULL CHASE) ---
+    # LOOP DE PERSEGUIÇÃO IRRESTRITA (FULL CHASE)
 
     RunRelentlessChaseLoop()<suspends>:void =
         Diag("CHASE loop e watchdog iniciados")
@@ -494,7 +486,6 @@ vampire_chase_manager := class(creative_device):
                         # Verificação de captura por proximidade
                         if (Dist <= CatchDistance):
                             Diag("CAPTURA distância={Dist}, limite={CatchDistance}; NPC={VectorText(MonsterPos)}; jogador={VectorText(TargetChar.GetTransform().Translation)}")
-                            Log("VILÃO PEGOU UM JOGADOR! Disparando Game Over...")
                             Nav.StopNavigation()
                             spawn{ RunGameOver() }
                             break
@@ -539,7 +530,7 @@ vampire_chase_manager := class(creative_device):
                     set LastMissingMonsterLogTime = Now
                 Sleep(0.5)
 
-    # --- WATCHDOG DE DESTRAVAMENTO (UNSTUCK) ---
+    # WATCHDOG DE DESTRAVAMENTO (UNSTUCK)
 
     # Roda em paralelo com a perseguição: a cada 0,2 s vê se ele caiu pelo piso/terreno (volta na hora) e se
     # ficou parado StuckTime s (renova a ordem de navegação).
@@ -598,7 +589,6 @@ vampire_chase_manager := class(creative_device):
                                 set Anchor = Char.GetTransform().Translation
                             else if (not Replanned?, StuckFor >= 2.0):
                                 set Replanned = true
-                                Log("Vilão travado por {StuckTime}s! Reiniciando ordem de navegação...")
                                 if (Nav := Char.GetNavigatable[]):
                                     Nav.StopNavigation()
                                 if (Target := FindClosestPlayerOutsideSafeZone(Pos)?):
@@ -662,7 +652,7 @@ vampire_chase_manager := class(creative_device):
         else:
             Log("RECOVERY_FAIL no approved point away from players; route needs correction")
 
-    # --- GAME OVER / CHECKPOINT RESET ---
+    # GAME OVER / CHECKPOINT RESET
 
     RunGameOver()<suspends>:void =
         if (GameOverRunning? or VictoryAchieved?):
@@ -671,7 +661,6 @@ vampire_chase_manager := class(creative_device):
         set ChaseActive = false
         StopChaseEvent.Signal()
 
-        Log("Executando sequência de Game Over...")
         Diag("GAMEOVER parando áudio, navegação e iniciando jumpscare")
         ChaseAudioPlayer.Stop()
         SpeedManager.SetChaseActive(false)
@@ -741,9 +730,8 @@ vampire_chase_manager := class(creative_device):
 
         StartChaseMutator.Enable()
         set GameOverRunning = false
-        Log("Reset concluído. Jogadores prontos no checkpoint para nova tentativa.")
 
-    # --- END CHASE MUTATOR ZONE & VITÓRIA ---
+    # END CHASE MUTATOR ZONE & VITÓRIA
 
     OnPlayerEnteredEndZone(Agent : agent):void =
         if (not player[Agent]):
@@ -753,7 +741,6 @@ vampire_chase_manager := class(creative_device):
 
         if (Player := player[Agent]):
             if (set SavedPlayersInEndZone[Player] = true) {}
-            Log("Jogador entrou na End Chase Mutator Zone! Checando se todos chegaram...")
 
             # Verifica se todos os jogadores conectados na sessão estão na EndZone
             AllPlayers := GetPlayspace().GetPlayers()
@@ -763,7 +750,6 @@ vampire_chase_manager := class(creative_device):
                     set AllArrived = false
 
             if (AllArrived?):
-                Log("TODOS OS JOGADORES CHEGARAM NA SAFE ZONE! Concluindo perseguição com vitória!")
                 spawn{ ConcludeChaseVictory() }
             else:
                 Diag("FIM aguardando outros jogadores na zona final")
@@ -816,9 +802,7 @@ vampire_chase_manager := class(creative_device):
         for (Player : GetPlayspace().GetPlayers(), PlayerAgent := agent[Player]):
             Mission24Tracker.Complete(PlayerAgent)
 
-        Log("Vitória na perseguição! Tracker da Missão 24 concluído e Missão 25 iniciada.")
-
-    # --- GERENCIAMENTO DE CONEXÃO DE JOGADORES ---
+    # GERENCIAMENTO DE CONEXÃO DE JOGADORES
 
     OnPlayerAdded(Player : player):void =
         Diag("SESSÃO jogador entrou; chase={LogicText(ChaseActive)}")

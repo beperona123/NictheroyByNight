@@ -43,18 +43,15 @@ scare_cinematic_manager := class(creative_device):
         if (StartWhenEntersZone?):
             # Se a flag for true, inscreve o evento de entrada do agente na zona
             TriggerZone.AgentEntersEvent.Subscribe(OnAgentEntersZone)
-            #Print("Gerenciador de Sustos: Aguardando jogador entrar na zona.")
         else:
             # Se for false, desativa a zona por segurança e inicia o loop direto
             TriggerZone.Disable()
             spawn{ StartCinematicLoop() }
-            #Print("Gerenciador de Sustos: Iniciando loop automaticamente no OnBegin.")
 
     # Função chamada quando um jogador/agente cruza a borda da Mutator Zone
     OnAgentEntersZone(Agent : agent):void =
         # Desativa a zona imediatamente para que múltiplos jogadores entrando não acionem múltiplos loops concorrentes
         TriggerZone.Disable()
-        #Print("Gerenciador de Sustos: Jogador detectado. Desativando zona e iniciando loop de sustos.")
         
         # Dispara a função assíncrona em uma linha de execução separada
         set IsCinematicLooping = true
@@ -73,7 +70,6 @@ scare_cinematic_manager := class(creative_device):
                 
                 # Pega a sequência cinemática selecionada de forma segura dentro do contexto failable []
                 if (SelectedCinematic := CinematicSequences[RandomIndex]):
-                    #Print("Gerenciador de Sustos: Acionando cinematic sequence no index {RandomIndex}")
                     SelectedCinematic.Play()
                 
                 # Calcula um tempo de repouso aleatório entre o valor mínimo e máximo definidos
@@ -81,8 +77,6 @@ scare_cinematic_manager := class(creative_device):
                 
                 # Suspende o loop pelo tempo gerado antes de avançar para o próximo susto
                 Sleep(RandomSleepTime)
-        else:
-            #Print("Gerenciador de Sustos: ERRO! O array CinematicSequences está vazio no Details Panel.")
 
     StopCinematicLoop(Agent : ?agent):void =
         set IsCinematicLooping = false
