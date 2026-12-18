@@ -14,7 +14,6 @@ flashlight_target_tag := class(tag){}
 my_debug_channel := class(debug_draw_channel){}
 
 
-
 pickable_flashlight := class<concrete>:
     @editable Prop : creative_prop = creative_prop{}
     @editable Button : button_device = button_device{}
@@ -26,9 +25,7 @@ flashlight_button_handler := class:
     OnInteracted(Agent: agent):void =
         Manager.OnFlashlightButtonInteracted(Agent, Pickable)
 
-# -----------------------------------------------------
 # CLASSES DE ESTADO 
-# -----------------------------------------------------
 enemy_light_state := class:
     var IsActive : logic = true
     var CooldownExpiry : float = 0.0
@@ -41,7 +38,6 @@ player_flashlight_state := class:
     var IsInFocusMode : logic = false
     var FocusTimeout : float = 0.0
     var IsDetectionRunning : logic = false
-# -----------------------------------------------------
 
 flashlight_manager_device := class(creative_device):
 
@@ -102,20 +98,6 @@ flashlight_manager_device := class(creative_device):
     var PlayerFlashlight : [agent]customizable_light_device = map{}
     var UnusedFlashlights : []customizable_light_device = array{}
     
-    var LastSmartPrintMessage : string = ""
-    var RepeatedSmartPrintCount : int = 0
-
-    SmartPrint(Message : string) : void =
-        if (Message = LastSmartPrintMessage):
-            set RepeatedSmartPrintCount += 1
-            if (RepeatedSmartPrintCount >= 10):
-                Print(Message)
-                set RepeatedSmartPrintCount = 0
-        else:
-            Print(Message)
-            set LastSmartPrintMessage = Message
-            set RepeatedSmartPrintCount = 0
-
     OnBegin<override>()<suspends> : void =
         set UnusedFlashlights = FlashlightLights
         
@@ -152,14 +134,12 @@ flashlight_manager_device := class(creative_device):
                 set EnemyState.IsActive = false
 
     InitPlayer(Agent: agent) : void =
-        #SmartPrint("Registering Player in the game")
         if (not PlayerStates[Agent]):
             if (set PlayerStates[Agent] = player_flashlight_state{}):
 
         var InitialPlayersCount: int = 0
         for(Player : GetPlayspace().GetPlayers()):
             set InitialPlayersCount += 1
-        #SmartPrint("{InitialPlayersCount} players started the game")
         PickupFlashlightTracker.SetTarget(InitialPlayersCount)
         FlashlightsTotal := PickupFlashlightTracker.GetTarget()
 
@@ -175,7 +155,6 @@ flashlight_manager_device := class(creative_device):
                 CollectedFlashlightsCount := PickupFlashlightTracker.GetValue() + 1
                 PickupFlashlightTracker.SetValue(CollectedFlashlightsCount)
                 PickupFlashlightCounterTrigger.Trigger()
-               # SmartPrint("{ CollectedFlashlightsCount} flashlights collected.")
 
                 
                 Pickable.Prop.Hide()
@@ -216,9 +195,7 @@ flashlight_manager_device := class(creative_device):
             ):
                 race:
 
-                    # ==========================================
                     # ACOMPANHA O PLAYER SOMENTE QUANDO LIGADA
-                    # ==========================================
                     loop:
                         Sleep(0.0)
 
@@ -267,9 +244,7 @@ flashlight_manager_device := class(creative_device):
                                 )
 
 
-                    # ==========================================
                     # MORTE DO PLAYER
-                    # ==========================================
                     block:
                         FortCharacter.EliminatedEvent().Await()
 
@@ -287,7 +262,6 @@ flashlight_manager_device := class(creative_device):
                             set PlayerState.IsDetectionRunning = false
                             
     FlashlightToggle(Agent : agent) : void =
-       # SmartPrint("Apertou botão de Toggle da Lanterna")
 
         if (
             PlayerState := PlayerStates[Agent],
@@ -334,7 +308,7 @@ flashlight_manager_device := class(creative_device):
             if (PlayerState.IsLightTurnedOn = true, PlayerLight := PlayerFlashlight[PlayerAgent]):
                 PlayerLight.TurnOn()
 
-    # --- Modal UI coordination (see modal_ui_coordinator.verse) ---
+    # Modal UI coordination (see modal_ui_coordinator.verse)
 
     IsModalSuppressed(PlayerAgent : agent)<transacts> : logic =
         if (Suppressed := ModalSuppressed[PlayerAgent], Suppressed?):
@@ -391,7 +365,7 @@ flashlight_manager_device := class(creative_device):
                 CosAngleLimit := Cos(DegreesToRadians(FlashlightAngle + AngleTolerance))
 
 
-                # --- VERIFICAÇÃO PRINCIPAL: INIMIGOS ---
+                # VERIFICAÇÃO PRINCIPAL: INIMIGOS
                 for (
                     EnemyAgent -> EnemyState : EnemyStates,
                     EnemyState.IsActive = true,
@@ -442,7 +416,6 @@ flashlight_manager_device := class(creative_device):
 
                             set PlayerState.IsInFocusMode = true
 
-                          #  SmartPrint("Foco visual ativado.")
 
                 if (CurrentTime >= PlayerState.FocusTimeout):
                     if (PlayerState.IsInFocusMode = true):
@@ -450,9 +423,6 @@ flashlight_manager_device := class(creative_device):
                         set PlayerState.IsInFocusMode = false
                        
 
-               # SmartPrint(FinalMessage)
-            
-                 
             else:
                 if (PlayerState := PlayerStates[Agent]):
                     set PlayerState.IsDetectionRunning = false
@@ -461,9 +431,7 @@ flashlight_manager_device := class(creative_device):
 
             Sleep(0.1)
 
-    # -----------------------------------------------------
     # CÁLCULO ESTOCÁSTICO E CONSULTAS ESPACIAIS (SCENE GRAPH)
-    # -----------------------------------------------------
     ValidateLineOfSight(LightPos: vector3, LookRot: rotation, TargetNPC: agent)<suspends> : logic =
         var HitConfirmed : logic = false
         

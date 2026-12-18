@@ -52,14 +52,12 @@ player_speed_manager_device := class(creative_device):
             for (Player : GetPlayspace().GetPlayers()):
                 if (set NewMap[Player] = true) {}
         set Chasing = NewMap
-        Log("perseguição ativa={if (Active?) then "sim" else "não"}")
         for (Player : GetPlayspace().GetPlayers()):
             ApplyFor(Player)
 
     # Chamado pela loja quando o jogador compra ou já possui o boost.
     GrantBoost<public>(Player : player):void =
         if (set Boosted[Player] = true) {}
-        Log("boost concedido a um jogador")
         ApplyFor(Player)
 
     # Chamado pela loja em caso de reembolso.
@@ -78,7 +76,6 @@ player_speed_manager_device := class(creative_device):
                 ChaseModulator.Activate(Player)
         else if (HasBoost?):
             BoostModulator.Activate(Player)
-        Log("aplicado: corrida={if (IsChasing?) then "sim" else "não"} boost={if (HasBoost?) then "sim" else "não"}")
 
     ClearAll(Player : player):void =
         ChaseModulator.Deactivate(Player)
@@ -119,7 +116,7 @@ player_speed_manager_device := class(creative_device):
             if (set NewChasing[Key] = Value) {}
         set Chasing = NewChasing
 
-    # --- DIAGNÓSTICO DE VELOCIDADE ---
+    # DIAGNÓSTICO DE VELOCIDADE
 
     ActiveModulatorName(Player : player):string =
         HasBoost := if (Boosted[Player]?) then true else false

@@ -34,9 +34,7 @@ tape_audio_entry := class<concrete>:
 # After the tape plays the radio can no longer be used.
 radio_puzzle_manager := class(creative_device):
 
-    # ==========================================
     # REFERÊNCIAS
-    # ==========================================
     @editable InventoryManager : inventory_manager_device = inventory_manager_device{}
     @editable InteractionButton : button_device = button_device{}
 
@@ -86,16 +84,12 @@ radio_puzzle_manager := class(creative_device):
     @editable PenID : string = "5"
     @editable TapeID : string = "15"
 
-    # ==========================================
     # VARIÁVEIS
-    # ==========================================
     var CurrentState : radio_state = radio_state.Unchecked
 
     InteractionToMessage<localizes>(Text : string) : message = "{Text}"
 
-    # ==========================================
     # LÓGICA PRINCIPAL
-    # ==========================================
     OnBegin<override>()<suspends>:void=
         InteractionButton.InteractedWithEvent.Subscribe(OnInteract)
         UpdateInteractionText()
@@ -132,9 +126,7 @@ radio_puzzle_manager := class(creative_device):
             radio_state.Completed => ""
         InteractionButton.SetInteractionText(InteractionToMessage(Text))
 
-    # ==========================================
     # HANDLERS
-    # ==========================================
     HandleUnchecked()<suspends>:void=
         InteractionButton.Disable()
         CompleteTracker(0)
@@ -221,9 +213,7 @@ radio_puzzle_manager := class(creative_device):
     HandleCompleted()<suspends>:void=
         InteractionButton.Disable()
 
-    # ==========================================
     # UTILITÁRIOS GLOBAIS
-    # ==========================================
     PlayAudioGlobal(AudioDevice : ?audio_player_device):void=
         if (ActualAudio := AudioDevice?):
             ActualAudio.Play()

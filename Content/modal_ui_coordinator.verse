@@ -1,16 +1,12 @@
-# -------------------------------------------------------------------------------------------------
-# Project: Nitcheroy By Night (Fortnite / UEFN)
-# Script: modal_ui_coordinator.verse
-# Description: Single source of truth for everything that must leave the screen while a player is
-#              busy: full-screen "modal" UIs (security terminal, document inspector, pinpad, inspect
-#              item) AND cutscenes. Guarantees a player has at most one modal UI open and that, while
-#              a modal UI or a cutscene is active, the inventory, quest HUD, torch fuel bar and every
-#              input trigger (inventory, store, torch, flashlight, extras) are hidden for THAT player
-#              only (Unregister, never the global Disable). Everything is restored when both the
-#              modal UI and the cutscene are over.
-#              While a modal UI is open, the UI "Back" action (Esc / gamepad B-Circle) closes it
-#              through the owning device's ForceCloseModal, the same path as its close button.
-# -------------------------------------------------------------------------------------------------
+# Single source of truth for everything that must leave the screen while a player is
+# busy: full-screen "modal" UIs (security terminal, document inspector, pinpad, inspect
+# item) AND cutscenes. Guarantees a player has at most one modal UI open and that, while
+# a modal UI or a cutscene is active, the inventory, quest HUD, torch fuel bar and every
+# input trigger (inventory, store, torch, flashlight, extras) are hidden for THAT player
+# only (Unregister, never the global Disable). Everything is restored when both the
+# modal UI and the cutscene are over.
+# While a modal UI is open, the UI "Back" action (Esc / gamepad B-Circle) closes it
+# through the owning device's ForceCloseModal, the same path as its close button.
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
@@ -87,7 +83,6 @@ modal_ui_coordinator := class(creative_device):
     # Returns false if the player already has a modal UI open or is watching a cutscene;
     # the caller must not open its UI.
     TryBeginModal(Player:player, Closer:modal_ui_closer):logic=
-        Print("[QDIAG] Coord TryBeginModal")
         if (IsSuppressed(Player)?):
             return false
         if (set ActiveModal[Player] = true) {}
@@ -117,7 +112,7 @@ modal_ui_coordinator := class(creative_device):
             if (not IsInCutscene(Player)?):
                 RestoreAll(Player)
 
-    # --- Back (Esc / gamepad B-Circle) closes the open modal UI ---
+    # Back (Esc / gamepad B-Circle) closes the open modal UI
 
     EnableBackToClose(Player:player):void=
         if (PlayerInput := GetPlayerInput[Player]):
@@ -138,7 +133,7 @@ modal_ui_coordinator := class(creative_device):
         if (IsInModal(Player)?, Closer := ActiveCloser[Player]):
             Closer.ForceCloseModal(Player)
 
-    # --- Jumpscares / game over ---
+    # Jumpscares / game over
     # Call before playing a scare CSD: enters cutscene mode (inventory, quest HUD, torch bar and
     # inputs hidden) and closes any modal UI. Cutscene mode comes first so closing the modal
     # does not briefly restore the HUD.
@@ -158,7 +153,7 @@ modal_ui_coordinator := class(creative_device):
         for (Player : GetPlayspace().GetPlayers()):
             EndScare(Player)
 
-    # --- Cutscenes ---
+    # Cutscenes
 
     OnCutsceneStart(MaybeAgent:?agent):void=
         if (Agent := MaybeAgent?, Player := player[Agent]):
@@ -177,7 +172,6 @@ modal_ui_coordinator := class(creative_device):
                 EndCutsceneFor(Player)
 
     BeginCutsceneFor(Player:player):void=
-        Print("[QDIAG] Coord BeginCutscene inCut={if (IsInCutscene(Player)?) then 1 else 0} modal={if (IsInModal(Player)?) then 1 else 0}")
         if (IsInCutscene(Player)?):
             return
         if (set ActiveCutscene[Player] = true) {}
@@ -190,14 +184,13 @@ modal_ui_coordinator := class(creative_device):
             ForceCloseModal(Player)
 
     EndCutsceneFor(Player:player):void=
-        Print("[QDIAG] Coord EndCutscene inCut={if (IsInCutscene(Player)?) then 1 else 0} modal={if (IsInModal(Player)?) then 1 else 0}")
         if (not IsInCutscene(Player)?):
             return
         set ActiveCutscene = RemoveKey(ActiveCutscene, Player)
         if (not IsInModal(Player)?):
             RestoreAll(Player)
 
-    # --- Hide / restore everything for one player ---
+    # Hide / restore everything for one player
 
     SuppressAll(Player:player):void=
         if (IM := InventoryManager?):
@@ -227,7 +220,7 @@ modal_ui_coordinator := class(creative_device):
         if (IM := InventoryManager?):
             IM.RestoreAfterModal(Player)
 
-    # --- Session ---
+    # Session
 
     OnPlayerAdded(Player:player):void=
         if (GlobalCutscene?):

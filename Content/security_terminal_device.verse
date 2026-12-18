@@ -1,12 +1,8 @@
-﻿# -------------------------------------------------------------------------------------------------
-# Project: Nitcheroy By Night (Fortnite / UEFN)
-# Script: security_terminal_device.verse
-# Description: Immersive gothic vampire computer / security terminal puzzle device.
-#              Renders a procedural fullscreen desktop OS and interactive security terminal
-#              window with on-screen virtual keyboard (letters, numbers, space, backspace, clear),
-#              multiplayer session isolation, username & password verification, 5-second failure
-#              cooldown, and automatic cinematic sequence playback upon successful authentication.
-# -------------------------------------------------------------------------------------------------
+﻿# Immersive gothic vampire computer / security terminal puzzle device.
+# Renders a procedural fullscreen desktop OS and interactive security terminal
+# window with on-screen virtual keyboard (letters, numbers, space, backspace, clear),
+# multiplayer session isolation, username & password verification, 5-second failure
+# cooldown, and automatic cinematic sequence playback upon successful authentication.
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
@@ -259,9 +255,7 @@ security_terminal_device := class(creative_device, modal_ui_closer):
             set CameraOverlays = Kept
 
 
-# -------------------------------------------------------------------------------------------------
 # Per-player terminal session and UI
-# -------------------------------------------------------------------------------------------------
 
 security_terminal_session := class:
 
@@ -317,12 +311,6 @@ security_terminal_session := class:
             SubPrev := PlayerInput.GetInputEvents(PreviousTab).TriggerActivationEvent.Subscribe(HandlePrev)
             SubNext := PlayerInput.GetInputEvents(NextTab).TriggerActivationEvent.Subscribe(HandleNext)
                 
-            #PlayerInput.AddInputMapping(TraversalMapping)
-
-            # Seleção (Confirmar) - Corrigido erro de identifier desconhecido
-            #SubJump := PlayerInput.GetInputEvents(Jump).TriggerActivationEvent.Subscribe(HandleGamepadSelect)
-
-            #set InputSubs = array{SubPrev, SubNext, SubJump}
             set InputSubs = array{SubPrev, SubNext}
 
         RenderDesktopLayer()
@@ -348,7 +336,7 @@ security_terminal_session := class:
         set UIControlsCanvas = false
         set UIDesktopCanvas = false
 
-    # --- Lógica do Gamepad e Índices ---
+    # Lógica do Gamepad e Índices
     
     RegisterButton(Btn : terminal_button_visual_state) : void =
         set CustomButtons = CustomButtons + array{Btn}
@@ -383,13 +371,8 @@ security_terminal_session := class:
 
                 FocusCurrentButton()
 
-    #HandleGamepadSelect(Data:tuple(player, logic)):void=
-        #if (Data(1)? and IsTerminated = false and IsLockedOut = false):
-            #if (Btn := CustomButtons[CurrentIndex]):
-                #Btn.ExecuteClick()
 
-
-    # --- Widget setup ---
+    # Widget setup
 
     InitializeUI():void=
         # Instancia todos os botões e os registra no array na ordem exata de navegação
@@ -486,7 +469,7 @@ security_terminal_session := class:
 
         return VisualState
 
-    # --- Callbacks Funcionais ---
+    # Callbacks Funcionais
 
     HandleCloseCall():void=
         if (IsTerminated = false):
@@ -654,7 +637,7 @@ security_terminal_session := class:
             StatusDisplayText.SetTextColor(MakeColorFromHex("#8a8a93"))
             set IsLockedOut = false
 
-    # --- Layer 0: full-screen desktop ---
+    # Layer 0: full-screen desktop
 
     RenderDesktopLayer():void=
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):
@@ -743,7 +726,7 @@ security_terminal_session := class:
                 stack_box_slot{Widget := IconLabel, HorizontalAlignment := horizontal_alignment.Center}
         return IconStack
 
-    # --- Layer 1: central semi-transparent terminal window ---
+    # Layer 1: central semi-transparent terminal window
 
     RenderControlsLayer():void=
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):
@@ -948,9 +931,7 @@ security_terminal_session := class:
         return KeyBtnVisual.Widget
 
 
-# -------------------------------------------------------------------------------------------------
 # Helpers
-# -------------------------------------------------------------------------------------------------
 
 NormalizeCredential(Value:string)<transacts>:string=
     var Result : string = ""

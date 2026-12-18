@@ -123,16 +123,10 @@ pinpad_device := class(creative_device, modal_ui_closer):
         var FG_Opacity : type{_X:float where 0.000000 <= _X, _X <= 1.000000} = 0.1 
         var BG_Opacity : type{_X:float where 0.000000 <= _X, _X <= 1.000000} = 0.1 
         if (FGO := type{_X:float where 0.000000 <= _X, _X <= 1.000000}[ForegroundOpacity]):
-            Print("Forground Opacity Set!")
             set FG_Opacity = FGO
-        else:
-            Print("Forground Opacity FAIL")
  
         if (BGO := type{_X:float where 0.000000 <= _X, _X <= 1.000000}[BackgroundOpacity]):
-            Print("Background Opacity Set!")
             set BG_Opacity = BGO
-        else:
-            Print("Background Opacity FAIL")
  
         MyCanvas:= canvas:
             Slots:=array:
@@ -312,7 +306,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
  
     EnterFunc(WM:widget_message):void=
  
-        Print("EnterFunc()")
         A := WM.Player
         if:
             Stuff:=StuffPerAgent[A]?

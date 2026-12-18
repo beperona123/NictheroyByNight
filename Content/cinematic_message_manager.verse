@@ -58,9 +58,6 @@ cinematic_message_manager := class(creative_device):
         if (SimEnt := Self.GetSimulationEntity[]):
             for (FoundWidget : SimEnt.FindDescendantEntities(WB_CinematicTextMessage_entity)):
                 set MaybeWidget = option{FoundWidget}
-                Print("[CinematicMessageManager] WB_CinematicTextMessage_entity found and bound.")
-            if (not MaybeWidget?):
-                Print("[CinematicMessageManager] Warning: WB_CinematicTextMessage_entity not found in SceneGraph.")
 
     UpdateWidgetText(Data : chat_message_data) : void =
         if (Widget := MaybeWidget?):
@@ -190,5 +187,3 @@ cinematic_message_manager := class(creative_device):
             for (Index -> Keyframe : KeyframesToPlay):
                 Dur := Keyframe.Duration
                 Sleep(Dur)
-        else:
-            Print("[CinematicMessageManager] ERRO: Entidade não possui keyframed_movement_component ou transform_component.")

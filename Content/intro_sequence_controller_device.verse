@@ -35,7 +35,6 @@ intro_sequence_controller_device := class(creative_device):
         Players := GetPlayspace().GetPlayers()
         
         if (Players.Length > 0, MainPlayer := Players[0]):
-          #  Print("Jogador principal definido")
             set FirstPlayer = option{MainPlayer}
             
             # Coloca todos os outros como espectadores invisíveis
@@ -62,10 +61,6 @@ intro_sequence_controller_device := class(creative_device):
 
                 # Executa o teleporte do dispositivo usando SpatialMath
                 if (SpawnPad.TeleportTo[NovaPosicao, NovaRotacao]):
-                   # Print("Spawn pad {Index} teleportado com sucesso.")
-            else:
-                Print("Aviso: Falta configurar o Transform de destino para o Spawn Pad {Index}.")
-
     StartSynchronizedIntro(MainPlayer : agent)<suspends>:void=
         if (PlayerRef := IntroPlayerRef?):
             PlayerRef.Register(MainPlayer)
@@ -112,7 +107,6 @@ intro_sequence_controller_device := class(creative_device):
                 NovaRotacao := SpawnerTransform.Rotation
                 
                 if (FortCharacter.TeleportTo[NovaPosicao, NovaRotacao]):
-                   # Print("Jogador teleportado 100 unidades no Local Up do Spawner!")
 
 
     ShowPartnersDelayed(Player : agent, PartnersHUD : hud_message_device)<suspends> : void =
@@ -122,13 +116,11 @@ intro_sequence_controller_device := class(creative_device):
     TryTeleportRecursive(FortCharacter : fort_character, MainPlayer : agent, CurrentPos : vector3, TargetRot : rotation, TentativasRestantes : int)<suspends>:void=
         # 1. Condição de Parada por Segurança (evita Crash do servidor se bater num teto)
         if (TentativasRestantes <= 0):
-           # Print("ERRO CRÍTICO: Não achou espaço livre após muitas tentativas!")
             # Retorna para cancelar a execução
             return 
         
         # 2. Tenta o teleporte na posição atual
         if (FortCharacter.TeleportTo[CurrentPos, TargetRot]):
-            #Print("Teleporte com sucesso no Z = {CurrentPos.Z}")
             
             if (AnimController := FortCharacter.GetPlayAnimationController[]):
                 CinematicSequence.Play()
@@ -142,7 +134,6 @@ intro_sequence_controller_device := class(creative_device):
             # 4. Falhou (Colisão). Soma +5 no eixo Z
             NextPos := CurrentPos + vector3{X:= 0.0, Y:= 0.0, Z:= 5.0}
             
-            # Print("Tentativa falhou. Testando Z = {NextPos.Z}...")
             
             # 5. A MÁGICA RECURSIVA: Chama a própria função novamente com o novo Z
             # Remove 1 do contador de segurança

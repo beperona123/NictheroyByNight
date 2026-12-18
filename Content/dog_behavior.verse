@@ -43,7 +43,6 @@ dog_behavior := class(npc_behavior):
             ActionsComp := Entity.GetComponent[npc_actions_component]
             AwarenessComp := Entity.GetComponent[npc_awareness_component] 
         then:
-            #Print("Dog Behavior: Iniciando comportamento do cachorro...")
             set StoredActionsComp = option{ActionsComp}
             set StoredSidekickComp = option{SidekickComp}
             set StoredAwarenessComp = option{AwarenessComp}
@@ -58,37 +57,20 @@ dog_behavior := class(npc_behavior):
             spawn{BarkingLoop(SidekickComp)}
    
 
-
     MoveToPoint(Point : vector3, Char : fort_character)<suspends> : void =
         if(ActionsComp := StoredActionsComp?):
             NavTarget:= MakeNavigationTarget(Point)
             NavResult:= ActionsComp.NavigateTo(NavTarget, ?MovementType :=movement_type.Running)
-            #if (SuccessResult := NavResult.GetSuccess[]):
-                
-                # Now you can safely compare the unwrapped success value
-                #if (SuccessResult = navigation_action_success_type.Reached):
-                #    Print("Dog Behavior: Chegou no ponto com sucesso!")
-               # else:
-               #     Print("Dog Behavior: Navegação parcial concluída")
-                    
-           # else if (ErrorResult := NavResult.GetError[]):
-                #if(Char.TeleportTo[Point, Char.GetTransform().Rotation]):
-                    Print("Dog Behavior: Teleportando o cachorro para o ponto final devido a falha na navegação.")
-              #  else:
-                    Print("Dog Behavior: Falha ao teleportar o cachorro para o ponto final.")
-              #  Print("Dog Behavior: Falha ao chegar no ponto. Erro da navegação")
 
 
     StopBarkingAudio(Reaction : sidekick_reaction) : void =
         DogBarkAudio.Stop()
-       # Print("Dog Behavior: Parando o áudio de latido do cachorro.")
 
 
     # Função que faz o cachorro latir com intervalos aleatórios
     BarkingLoop(SidekickComp : npc_sidekick_component)<suspends> : void =
         loop:
             if(Escaping = true):
-               # Print("Dog Behavior: Cachorro está fugindo, interrompendo o loop de latidos.")
                 return
 
             RandomEmoteIndex := GetRandomInt(0, 2)
@@ -101,7 +83,6 @@ dog_behavior := class(npc_behavior):
 
             if (SidekickComp.PlayReaction[Emote]):
                 DogBarkAudio.Play()
-               # Print("Cachorro executando emote!")
             # Espera um tempo aleatório entre 2.0 e 4.5 segundos para parecer orgânico
             RandomIdleTime := GetRandomFloat(4.0, 7.0)
 

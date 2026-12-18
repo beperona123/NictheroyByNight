@@ -1,11 +1,7 @@
-# -------------------------------------------------------------------------------------------------
-# Projeto: Nitcheroy By Night (Fortnite / UEFN)
-# Script: document_inspector_device.verse
-# Descrição: Dispositivo de inspeção imersiva de documentos, pôsteres, cartas e livros arcanos.
-#            Cria proceduralmente uma interface UMG isolada via Verse, capturando os inputs
-#            do jogador (ui_input_mode.All), com suporte a Pan, Zoom, alternância para modo
-#            de leitura de texto transcrito ("Ler/Ver") e prevenção ativa de Ghost UI.
-# -------------------------------------------------------------------------------------------------
+# Dispositivo de inspeção imersiva de documentos, pôsteres, cartas e livros arcanos.
+# Cria proceduralmente uma interface UMG isolada via Verse, capturando os inputs
+# do jogador (ui_input_mode.All), com suporte a Pan, Zoom, alternância para modo
+# de leitura de texto transcrito ("Ler/Ver") e prevenção ativa de Ghost UI.
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
@@ -129,9 +125,7 @@ document_inspector_device := class(creative_device, modal_ui_closer):
     # Callback de interação física com o botão no mundo
     OnPlayerInteraction(Agent: agent):void=
         if (Player := player[Agent]):
-            if (ActiveSessions[Player]):
-                Print("Player already has an active inspection session.")
-            else:
+            if (not ActiveSessions[Player]):
                 CanOpen := BeginModalFor(Player)
                 if (CanOpen?):
                     StartInspectorSession(Player)
@@ -232,8 +226,6 @@ document_inspector_device := class(creative_device, modal_ui_closer):
         return vector2{X := TargetWidth, Y := TargetHeight}
 
 
-
-
 # Classe responsável pelo controle (Controller) e visualização (View) vinculados a um jogador
 document_inspector_session := class:
 
@@ -271,7 +263,7 @@ document_inspector_session := class:
         UpdateControlStates()
         RenderContentLayer()
 
-    # --- ESCUTA DOS BOTÕES ---
+    # ESCUTA DOS BOTÕES
 
     ListenSlot(Btn : nbn_slot_button, Handler : type{_():void})<suspends>:void=
         race:
@@ -296,7 +288,7 @@ document_inspector_session := class:
                 Sleep(NbNButtonPressTime)
                 MainDevice.EndSessionForPlayer(AssociatedPlayer)
 
-    # --- PROCEDIMENTOS DE MANIPULAÇÃO DE ENTRADA (HANDLERS) ---
+    # PROCEDIMENTOS DE MANIPULAÇÃO DE ENTRADA (HANDLERS)
 
     HandleZoomIn():void=
         if (CurrentScale < MainDevice.MaxScale):
@@ -387,7 +379,7 @@ document_inspector_session := class:
         UpdateControlStates()
         RenderContentLayer()
 
-    # --- CALCULA E AJUSTA OS LIMITES MATEMÁTICOS DE PAN E ZOOM ---
+    # CALCULA E AJUSTA OS LIMITES MATEMÁTICOS DE PAN E ZOOM
 
     ClampOffsets():void=
         FittedSize := MainDevice.GetFittedDimensions()
@@ -477,7 +469,7 @@ document_inspector_session := class:
             else:
                 Btn.Widget.SetVisibility(widget_visibility.Visible)
 
-    # --- RENDERIZAÇÃO DA CAMADA DE CONTEÚDO (MUTÁVEL) ---
+    # RENDERIZAÇÃO DA CAMADA DE CONTEÚDO (MUTÁVEL)
 
     RenderContentLayer():void=
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):
@@ -610,7 +602,7 @@ document_inspector_session := class:
             Offsets := margin{Left := 0.0, Top := 0.0, Right := 0.0, Bottom := 0.0}
             SizeToContent := true
 
-    # --- RENDERIZAÇÃO DA CAMADA DE CONTROLES (ESTÁTICO & INPUT SEQUESTRADO) ---
+    # RENDERIZAÇÃO DA CAMADA DE CONTROLES (ESTÁTICO & INPUT SEQUESTRADO)
 
     RenderControlsLayer():void=
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):

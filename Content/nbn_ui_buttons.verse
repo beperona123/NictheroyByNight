@@ -1,10 +1,6 @@
-# -------------------------------------------------------------------------------------------------
-# Projeto: Nitcheroy By Night (Fortnite / UEFN)
-# Script: nbn_ui_buttons.verse
-# Descrição: Wrappers dos botões UMG do jogo (WB_NbN_TextButton / WB_NbN_SlotButton).
-#            Cada botão tem 3 estados visuais: normal, apertado (rápido, no clique) e desabilitado.
-#            O texto do botão sempre vem do código (message localizável), nunca de textura.
-# -------------------------------------------------------------------------------------------------
+# Wrappers dos botões UMG do jogo (WB_NbN_TextButton / WB_NbN_SlotButton).
+# Cada botão tem 3 estados visuais: normal, apertado (rápido, no clique) e desabilitado.
+# O texto do botão sempre vem do código (message localizável), nunca de textura.
 
 using { /Verse.org/Simulation }
 using { /Verse.org/Colors }

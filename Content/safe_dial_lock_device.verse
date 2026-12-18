@@ -1,11 +1,7 @@
-# -------------------------------------------------------------------------------------------------
-# Project: Nitcheroy By Night (Fortnite / UEFN)
-# Script: safe_dial_lock_device.verse
-# Description: Combination safe UI. One column per digit of Combination, each with up/down arrows
-#              (9 wraps to 0 and 0 wraps to 9). Unlocks as soon as the dials match: closes every open
-#              dial UI, optionally disables the activation button and fires SuccessTriggers.
-#              Per-player sessions, cleaned up on close and on disconnect.
-# -------------------------------------------------------------------------------------------------
+# Combination safe UI. One column per digit of Combination, each with up/down arrows
+# (9 wraps to 0 and 0 wraps to 9). Unlocks as soon as the dials match: closes every open
+# dial UI, optionally disables the activation button and fires SuccessTriggers.
+# Per-player sessions, cleaned up on close and on disconnect.
 
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/UI }

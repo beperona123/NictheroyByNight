@@ -15,7 +15,7 @@ guard_area_device := class(creative_device):
     # Quando disparado (ex: ao libertar o pai), despawna os guardas e eles não voltam mais.
     @editable StandDownTrigger : trigger_device = trigger_device{}
 
-    # --- Reset no game over ---
+    # Reset no game over
     @editable ButtonsToReEnable : []button_device = array{}
     @editable PropsToShow : []prop_manipulator_device = array{}
     @editable PropsToHide : []prop_manipulator_device = array{}
@@ -27,7 +27,7 @@ guard_area_device := class(creative_device):
     @editable BarriersToReEnable : []barrier_device = array{}
     @editable CraftingStationsToReset : []crafting_station_device = array{}
 
-    # --- Reset das quests ---
+    # Reset das quests
     # Trackers que podem ter avançado dentro da área: voltam a zero e saem de todos os jogadores.
     @editable TrackersToReset : []tracker_device = array{}
     # Quest principal que fica ativa após o reset (índice em quest_hud_device.QuestTrackers); -1 = não mexe.

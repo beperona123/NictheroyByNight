@@ -10,7 +10,6 @@ using { /Verse.org/Input/UI }
 using { UserInterfaces }
 
 
-
 inventory_close_handler := class:
     Manager : inventory_manager_device
     HandleClick(Message : widget_message) : void =
@@ -24,9 +23,7 @@ player_ui_state := class:
     MainCanvas : canvas
     SlotsElements : []slot_ui_elements
 
-# ---------------------------------------------------------
 # 1. EDITABLE ITEM DEFINITION WITH ARRAYS FOR MULTI-USE
-# ---------------------------------------------------------
 editable_inventory_item := class<concrete>:
     @editable Id : string = ""
     @editable Titles : []string = array{}
@@ -43,9 +40,7 @@ editable_inventory_item := class<concrete>:
     @editable UseButtons : []button_device = array{}
 
 
-# ---------------------------------------------------------
 # RUNTIME INVENTORY ITEM
-# ---------------------------------------------------------
 inventory_item := class:
     Id : string
     Titles : []string
@@ -80,21 +75,17 @@ item_trigger_handler := class:
     Item : inventory_item
 
     OnTriggerCollect(AgentOpt : ?agent) : void =
-        #Print("Trying to Collect Item via Trigger")
         if (Agent := AgentOpt?):
             Manager.CollectItem(Item)
 
     OnTriggerUse(AgentOpt : ?agent) : void =
-        #Print("Trying to Use Item via Trigger")
         if (Agent := AgentOpt?):
             Manager.UseItem(Item)
 
     OnButtonCollect(Agent : agent) : void =
-        #Print("Trying to Collect Item via Button")
         Manager.CollectItem(Item)
 
     OnButtonUse(Agent : agent) : void =
-        #Print("Trying to Use Item via Button")
         Manager.UseItem(Item)
 
 tape_trigger_handler := class:
@@ -102,20 +93,16 @@ tape_trigger_handler := class:
     Tape : tape_item
 
     OnButtonCollect(Agent : agent) : void =
-        #Print("Tentando coletar Tape via Bot  o")
         Manager.CollectTape(Tape)
 
     OnButtonUse(Agent : agent) : void =
-        #Print("Tentando usar Tape via Bot  o")
         Manager.UseTape(Tape)
 
     OnTriggerUse(AgentOpt : ?agent) : void =
-        #Print("Tentando usar Tape via Trigger")
         if (Agent := AgentOpt?):
             Manager.UseTape(Tape)
 
     OnTriggerCollect(AgentOpt : ?agent) : void =
-        #Print("Tentando coletar Tape via Trigger")
         if (Agent := AgentOpt?):
             Manager.CollectTape(Tape)
 
@@ -150,18 +137,18 @@ inventory_manager_device := class(creative_device):
     @editable ItemHUDMessage : hud_message_device = hud_message_device{}
 
 
-    # --- CONFIGURA    ES DE DIMENSAO DO BACKGROUND ---
+    # CONFIGURA    ES DE DIMENSAO DO BACKGROUND
     @editable BGWidth : float = 1100.0
     @editable BGHeight : float = 650.0
 
-    # --- EQUA  AO MATEM  TICA DE VERTICAL PADDING & HEADER ---
+    # EQUA  AO MATEM  TICA DE VERTICAL PADDING & HEADER
     @editable HeaderPaddingTop : float = 80.0       # Espa  o do topo at   o texto do Invent  rio
     @editable HeaderButtonPaddingRight : float = 120.0 #Espa  o da direita at   o bot  o X e de voltar
     @editable HeaderHeight : float = 50.0           # Altura reservada para o T  tulo e o bot  o X
     @editable SlotsGapFromHeader : float = 40.0     # Espa  o entre o Header e o in  cio do SlotsStack
     @editable VerticalPaddingBottom : float = 50.0  # Respiro na parte de baixo do fundo
 
-    # --- AJUSTES DO GRID DE SLOTS (RESPONSIVO) ---G
+    # AJUSTES DO GRID DE SLOTS (RESPONSIVO)
     @editable MaxItemsPerRow : int = 5              # Limite de itens enfileirados horizontalmente
     @editable SlotPaddingHorizontal : float = 2.0   # Dist  ncia horizontal entre os cart  es de itens
     @editable SlotPaddingVertical : float = 5.0     # Dist  ncia vertical entre linhas (se houver mais de 5 itens)
@@ -191,7 +178,6 @@ inventory_manager_device := class(creative_device):
     var ItemCollectCounts : [string]int = map{}
 
     OnBegin<override>()<suspends> : void =
-        #Print("Inventory Manager Script Working")
 
         # Indexed by ConfiguredItems position, not by item Id.
         set ItemTextures = array{
@@ -244,7 +230,6 @@ inventory_manager_device := class(creative_device):
             
             else:
                 if(Tex:= ItemTextures[0]):
-                    #Print("WARNING: No texture found for item at index {Index}. Using fallback texture.")
                     NoTexItem := inventory_item{
                         Id := EdItem.Id
                         Titles := EdItem.Titles
@@ -260,10 +245,7 @@ inventory_manager_device := class(creative_device):
                     }
 
                     set MaybeRuntimeItem = option{NoTexItem}
-                else:
-                    Print("ERROR: No texture found for item at index {Index}.")
                 
-
             if(Item := MaybeRuntimeItem?):
                 set AllItems = AllItems + array{Item}
         # Dentro do seu OnBegin...
@@ -283,7 +265,6 @@ inventory_manager_device := class(creative_device):
                     if (set ItemCollectCounts[Item.Id] = 1) {}
             else:
                 # Se a flag for false, ele simplesmente ignora e n  o adiciona nada
-                #Print("Flag do   ndice {Index} desativada, item n  o adicionado.")
 
 
         for (Item : AllItems):
@@ -346,9 +327,7 @@ inventory_manager_device := class(creative_device):
             if (set NewSuppressed[Key] = Value) {}
         set ModalSuppressed = NewSuppressed
 
-    # ---------------------------------------------------------
     # DYNAMIC ITEM TEXT HELPERS
-    # ---------------------------------------------------------
     GetItemTitle(Item : inventory_item) : string =
         var TargetIndex : int = 0
         if (not Item.IsStackable?):
@@ -376,9 +355,7 @@ inventory_manager_device := class(creative_device):
         else:
             return ""
 
-    # ---------------------------------------------------------
     # GAMEPLAY LOGIC (COLLECT & USE) WITH HUD NOTIFICATIONS
-    # ---------------------------------------------------------
 
 
     HasItem(ItemID : string) : logic =
@@ -404,7 +381,7 @@ inventory_manager_device := class(creative_device):
         for (ItemID : ItemIDs):
             UseItem(ItemID)
 
-    # --- Checkpoint snapshot (guard_area_device) ---
+    # Checkpoint snapshot (guard_area_device)
 
     CaptureSnapshot()<transacts> : inventory_snapshot =
         var Ids : []string = array{}
@@ -433,7 +410,6 @@ inventory_manager_device := class(creative_device):
 
     HasTape(TapeID : string) : logic =
         for (Tape : TapeSharedInventory ):
-            #Print("Checking for Tape ID: {TapeID}, Found Tape: {Tape.Name}")
             if(Tape.Id = TapeID):
                 return true
         return false
@@ -471,7 +447,7 @@ inventory_manager_device := class(creative_device):
         if (not IsModalSuppressed(Player)?):
             InventoryTrigger.Register(Player)
 
-    # --- Modal UI coordination (see modal_ui_coordinator.verse) ---
+    # Modal UI coordination (see modal_ui_coordinator.verse)
 
     IsModalSuppressed(Player : player)<transacts>:logic =
         if (Suppressed := ModalSuppressed[Player], Suppressed?):
@@ -487,7 +463,6 @@ inventory_manager_device := class(creative_device):
         UnlockInventoryFor(Player)
 
     CollectItem(Item : inventory_item) : void =
-        #Print("CollectItem called")
         
         # Track the collection times
         var CurrentCount : int = 0
@@ -496,19 +471,16 @@ inventory_manager_device := class(creative_device):
             
         if (set ItemCollectCounts[Item.Id] = CurrentCount + 1) {}
 
-        #Print("Item with ID {Item.Id} collected for the {CurrentCount} time")
         var bFound : logic = false
         for (ExistingItem : SharedInventory, ExistingItem.Id = Item.Id):
             set bFound = true
                 # Se achou e    stackable, soma a quantidade
             if (ExistingItem.IsStackable?):
                 set ExistingItem.Quantity += 1
-                #Print("Item with ID {Item.Id} is stackable and has a quantity of {ExistingItem.Quantity} now.")
             
         if (not bFound?):
             set Item.Quantity = 1 # Garantia de seguran  a
             set SharedInventory = SharedInventory + array{Item}
-            #Print("Item with ID {Item.Id} collected for the first time.")
             
         RefreshAllUIs() # Refresh even if already in inventory so the text updates
         
@@ -517,7 +489,6 @@ inventory_manager_device := class(creative_device):
             ItemHUDMessage.Show(Player, HUDTextCollected(ItemTitle))
 
     UseItem(Item : inventory_item) : void =
-        #Print("UseItem called")
         var bFound : logic = false
         var NewInventory : []inventory_item = array{}
         
@@ -536,7 +507,6 @@ inventory_manager_device := class(creative_device):
                 ItemHUDMessage.Show(Player, HUDTextUsed(ItemTitle))
 
     CollectTape(Tape : tape_item) : void =
-        #Print("CollectTape chamado para: {Tape.Name}")
         
         var bFound : logic = false
         for (ExistingTape : TapeSharedInventory, ExistingTape.Id = Tape.Id):
@@ -545,17 +515,13 @@ inventory_manager_device := class(creative_device):
         if (not bFound?):
             # Adiciona a fita no invent  rio compartilhado
             set TapeSharedInventory = TapeSharedInventory + array{Tape}
-            #Print("Fita {Tape.Name} adicionada com sucesso!")
             
             # Reutiliza o seu HUD Message para mostrar quem coletou a fita
             for (Player : GetPlayspace().GetPlayers()):
                 # O HUDTextCollected j   formata "{ItemName} collected!"
                 ItemHUDMessage.Show(Player, HUDTextCollected(Tape.Name))
-        else:
-            Print("A fita {Tape.Name} j   havia sido coletada.")
 
     UseTape(Tape : tape_item) : void =
-        #Print("UseTape chamado para: {Tape.Name}")
         
         var bFound : logic = false
         var NewInventory : []tape_item = array{}
@@ -572,11 +538,8 @@ inventory_manager_device := class(creative_device):
             
             for (Player : GetPlayspace().GetPlayers()):
                 ItemHUDMessage.Show(Player, HUDTextUsed(Tape.Name))
-        else:
-            Print("A fita {Tape.Name} n  o estava no invent  rio e n  o p  de ser usada.")
 
     UseItem(ItemID : string) : void =
-        #Print("UseItem called")
         var bFound : logic = false
         var NewInventory : []inventory_item = array{}
         var MaybeFoundItem : ?inventory_item = false
@@ -595,14 +558,12 @@ inventory_manager_device := class(creative_device):
             for (Player : GetPlayspace().GetPlayers()):
                 ItemHUDMessage.Show(Player, HUDTextUsed(ItemTitle))
 
-    # ---------------------------------------------------------
     CollectItem(ItemID : string) : void =
         for (Item : AllItems, Item.Id = ItemID):
             CollectItem(Item)
             return
 
     # UI SYNCHRONIZATION LOGIC & TOGGLE
-    # ---------------------------------------------------------
 
     CloseInventory(Message : widget_message) : void =
         # Limpeza de seguran  a: Se o jogador estiver com a descri    o aberta e clicar no 'X', destru  mos a tela de detalhes primeiro
@@ -653,16 +614,11 @@ inventory_manager_device := class(creative_device):
                 PlayerUI.RemoveWidget(UIState.MainCanvas)
                 if (set PlayerUIs[Player] = false) {}
                 if (set PlayerSelectedSlot[Player] = -1) {} 
-                #Print("Inventory Closed via Toggle")
             else:
                 NewUIState := BuildInventoryCanvas(Player)
                 PlayerUI.AddWidget(NewUIState.MainCanvas, player_ui_slot{InputMode := ui_input_mode.All})
                 if (set PlayerUIs[Player] = option{NewUIState}) {}
                 UpdateSelectionUI(Player, -1)
-                #Print("Inventory Opened via Toggle")
-
-
-
 
 
     OnSlotClicked(Message : widget_message, SlotIndex : int) : void =
@@ -700,9 +656,7 @@ inventory_manager_device := class(creative_device):
                     Elements.Description.SetVisibility(widget_visibility.Hidden)
 
                     
-    # ---------------------------------------------------------
     # UI CONSTRUCTION 
-    # ---------------------------------------------------------
     
     BuildInventoryCanvas(Player : player) : player_ui_state =
         ActualCount := SharedInventory.Length
@@ -875,7 +829,6 @@ inventory_manager_device := class(creative_device):
 
         # Adiciona dinamicamente a layer de quantidade se for Stackable
         if (Item.IsStackable?): 
-            #Print("Stackable item description built with quantity: {Item.Quantity}")
             BadgeOverlay := overlay:
                 Slots := array:
                     overlay_slot{Widget := color_block{DefaultColor := NamedColors.White, DefaultDesiredSize := vector2{X := 50.0, Y := 50.0}}}
@@ -936,7 +889,6 @@ inventory_manager_device := class(creative_device):
                 var NewMap : [player]canvas = map{}
                 for (Key -> Value : PlayerDetailUIs, Key <> Player):
                     if(set NewMap[Key] = Value):
-                        #Print("Adicionando par valor/chave para o map PlayerDetailUIs")
                 set PlayerDetailUIs = NewMap
 
 
@@ -958,7 +910,6 @@ inventory_manager_device := class(creative_device):
 
         # 2. Se for empilh  vel, constru  mos e anexamos o selo de quantidade aos slots da imagem
         if (Item.IsStackable?): 
-            #Print("Stackable item description built with quantity: {Item.Quantity}")
             BadgeOverlay := overlay:
                 Slots := array:
                     overlay_slot{Widget := color_block{DefaultColor := NamedColors.White, DefaultDesiredSize := vector2{X := 70.0, Y := 70.0}}}

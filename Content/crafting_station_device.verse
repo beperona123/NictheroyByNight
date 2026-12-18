@@ -1,10 +1,6 @@
-# -------------------------------------------------------------------------------------------------
-# Project: Nitcheroy By Night (Fortnite / UEFN)
-# Script: crafting_station_device.verse
-# Description: Generic recipe station. When CraftButton is used, checks the shared inventory for every
-#              ingredient (item Id + quantity). Success: consumes the ingredients, optionally disables
-#              the button and fires SuccessTriggers. Failure: shows MissingItemsMessage to that player.
-# -------------------------------------------------------------------------------------------------
+# Generic recipe station. When CraftButton is used, checks the shared inventory for every
+# ingredient (item Id + quantity). Success: consumes the ingredients, optionally disables
+# the button and fires SuccessTriggers. Failure: shows MissingItemsMessage to that player.
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
@@ -67,5 +63,4 @@ crafting_station_device := class(creative_device):
             for (SuccessTrigger : SuccessTriggers):
                 SuccessTrigger.Trigger(Agent)
         else:
-            Print("[HUDMSG_DIAG] crafting: MissingItemsMessage.Show")
             MissingItemsMessage.Show(Agent)
