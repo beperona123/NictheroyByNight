@@ -174,7 +174,6 @@ def run_quest_test_suite(shots_dir=None, start_quest=0, end_quest=51, step_delay
             else:
                 raise RuntimeError(f"Sessão não conectou: {status}")
 
-        # Drena o buffer de log existente para garantir leitura apenas de novos eventos
         print("[QUEST_TEST] Drenando logs antigos do Verse...")
         drain_cursor = 0
         while True:
@@ -188,7 +187,6 @@ def run_quest_test_suite(shots_dir=None, start_quest=0, end_quest=51, step_delay
             drain_cursor = next_c
         print(f"[QUEST_TEST] Cursor posicionado no fim atual: {drain_cursor}")
 
-        # Reinicia a partida
         state = call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'GetGameState')
         if 'Running' in str(state):
             print("[QUEST_TEST] Parando partida em andamento...")

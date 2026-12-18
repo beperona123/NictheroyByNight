@@ -70,7 +70,7 @@ def main():
         if time.monotonic() >= ready_deadline:
             raise RuntimeError("Match did not become startable")
         time.sleep(2)
-    # Drain every retained page BEFORE starting this round.
+    # Drena toda página retida ANTES de iniciar esta rodada
     cursor, run_id = config.get("cursor", 0), config.get("runId", "")
     while not args.use_running_match:
         page = value(SESSION, "GetVerseOutput", cursor=cursor, runId=run_id, maxResults=1000)
@@ -112,7 +112,7 @@ def main():
             except Exception as exc:
                 errors.append(f"Cleanup {tool}: {exc}")
         cleanup_call(SESSION, "StopGame")
-        # Attempt every reset even if one fails. Save/push the restored editor state before delivery.
+        # Tenta todo reset mesmo se um falhar; salva/envia o estado restaurado do editor antes da entrega
         for device_path in config["devices"]:
             cleanup_call(DEVICE, "SetDeviceProperty", device={"refPath": device_path},
                   propertyName="DiagNavigationRoutes", value="false")

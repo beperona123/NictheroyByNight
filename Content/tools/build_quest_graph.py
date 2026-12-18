@@ -1,6 +1,6 @@
-# Offline: builds per-quest backward device chains from the architecture dump.
-# Input: _Local/architecture/{actors,bindings_in,verse_props_final,options}.json
-# Output: _Local/architecture/quest_chains.txt, orphans.txt
+# Offline: monta, de trás para frente, as cadeias de devices de cada quest a partir do dump de arquitetura
+# Entrada: _Local/architecture/{actors,bindings_in,verse_props_final,options}.json
+# Saída: _Local/architecture/quest_chains.txt e orphans.txt
 import json, os, re, collections
 
 D = os.path.join(os.path.dirname(__file__), '..', '_Local', 'architecture')
@@ -21,13 +21,11 @@ def C(p):
     c = a.get('class', '?')
     return re.sub(r'^(Device_|BP_Device_|Creative_Device_)|(_V2)?(_Placed)?_C$|_UEFN', '', c)
 
-# outgoing index
 bind_out = collections.defaultdict(list)
 for tgt, lst in bind_in.items():
     for src, ev, fn in lst:
         bind_out[src].append((tgt, ev, fn))
 
-# verse refs: device -> [(verse device, field)]
 vref = collections.defaultdict(list)
 def walk(v, field, owner):
     if isinstance(v, dict):
@@ -83,7 +81,6 @@ for i, t in enumerate(main): quest(i, t, texts[i] if i < len(texts) else '', 'M'
 for i, t in enumerate(side): quest(i + 1, t, stexts[i] if i < len(stexts) else '', 'S')
 open(os.path.join(D, 'quest_chains.txt'), 'w', encoding='utf-8').write('\n'.join(lines))
 
-# devices not reached by any chain
 dev = [p for p, a in actors.items() if a['class'].startswith(('Device_', 'VerseDevice', 'BP_Device', 'Creative_Device'))
        and 'PointLight' not in a['class']]
 orph = collections.defaultdict(list)

@@ -27,7 +27,6 @@ function Send-Mcp($payloadStr, $sessId = $null) {
 }
 
 try {
-    # 1. Initialize
     $r1 = Send-Mcp '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"antigravity","version":"1.0.0"}}}'
     if ($r1.StatusCode -ne "OK") {
         Write-Error "Failed to connect to UEFN MCP server: $($r1.StatusCode)"
@@ -35,7 +34,6 @@ try {
     }
     $sessionId = $r1.SessionId
 
-    # 2. Initialized
     [void](Send-Mcp '{"jsonrpc":"2.0","method":"notifications/initialized"}' $sessionId)
 
     if ($Action -eq "list") {
