@@ -25,13 +25,12 @@ Add-Type -TypeDefinition $sig -PassThru | Out-Null
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-# Switch to default interactive desktop
+# Muda para o desktop interativo padrão
 $hDesk = [Win32]::OpenDesktop("default", 0, $false, 0x01FF)
 if ($hDesk -ne [IntPtr]::Zero) {
     [Win32]::SetThreadDesktop($hDesk) | Out-Null
 }
 
-# Focus Fortnite window
 $hwnd = [Win32]::FindWindow($null, "Fortnite  ")
 if ($hwnd -ne [IntPtr]::Zero) {
     [Win32]::SetForegroundWindow($hwnd) | Out-Null

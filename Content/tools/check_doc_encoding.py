@@ -1,7 +1,7 @@
-# Offline guard against lost accents (mojibake) in the documentation.
-# Fails (exit 1) when a .md file has "??", U+FFFD, "?" glued inside a word ("Navega?ao") or
-# double-encoded UTF-8 ("Ã§").
-# Usage: python tools/check_doc_encoding.py [file.md ...]   (no args = every .md under Architecture/)
+# Offline: protege a documentação contra perda de acentos (mojibake)
+# Falha (exit 1) quando um .md tem "??", U+FFFD, "?" colado dentro de palavra ("Navega?ao") ou
+# UTF-8 codificado duas vezes ("Ã§")
+# Uso: python tools/check_doc_encoding.py [arquivo.md ...]  (sem argumentos = todo .md em Architecture/)
 import glob
 import os
 import re
@@ -10,7 +10,7 @@ import sys
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
-# "??" or "?" between letters; URLs and inline code are ignored (a query string is not mojibake).
+# "??" ou "?" entre letras; URLs e código inline são ignorados (query string não é mojibake)
 PATTERN = re.compile(r'\?\?|�|[A-Za-zÀ-ÿ]\?[A-Za-zÀ-ÿ]|Ã[£§©³¡ª]')
 IGNORE = re.compile(r'https?://\S+|`[^`\n]*`')
 

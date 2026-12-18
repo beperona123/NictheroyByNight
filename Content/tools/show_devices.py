@@ -1,5 +1,5 @@
-# Offline: compact card (key options, incoming/outgoing bindings, Verse props) for devices by label.
-# Usage: python tools/show_devices.py "Label A" "Label B" ...
+# Offline: cartão compacto (opções-chave, bindings de entrada/saída, props Verse) de devices por label
+# Uso: python tools/show_devices.py "Label A" "Label B" ...
 import json, os, re, sys, collections
 
 sys.stdout.reconfigure(encoding='utf-8')
@@ -13,7 +13,7 @@ out = {}
 for t, l in B.items():
     for s, e, f in l:
         out.setdefault(s, []).append((A.get(t, {}).get('label'), e, f))
-# inventory_manager ConfiguredItems: device path -> ["collect <item>", "use <item>"]
+# ConfiguredItems do inventory_manager: caminho do device -> ["collect <item>", "use <item>"]
 INV = collections.defaultdict(list)
 _inv = os.path.join(D, 'inventory_items.json')
 if os.path.exists(_inv):

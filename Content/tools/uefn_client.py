@@ -64,7 +64,6 @@ def call_tool(toolset_name, tool_name, arguments, raw=False):
     if raw:
         return result
 
-    # Try parsing text content as JSON if possible
     content = result.get("content", [])
     images = [c for c in content if c.get("type") == "image"]
     if content and content[0].get("type") == "text":

@@ -176,7 +176,6 @@ def find_actor(label_target):
     for a in actors:
         if a.get_actor_label() == label_target:
             return a
-    # fallback search
     for a in actors:
         if label_target.lower() in a.get_actor_label().lower():
             return a
@@ -263,7 +262,6 @@ def run_authentic_player_loop(shots_dir=None):
     sess = get_mcp_client()
     print(f"[TEST_LOOP] Conectado ao MCP UEFN: Session={sess}")
 
-    # Resetar skip ou auto-testes sinteticos
     call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
         'device': {'refPath': HUD_DEVICE_PATH},
         'propertyName': 'DiagAutoSkip',
@@ -275,7 +273,6 @@ def run_authentic_player_loop(shots_dir=None):
         'value': 'false'
     })
 
-    # Drena log
     drain_cursor = 0
     while True:
         out = call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'GetVerseOutput', {'cursor': drain_cursor, 'maxResults': 500})
@@ -287,7 +284,6 @@ def run_authentic_player_loop(shots_dir=None):
             break
         drain_cursor = next_c
 
-    # Inicia / reinicia partida
     st = str(call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'GetGameState'))
     if 'Running' in st:
         print("[TEST_LOOP] Reiniciando partida para execucao limpa...")
@@ -300,7 +296,6 @@ def run_authentic_player_loop(shots_dir=None):
     print("[TEST_LOOP] Dando StartGame...")
     call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'StartGame')
 
-    # Aguardar intro cinematica
     print("[TEST_LOOP] Aguardando conclusao das cinemáticas iniciais (CSD Intro e CSD TurnToNight ~45s)...")
     time.sleep(45.0)
 
@@ -313,7 +308,6 @@ def run_authentic_player_loop(shots_dir=None):
     while current_quest < total_quests and time.time() - start_time < 900:
         time.sleep(1.0)
         
-        # Ler logs para checar eventos de conclusao ou mudanca de quest
         out = call_mcp(sess, 'ValkyrieFortniteToolset.SessionToolset', 'GetVerseOutput', {'cursor': cursor, 'maxResults': 100})
         txt = json.loads(out['result']['content'][0]['text'])
         ret = txt.get('returnValue', {})
@@ -341,7 +335,6 @@ def run_authentic_player_loop(shots_dir=None):
                     print(f"[TEST_LOOP] Quest concluida com sucesso! Proxima: M{next_q:02d}")
                     current_quest = next_q
 
-        # Se a quest atual precisa de acionamento real do dispositivo
         if current_quest in INTERACTION_PLAN:
             info = INTERACTION_PLAN[current_quest]
             dev_type, dev_name, delay_wait = info[0], info[1], info[2]
@@ -350,43 +343,35 @@ def run_authentic_player_loop(shots_dir=None):
             trigger_real_device_action(sess, dev_type, dev_name)
             time.sleep(delay_wait)
 
-            # Caso seja quest de cutscene (ex: CSD BrokenWall), aguardar duration
             if dev_type == 'CSD':
                 print(f"[TEST_LOOP] Assistindo cutscene completa ({delay_wait}s)...")
                 time.sleep(delay_wait)
 
     print(f"[TEST_LOOP] Fim do ciclo de testes! Total de capturas: {len(shots_taken)}/{total_quests}")
 
-    # ==========================================================
-    # PREPARACAO FINAL PARA O PLAYTEST DO USUARIO (QUEST 42)
-    # ==========================================================
     print("\n[PLAYTEST_SETUP] Preparando cenario para o usuario jogar a partir da Quest 42 (Baterias)...")
     
-    # 1. Configurar QuestToSkipTo = 42
     call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
         'device': {'refPath': HUD_DEVICE_PATH},
         'propertyName': 'QuestToSkipTo',
         'value': '42'
     })
-    # 2. Configurar DiagAutoSkip = true
     call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
         'device': {'refPath': HUD_DEVICE_PATH},
         'propertyName': 'DiagAutoSkip',
         'value': 'true'
     })
-    # 3. Configurar DiagAutoSkipDelay = 2.0s
     call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
         'device': {'refPath': HUD_DEVICE_PATH},
         'propertyName': 'DiagAutoSkipDelay',
         'value': '2.0'
     })
-    # 4. Localizacao exata da sala de servidores (Forward=21976, Left=192858, Up=2220)
+    # Sala de servidores: Forward=21976, Left=192858, Up=2220
     call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
         'device': {'refPath': HUD_DEVICE_PATH},
         'propertyName': 'DiagAutoSkipLocation',
         'value': json.dumps({'forward': 21976.0, 'left': 192858.0, 'up': 2220.0})
     })
-    # 5. Desativar qualquer auto-teste
     call_mcp(sess, 'ValkyrieFortniteToolset.DeviceToolset', 'SetDeviceProperty', {
         'device': {'refPath': HUD_DEVICE_PATH},
         'propertyName': 'DiagAutoTestQuests',
@@ -407,7 +392,6 @@ def run_authentic_player_loop(shots_dir=None):
     print("[PLAYTEST_SETUP] Partida iniciada com sucesso! Aguardando skip e teleporte para sala de servidores...")
     time.sleep(5.0)
 
-    # Captura final do cliente na sala de servidores
     playtest_screen = os.path.join(shots_dir, "playtest_ready_quest42.png")
     sz = capture_fortnite_screen(playtest_screen)
     print(f"[PLAYTEST_SETUP] Captura da tela pronta para o usuario salva: {playtest_screen} ({sz})")
