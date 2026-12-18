@@ -9,14 +9,12 @@ using { /Verse.org }
 
 dog_behavior := class(npc_behavior):
 
-  # Marcadores físicos no mapa para o cachorro saber para onde ir
     @editable
     StartPoint : SpatialMath.vector3 = SpatialMath.vector3{}
 
     @editable
     EndPoint : SpatialMath.vector3 = SpatialMath.vector3{}
 
-    # O gatilho que vai assustar/chamar o cachorro para ele fugir
     @editable
     EscapeTrigger : trigger_device = trigger_device{}
 
@@ -67,7 +65,6 @@ dog_behavior := class(npc_behavior):
         DogBarkAudio.Stop()
 
 
-    # Função que faz o cachorro latir com intervalos aleatórios
     BarkingLoop(SidekickComp : npc_sidekick_component)<suspends> : void =
         loop:
             if(Escaping = true):
@@ -83,24 +80,19 @@ dog_behavior := class(npc_behavior):
 
             if (SidekickComp.PlayReaction[Emote]):
                 DogBarkAudio.Play()
-            # Espera um tempo aleatório entre 2.0 e 4.5 segundos para parecer orgânico
             RandomIdleTime := GetRandomFloat(4.0, 7.0)
 
             Sleep(RandomIdleTime)
 
-    # Função que aguarda o susto e faz o cachorro fugir
     Escape(Nav : navigatable, Char : fort_character)<suspends> : void =
-        # Fica travado aqui (dormindo) até o trigger de fuga ser acionado
         set Escaping = true
 
-        # 3. O trigger foi acionado! O bloco `race` acima cancela o BarkingLoop NA HORA.
-        # O cachorro corre para o ponto final.
+        # race cancela o BarkingLoop na hora
 
         ConvertedEndpoint : vector3 = FromVector3(EndPoint)
         MoveToPoint(ConvertedEndpoint, Char)
 
-        # 4. Chegou no final. Vamos sumir com ele silenciosamente.
-        # Jogar o NPC para debaixo do mapa é a forma mais limpa de despawnar sem tocar áudio de morte.
+        # Despawn sem áudio de morte: manda o NPC para baixo do mapa
         Upward: vector3 = vector3{
             X := 0.0,
             Y := 0.0,
@@ -116,7 +108,7 @@ dog_behavior := class(npc_behavior):
         DespawnPos : vector3 = CurrentDogPose - Upward
         
         if (Char.TeleportTo[DespawnPos, CurrentDogRotation]):
-            # Aplicamos um dano massivo lá embaixo só para limpar a memória do spawner
+            # Dano massivo embaixo do mapa só para liberar o spawner
             Char.Damage(10000.0)
 
     WaitForEscape(Nav : navigatable, Char : fort_character)<suspends> : void =

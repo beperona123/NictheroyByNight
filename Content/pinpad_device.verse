@@ -17,19 +17,16 @@ pinpad_device := class(creative_device, modal_ui_closer):
  
     var StuffPerAgent : [agent]?tuple(canvas,text_block,string) = map{}
  
-    # BUTTONS & TRIGGERS
     @editable PinPadButtons : []button_device = array{}
     @editable TriggerFail : trigger_device = trigger_device{}
     @editable TriggerSuccessDefault : trigger_device = trigger_device{}
  
-    # GENERAL
     @editable Passcodes : []passcode = array{}
     @editable DirectPIN : int = 4201
 
-    # Shared modal UI coordinator: hides HUD/inputs while the pinpad is open, blocks other modal UIs
+    # Coordenador de UIs modais compartilhado: oculta HUD/inputs com o pinpad aberto e bloqueia outras UIs modais
     @editable Coordinator : ?modal_ui_coordinator = false
  
-    # CUSTOM COLOR 
     @editable TextColor : color = GreenYellow
     @editable TextBlockColor : color = Black
     @editable ForegroundColor : color = MakeColorFromHex("#212121")
@@ -38,10 +35,8 @@ pinpad_device := class(creative_device, modal_ui_closer):
     @editable BackgroundOpacity : float = 0.1
  
  
-    # Runs when the device is started in a running game
     OnBegin<override>()<suspends>:void=
  
-        # Init Pinpad Buttons 
         for(Btn : PinPadButtons):
             Btn.InteractedWithEvent.Subscribe(AddPinPad)
 
@@ -58,15 +53,14 @@ pinpad_device := class(creative_device, modal_ui_closer):
         if (C := Coordinator?):
             C.EndModal(Player)
 
-    # Forced close (jumpscare / game over).
+    # Fechamento forçado (jumpscare / game over)
     ForceCloseModal<override>(Player:player):void=
         RemovePinPad(Player)
 
     AddPinPad(A:agent):void=
         if(Stuff:=StuffPerAgent[A]?):
-            #Do not assign
         else if (Player := player[A], PlayerUI := GetPlayerUI[Player]):
-            # Refuse to open while this player already has another modal UI open.
+            # Recusa abrir se o jogador já tem outra UI modal aberta
             CanOpen := BeginModalFor(Player)
             if (CanOpen?):
                 Val:=MakeCanvas()
@@ -83,7 +77,7 @@ pinpad_device := class(creative_device, modal_ui_closer):
             if (Player := player[A]):
                 EndModalFor(Player)
 
-    # The player's UI is already gone; just forget their pinpad state.
+    # A UI do jogador já sumiu; só esquece o estado do pinpad
     OnPlayerRemoved(LeavingPlayer:player):void=
         var NewMap : [agent]?tuple(canvas,text_block,string) = map{}
         for (Key -> Value : StuffPerAgent, Key <> LeavingPlayer):
@@ -119,7 +113,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
         Cancel.OnClick().Subscribe(CancelFunc)
         NumTB := text_block{DefaultText:=S2M(""),DefaultTextColor:=TextColor}
  
-        # Change Opacity With Input Variable
         var FG_Opacity : type{_X:float where 0.000000 <= _X, _X <= 1.000000} = 0.1 
         var BG_Opacity : type{_X:float where 0.000000 <= _X, _X <= 1.000000} = 0.1 
         if (FGO := type{_X:float where 0.000000 <= _X, _X <= 1.000000}[ForegroundOpacity]):
@@ -137,11 +130,10 @@ pinpad_device := class(creative_device, modal_ui_closer):
                     Widget:=overlay:
                         Slots:=array:
                             overlay_slot:
-                                #Outside ColorBlock BACKGROUND
                                 HorizontalAlignment:=horizontal_alignment.Fill
                                 VerticalAlignment:=vertical_alignment.Fill
                                 Widget:=color_block{
-                                    DefaultOpacity:=BG_Opacity, # 0.1
+                                    DefaultOpacity:=BG_Opacity,
                                     DefaultColor:=BackgroundColor, 
                                     DefaultDesiredSize:=vector2{X:=700.0,Y:=700.0}}
                             overlay_slot:  
@@ -150,14 +142,12 @@ pinpad_device := class(creative_device, modal_ui_closer):
                                 Padding:=margin{Bottom:=10.0, Top:=20.0}
                                 Widget:=overlay:
                                     Slots:=array:
-                                        #PinPad ColorBlock FOREGROUND
                                         overlay_slot:
                                             HorizontalAlignment:=horizontal_alignment.Fill
                                             VerticalAlignment:=vertical_alignment.Fill
                                             Widget:=color_block{
-                                                DefaultOpacity:=FG_Opacity, # 0.5
+                                                DefaultOpacity:=FG_Opacity,
                                                 DefaultColor:=ForegroundColor}
-                                        #PinPad
                                         overlay_slot:
                                             HorizontalAlignment:=horizontal_alignment.Center
                                             VerticalAlignment:=vertical_alignment.Center
@@ -165,7 +155,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
                                             Widget:=stack_box:
                                                 Orientation:=orientation.Vertical
                                                 Slots:=array:
-                                                    #1-3 Stack
                                                     stack_box_slot:
                                                         HorizontalAlignment:=horizontal_alignment.Fill
                                                         VerticalAlignment:=vertical_alignment.Fill
@@ -189,7 +178,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
                                                                     Distribution:=option{1.0}
                                                                     HorizontalAlignment:=horizontal_alignment.Center
                                                                     VerticalAlignment:=vertical_alignment.Center
-                                                    #4-6
                                                     stack_box_slot:
                                                         HorizontalAlignment:=horizontal_alignment.Fill
                                                         VerticalAlignment:=vertical_alignment.Fill
@@ -213,7 +201,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
                                                                     Widget:=Button6
                                                                     HorizontalAlignment:=horizontal_alignment.Center
                                                                     VerticalAlignment:=vertical_alignment.Center
-                                                    #7-9
                                                     stack_box_slot:
                                                         HorizontalAlignment:=horizontal_alignment.Fill
                                                         VerticalAlignment:=vertical_alignment.Fill
@@ -237,7 +224,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
                                                                     Distribution:=option{1.0}
                                                                     HorizontalAlignment:=horizontal_alignment.Center
                                                                     VerticalAlignment:=vertical_alignment.Center
-                                                    #Delete, 0 and Enter
                                                     stack_box_slot:
                                                         HorizontalAlignment:=horizontal_alignment.Fill
                                                         VerticalAlignment:=vertical_alignment.Fill
@@ -261,7 +247,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
                                                                     Distribution:=option{1.0}
                                                                     HorizontalAlignment:=horizontal_alignment.Center
                                                                     VerticalAlignment:=vertical_alignment.Center
-                                                    #CANCEL
                                                     stack_box_slot:
                                                         HorizontalAlignment:=horizontal_alignment.Fill
                                                         VerticalAlignment:=vertical_alignment.Fill
@@ -275,7 +260,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
                                                                     VerticalAlignment:=vertical_alignment.Center
                                                                     Padding:=margin{Left:=5.0, Right:=5.0}
                                                                     Widget:=Cancel
-                            #Text Block Stuff
                             overlay_slot:
                                 HorizontalAlignment:=horizontal_alignment.Center
                                 VerticalAlignment:=vertical_alignment.Top
@@ -321,12 +305,12 @@ pinpad_device := class(creative_device, modal_ui_closer):
             for(PS:Passcodes,not Match?):
                 Code:="{PS.PIN}"
                 if(Code=Input):
-                    set Match = true # Success
-                    if(InnerTrigger:=PS.TriggerSuccess?): # has trigger
+                    set Match = true
+                    if(InnerTrigger:=PS.TriggerSuccess?):
                         InnerTrigger.Trigger(A)
                     else:
                         TriggerSuccessDefault.Trigger(A)
-                    if(GrantXP := PS.XP?): # has accolade
+                    if(GrantXP := PS.XP?):
                         GrantXP.Award(A)
                     RemovePinPad(A)
                     return
@@ -340,7 +324,7 @@ pinpad_device := class(creative_device, modal_ui_closer):
     AddNum(Num:int,WM:widget_message):void=
         if(Stuff:=StuffPerAgent[WM.Player]?):
             var String:string=Stuff(2)
-            set String += "{Num}" #Add a new number
+            set String += "{Num}"
             if(set StuffPerAgent[WM.Player] = option{(Stuff(0),Stuff(1),String)}){}
             UpdateUI(WM)
  
@@ -356,7 +340,6 @@ pinpad_device := class(creative_device, modal_ui_closer):
             var UpdatedString : string = ""
             for(Index->S:String):
                 if(Index = String.Length-1):
-                    #This the last character, remove it
                 else:
                     set UpdatedString += "{S}"
             if(set StuffPerAgent[WM.Player] = option{(Stuff(0),Stuff(1),UpdatedString)}){}

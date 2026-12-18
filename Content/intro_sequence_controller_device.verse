@@ -37,20 +37,15 @@ intro_sequence_controller_device := class(creative_device):
         if (Players.Length > 0, MainPlayer := Players[0]):
             set FirstPlayer = option{MainPlayer}
             
-            # Coloca todos os outros como espectadores invisíveis
             for (Player : Players):
                 if (Player <> MainPlayer):
                     SetupSpectator(Player)
             
-            # Inicia o fluxo sincronizado para o jogador principal
             spawn{ StartSynchronizedIntro(MainPlayer) }
 
 
-    # Função que move todos os spawn pads simultaneamente
     TeleportSpawnPads():void=
-        # Itera sobre os Spawn Pads, pegando o Índice e o Dispositivo
         for (Index -> SpawnPad : SpawnPads):
-            # Tenta pegar o Transform de destino correspondente ao índice atual
             if (TargetProp := TargetProps[Index]):
 
                 WorldUpVector : vector3 = vector3{X := 0.0, Y := 0.0, Z := 1.0}
@@ -59,19 +54,18 @@ intro_sequence_controller_device := class(creative_device):
                 NovaPosicao := TargetProp.GetTransform().Translation + (WorldUpVector * 30.0)
                 
 
-                # Executa o teleporte do dispositivo usando SpatialMath
                 if (SpawnPad.TeleportTo[NovaPosicao, NovaRotacao]):
     StartSynchronizedIntro(MainPlayer : agent)<suspends>:void=
         if (PlayerRef := IntroPlayerRef?):
             PlayerRef.Register(MainPlayer)
             PlayerRef.Activate()
 
-        # Aguarda brevemente para que as malhas cosméticas do jogador carreguem antes de ocultar o pawn
+        # Aguarda as malhas cosméticas do jogador carregarem antes de ocultar o pawn
         Sleep(0.2)
 
         if (FortCharacter := MainPlayer.GetFortCharacter[]):
             FortCharacter.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
-            # The intro is filmed where the main player stands; OnCinematicEnded shows everyone again.
+            # A intro é filmada onde o jogador principal está; OnCinematicEnded mostra todos de novo
             FortCharacter.Hide()
             TargetRotation := MakeRotationFromYawPitchRollDegrees(-89.999989, 0.0, 0.0)
             TargetPosition := vector3{X:= 0.0, Y:= 0.0, Z:= 0.0} 
@@ -99,10 +93,8 @@ intro_sequence_controller_device := class(creative_device):
              if (Spawner := SpawnPads[Index]):
                 SpawnerTransform := Spawner.GetTransform()
                 
-                # Extrai a direção "Cima" (Up) relativa à rotação do Spawner
                 LocalUp := SpawnerTransform.Rotation.GetLocalUp()
                 
-                # Multiplica o vetor Up por 100 e soma à posição original
                 NovaPosicao := SpawnerTransform.Translation + (LocalUp * 100.0)
                 NovaRotacao := SpawnerTransform.Rotation
                 
@@ -114,12 +106,10 @@ intro_sequence_controller_device := class(creative_device):
         PartnersHUD.Show(Player)
 
     TryTeleportRecursive(FortCharacter : fort_character, MainPlayer : agent, CurrentPos : vector3, TargetRot : rotation, TentativasRestantes : int)<suspends>:void=
-        # 1. Condição de Parada por Segurança (evita Crash do servidor se bater num teto)
+        # Limite de segurança: evita crash do servidor se bater num teto
         if (TentativasRestantes <= 0):
-            # Retorna para cancelar a execução
             return 
         
-        # 2. Tenta o teleporte na posição atual
         if (FortCharacter.TeleportTo[CurrentPos, TargetRot]):
             
             if (AnimController := FortCharacter.GetPlayAnimationController[]):
@@ -131,11 +121,8 @@ intro_sequence_controller_device := class(creative_device):
                     spawn{ ShowPartnersDelayed(MainPlayer, PartnersHUD) }
                 
         else:
-            # 4. Falhou (Colisão). Soma +5 no eixo Z
             NextPos := CurrentPos + vector3{X:= 0.0, Y:= 0.0, Z:= 5.0}
             
             
-            # 5. A MÁGICA RECURSIVA: Chama a própria função novamente com o novo Z
-            # Remove 1 do contador de segurança
             TryTeleportRecursive(FortCharacter, MainPlayer, NextPos, TargetRot, TentativasRestantes - 1)
                     

@@ -2,7 +2,6 @@ using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Temporary/SpatialMath }
 
-# Estrutura interna de estado de cada uma das 5 cruzes
 cross_data := class:
     Prop : creative_prop
     Button : button_device
@@ -12,7 +11,6 @@ cross_data := class:
     var BaseRotation : rotation = IdentityRotation()
     var WorldPosition : vector3 = vector3{}
 
-# Handler para clique no botão de cada cruz
 cross_turn_button_handler := class:
     Device : cross_ritual_device
     CrossIndex : int
@@ -20,71 +18,61 @@ cross_turn_button_handler := class:
     OnInteracted(Agent : agent) : void =
         Device.HandleTurn(CrossIndex, Agent)
 
-# Dispositivo principal que gerencia o puzzle das cruzes
 cross_ritual_device := class(creative_device):
 
-    # CRUZ 1
     @editable Cross1_Prop : creative_prop = creative_prop{}
     @editable Cross1_Button : button_device = button_device{}
-    @editable Cross1_ExpectedPosition : int = 0    # 0 = Cima, 1 = 45° CW, 2 = Direita (90°), etc. (0..7)
-    @editable Cross1_InitialPosition : int = 0     # Posição de início (0..7)
+    @editable Cross1_ExpectedPosition : int = 0  # 0 = cima, 1 = 45° horário, 2 = 90° (0..7)
+    @editable Cross1_InitialPosition : int = 0
 
-    # CRUZ 2
     @editable Cross2_Prop : creative_prop = creative_prop{}
     @editable Cross2_Button : button_device = button_device{}
     @editable Cross2_ExpectedPosition : int = 0
     @editable Cross2_InitialPosition : int = 0
 
-    # CRUZ 3
     @editable Cross3_Prop : creative_prop = creative_prop{}
     @editable Cross3_Button : button_device = button_device{}
     @editable Cross3_ExpectedPosition : int = 0
     @editable Cross3_InitialPosition : int = 0
 
-    # CRUZ 4
     @editable Cross4_Prop : creative_prop = creative_prop{}
     @editable Cross4_Button : button_device = button_device{}
     @editable Cross4_ExpectedPosition : int = 0
     @editable Cross4_InitialPosition : int = 0
 
-    # CRUZ 5
     @editable Cross5_Prop : creative_prop = creative_prop{}
     @editable Cross5_Button : button_device = button_device{}
     @editable Cross5_ExpectedPosition : int = 0
     @editable Cross5_InitialPosition : int = 0
 
-    # Configurações de giro
     @editable StepDegrees : float = 45.0
     @editable TurnTime : float = 0.35
-    @editable ClockwiseSign : float = 1.0     # Mudar para -1.0 se o giro visual da parede for invertido
-    @editable RotationAxis : string = "Y"     # Eixo local de rotação ("X", "Y" ou "Z") no plano da parede
+    @editable ClockwiseSign : float = 1.0  # -1.0 inverte o sentido visual do giro
+    @editable RotationAxis : string = "Y"  # Eixo local no plano da parede (X, Y ou Z)
 
-    # Gatilhos, Sons e Cutscene
     @editable TurnSound : audio_player_device = audio_player_device{}
     @editable SolvedSound : audio_player_device = audio_player_device{}
-    @editable SolvedTrigger : trigger_device = trigger_device{}                 # Disparado quando as 5 estão na posição correta
+    @editable SolvedTrigger : trigger_device = trigger_device{}
     @editable ProgressTracker : tracker_device = tracker_device{}   
     @editable GrimoireTracker : tracker_device = tracker_device{}   
-    @editable GrimoireTrackerIndex : int = 0           # Atualiza o Tracker de progresso
+    @editable GrimoireTrackerIndex : int = 0
     @editable CounterUpdateTrigger : trigger_device = trigger_device{} 
     @editable ReadGrimoireTrigger : trigger_device = trigger_device{} 
     
     @editable QuestHDevice : quest_hud_device = quest_hud_device{}
 
-    # Integração com grimório / quests
-    @editable UnlockTrigger : trigger_device = trigger_device{}                 # Disparado ao libertar o pai para liberar as cruzes
-    @editable GrimoireButtonCell : button_device = button_device{}              # Leitura opcional na cela
-    @editable GrimoireButtonAltar : button_device = button_device{}             # Leitura opcional no altar        # Dispara para completar quest do grimório
+    @editable UnlockTrigger : trigger_device = trigger_device{}
+    @editable GrimoireButtonCell : button_device = button_device{}
+    @editable GrimoireButtonAltar : button_device = button_device{}
 
-    # Estado interno
     var Crosses : []cross_data = array{}
     var IsTurningMap : [int]logic = map{}
     var IsSolved : logic = false
     var GrimoireRead : logic = false
-    # Incrementado a cada reset; um giro em andamento iniciado antes do reset é descartado ao terminar.
+    # Incrementado a cada reset; giro iniciado antes do reset é descartado ao terminar
     var ResetGeneration : int = 0
-    # O tracker só é atribuído pela conclusão da M50 (grimório); se o jogador pular o grimório,
-    # SetValue não tem jogador atribuído e o HUD fica em 0/5. Atribuímos nós mesmos uma vez.
+    # O tracker só recebe jogador pela conclusão da M50 (grimório); se o jogador pular o grimório,
+    # SetValue fica sem jogador e o HUD em 0/5. Atribuímos uma vez aqui
     var TrackerAssigned : logic = false
 
     ApplyRotation(BaseRot : rotation, AngleRad : float) : rotation =
@@ -95,11 +83,9 @@ cross_ritual_device := class(creative_device):
 
     OnBegin<override>()<suspends> : void =
 
-        # Conecta botões do grimório (opcionais, leitura livre)
         UnlockTrigger.TriggeredEvent.Subscribe(OnUnlockTriggered)
         ReadGrimoireTrigger.TriggeredEvent.Subscribe(OnUnlockTriggered)
 
-        # Monta a lista das 5 cruzes
         set Crosses = array{
             cross_data{ Prop := Cross1_Prop, Button := Cross1_Button, ExpectedPosition := Cross1_ExpectedPosition, InitialPosition := Cross1_InitialPosition },
             cross_data{ Prop := Cross2_Prop, Button := Cross2_Button, ExpectedPosition := Cross2_ExpectedPosition, InitialPosition := Cross2_InitialPosition },
@@ -108,7 +94,6 @@ cross_ritual_device := class(creative_device):
             cross_data{ Prop := Cross5_Prop, Button := Cross5_Button, ExpectedPosition := Cross5_ExpectedPosition, InitialPosition := Cross5_InitialPosition }
         }
 
-        # Inicializa cada cruz na sua posição e conecta o botão correspondente
         for (Idx -> Cross : Crosses):
             InitCross(Idx, Cross)
 
@@ -118,13 +103,12 @@ cross_ritual_device := class(creative_device):
         set Cross.WorldPosition = Transform.Translation
         set Cross.CurrentPosition = Cross.InitialPosition
 
-        # Aplica a rotação inicial (InitialPosition * 45°)
         if (Cross.CurrentPosition > 0):
             AngleRad := DegreesToRadians(Cross.CurrentPosition * StepDegrees * ClockwiseSign)
             InitRot := ApplyRotation(Cross.BaseRotation, AngleRad)
             if (Cross.Prop.TeleportTo[Cross.WorldPosition, InitRot]) {}
 
-        # Botão começa desabilitado até a quest de libertar o pai ser concluída
+        # Desabilitado até a quest de libertar o pai
         Cross.Button.Disable()
         Cross.Button.InteractedWithEvent.Subscribe(cross_turn_button_handler{Device := Self, CrossIndex := Idx}.OnInteracted)
 
@@ -150,7 +134,6 @@ cross_ritual_device := class(creative_device):
                 return
             spawn{ ExecuteTurn(Idx, Cross, Agent) }
 
-    # Game over: volta todas as cruzes à posição/transform inicial e recalcula o contador.
     ResetCrosses<public>() : void =
         if (IsSolved?):
             return
@@ -177,18 +160,16 @@ cross_ritual_device := class(creative_device):
         if (set IsTurningMap[Idx] = true) {}
         Generation := ResetGeneration
 
-        # Avança 1 passo no sentido horário (0 -> 1 -> 2 -> ... -> 7 -> 0)
         NumSteps := 8
         var NextPos : int = 0
         if (M := Mod[Cross.CurrentPosition + 1, NumSteps]):
             set NextPos = M
         set Cross.CurrentPosition = NextPos
 
-        # Calcula a rotação alvo com base na BaseRotation (Posição 0 = BaseRotation)
         AngleRad := DegreesToRadians(Cross.CurrentPosition * StepDegrees * ClockwiseSign)
         TargetRot := ApplyRotation(Cross.BaseRotation, AngleRad)
 
-        # Botão desabilitado enquanto a cruz gira; só volta quando ela chega na próxima posição.
+        # Desabilitado durante o giro; volta só na próxima posição
         Cross.Button.Disable()
         TurnSound.Play()
         MoveResult := Cross.Prop.MoveTo(Cross.WorldPosition, TargetRot, TurnTime)
@@ -197,7 +178,7 @@ cross_ritual_device := class(creative_device):
             move_to_result.WillNotReachDestination =>
                 if (Cross.Prop.TeleportTo[Cross.WorldPosition, TargetRot]) {}
 
-        # Um reset aconteceu durante o giro: reaplica o transform inicial e não conta este giro.
+        # Reset durante o giro: reaplica o transform inicial e não conta este giro
         if (Generation <> ResetGeneration):
             InitAngle := DegreesToRadians(Cross.CurrentPosition * StepDegrees * ClockwiseSign)
             InitRot := ApplyRotation(Cross.BaseRotation, InitAngle)
@@ -208,7 +189,6 @@ cross_ritual_device := class(creative_device):
         if (not IsSolved?):
             Cross.Button.Enable()
 
-        # Verifica se todas as cruzes atingiram a posição esperada
         spawn{CheckPuzzleSolved(Agent)}
 
     CheckPuzzleSolved(Agent : agent)<suspends> : void =
@@ -226,12 +206,10 @@ cross_ritual_device := class(creative_device):
         if (CorrectCount >= 5):
             set IsSolved = true
             
-            # Toca som de vitória
             SolvedSound.Play()
 
-            # Desativa os botões para não mexer mais
             for (Cross : Crosses):
                 Cross.Button.Disable()
 
-            # A cutscene final (CSD RitualComplete) é tocada só pelo ritual_chase_manager via SolvedTrigger -> StopRitualChase.
+            # A cutscene final (CSD RitualComplete) é tocada só pelo ritual_chase_manager via SolvedTrigger -> StopRitualChase
             SolvedTrigger.Trigger(Agent)

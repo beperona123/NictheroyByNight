@@ -9,7 +9,6 @@ using { /Verse.org/Colors }
 using { UserInterfaces }
 
 
-# PICKUP
 
 pickable_torch := class<concrete>:
     @editable
@@ -27,13 +26,12 @@ torch_pickup_handler := class:
         Manager.OnTorchButtonInteracted(Agent, Pickable)
 
 
-# STATES
 
 torch_enemy_state := class:
     var IsActive : logic = true
     var IsStunned : logic = false
     var CooldownExpiry : float = 0.0
-    # Incrementado a cada stun e por CancelStun; o fim de um stun antigo não solta a stasis.
+    # Incrementado a cada stun e por CancelStun; o fim de um stun antigo não solta a stasis
     var StunGeneration : int = 0
 
 
@@ -44,11 +42,7 @@ torch_player_state := class:
     var IsUseLoopRunning : logic = false
     var IsTracking : logic = false
     var IsBetterTorch : logic = false
-    # 0 = normal
-    # 1 = contenção
-    # 2 = sagrada
-    # 3 = incendiária
-    # 4 = better torch antiga, mantida por compatibilidade
+    # 0 normal, 1 contenção, 2 sagrada, 3 incendiária, 4 better torch antiga (compatibilidade)
     var TorchType : int = 0
     var HasCountedTorchPickup : logic = false
 
@@ -56,17 +50,15 @@ torch_player_state := class:
     var FuelRemaining : float = 0.0
     var MaxFuel : float = 0.0
 
-    # Tocha normal: depois de stunar, apaga e fica recarregando (sem poder acender).
+    # Tocha normal: depois de stunar, apaga e fica recarregando (sem poder acender)
     var IsRecharging : logic = false
     var RechargeGeneration : int = 0
     var HasSeenDrainMessage : logic = false
 
 
-# MANAGER
 
 torch_manager_device := class(creative_device):
 
-    # REFERENCES
 
     @editable
     TorchInput : input_trigger_device = input_trigger_device{}
@@ -74,7 +66,7 @@ torch_manager_device := class(creative_device):
     @editable
     NormalTorchPickups : []pickable_torch = array{}
 
-    # Configure these Customizable Light Devices as POINT LIGHT in UEFN.
+    # Configurar estes Customizable Light Devices como POINT LIGHT no UEFN
     @editable
     TorchLights : []customizable_light_device = array{}
 
@@ -86,17 +78,16 @@ torch_manager_device := class(creative_device):
     @editable
     PickupTorchCounterTrigger : trigger_device = trigger_device{}
 
-    # Quest HUD that shows the torch quest (Mission0). Refreshed on every target/value change.
+    # Quest HUD da quest da tocha (Mission0); atualizado a cada mudança de alvo/valor
     @editable
     QuestHud : ?quest_hud_device = false
 
-    # Index of the torch quest in quest_hud_device.QuestTrackers.
+    # Índice da quest da tocha em quest_hud_device.QuestTrackers
     @editable
     TorchQuestIndex : int = 0
 
 
-    # LIGHT TRACKING
-    # Same pattern used by flashlight_manager.
+    # Mesmo padrão do flashlight_manager
 
     @editable
     TorchOffset : vector3 =
@@ -107,7 +98,6 @@ torch_manager_device := class(creative_device):
         }
 
 
-    # FUEL
 
     @editable
     NormalFuel : float = 180.0
@@ -128,9 +118,7 @@ torch_manager_device := class(creative_device):
     EffectTick : float = 0.25
 
 
-    # STUN AREA
-    # Values are in centimeters.
-    # 250 = 2.5 meters.
+    # Valores em centímetros (250 = 2,5 m)
 
     @editable
     NormalStunRange : float = 400.0
@@ -166,32 +154,32 @@ torch_manager_device := class(creative_device):
     @editable
     EnemyStunCooldown : float = 4.0
 
-    # Tempo que a tocha fica sem dim (brilho forte) quando stuna um inimigo.
+    # Tempo que a tocha fica sem dim (brilho forte) quando stuna um inimigo
     @editable
     StunFlashDuration : float = 1.0
 
-    # DEBUG: ao acender, alterna UNDIM/DIM 3 vezes (1 s cada) para comparar o brilho a olho.
+    # DEBUG: ao acender, alterna UNDIM/DIM 3 vezes (1 s cada) para comparar o brilho a olho
     @editable
     DebugDimTest : logic = false
 
-    # Grito do inimigo atordoado: audio players 3D, teleportados até ele a cada stun.
+    # Grito do inimigo atordoado: audio players 3D, teleportados até ele a cada stun
     @editable
     StunScreamPlayers : []audio_player_device = array{}
 
     # TOCHA NORMAL (tipo 0): stun -> brilho -> apaga -> recarga
     # As tochas da loja não usam isto.
 
-    # Segundos de recarga, contados depois do brilho (quando a tocha apaga); a barra sobe nesse tempo.
+    # Segundos de recarga, contados depois do brilho (quando a tocha apaga); a barra sobe nesse tempo
     @editable
     BasicTorchRechargeTime : float = 10.0
 
-    # Mostra a fala do jogador na primeira vez que a tocha "suga" uma criatura.
+    # Mostra a fala do jogador na primeira vez que a tocha "suga" uma criatura
     @editable
     DrainHUDMessage : hud_message_device = hud_message_device{}
 
     TorchDrainedText<localizes> : message = "My torch won't light... it drained the creature's essence. I need to wait."
 
-    # Mensagem vermelha quando quem já tem tocha tenta pegar outra.
+    # Mensagem vermelha quando quem já tem tocha tenta pegar outra
     @editable
     AlreadyHasTorchHUDMessage : hud_message_device = hud_message_device{}
 
@@ -204,7 +192,6 @@ torch_manager_device := class(creative_device):
     IncendiaryDamagePerSecond : float = 30.0
 
 
-    # UI
 
     @editable
     FuelBarWidth : float = 300.0
@@ -212,7 +199,7 @@ torch_manager_device := class(creative_device):
     @editable
     FuelBarHeight : float = 24.0
 
-    # Distância da barra até a borda direita / inferior da tela.
+    # Distância da barra até a borda direita / inferior da tela
     @editable
     FuelBarRightMargin : float = 60.0
 
@@ -220,7 +207,6 @@ torch_manager_device := class(creative_device):
     FuelBarBottomMargin : float = 140.0
 
 
-    # RUNTIME STATE
 
     var PlayerStates : [agent]torch_player_state = map{}
     var EnemyStates : [agent]torch_enemy_state = map{}
@@ -233,7 +219,7 @@ torch_manager_device := class(creative_device):
 
     var ModalSuppressed : [agent]logic = map{}
 
-    # Só para as tochas da loja (flash sem recarga).
+    # Só para as tochas da loja (flash sem recarga)
     var FlashGenerations : [agent]int = map{}
 
     var NextScreamIndex : int = 0
@@ -245,14 +231,13 @@ torch_manager_device := class(creative_device):
         State := EnemyStates[EnemyAgent]
         State.IsStunned = true
 
-    # Encerra o stun sem mexer na stasis: quem chama (game over, freeze, teleporte) assume o controle dela.
+    # Encerra o stun sem mexer na stasis: quem chama (game over, freeze, teleporte) assume o controle dela
     CancelStun<public>(EnemyAgent : agent) : void =
         if (State := EnemyStates[EnemyAgent]):
             set State.StunGeneration += 1
             set State.IsStunned = false
 
 
-    # BEGIN
 
     OnBegin<override>()<suspends> : void =
 
@@ -285,11 +270,10 @@ torch_manager_device := class(creative_device):
         GetPlayspace().PlayerAddedEvent().Subscribe(OnPlayerCountChanged)
         GetPlayspace().PlayerRemovedEvent().Subscribe(OnPlayerCountChanged)
 
-        # Mission0 is assigned on Round Start; wait so SetTarget/SetValue apply to assigned players.
+        # Mission0 é atribuída no início da rodada; espera para SetTarget/SetValue valerem para os jogadores atribuídos
         Sleep(1.0)
         UpdateTorchQuest()
 
-    # ENEMIES
     CountTorchForQuest(Agent : agent) : void =
 
         if (State := PlayerStates[Agent]):
@@ -300,10 +284,7 @@ torch_manager_device := class(creative_device):
 
                 UpdateTorchQuest()
 
-    # TORCH QUEST (Mission0)
-    # Target = players in the session, value = how many of
-    # them already picked up a torch. Recomputed on every
-    # pickup, join and leave, then pushed to the quest HUD.
+    # Alvo = jogadores na sessão; valor = quantos já pegaram a tocha. Recalculado a cada pickup, entrada e saída, e enviado ao HUD de quests
 
     UpdateTorchQuest() : void =
 
@@ -327,8 +308,7 @@ torch_manager_device := class(creative_device):
         PickupTorchTracker.SetTarget(Target)
 
         if (CollectedCount >= Target):
-            # Complete explicitly: lowering the target below the current value (a player left)
-            # does not fire CompleteEvent on its own.
+            # Completar explicitamente: reduzir o alvo abaixo do valor atual (jogador saiu) não dispara CompleteEvent sozinho
             if (FirstPlayer := GetPlayspace().GetPlayers()[0]):
                 set TorchQuestDone = true
                 PickupTorchTracker.Complete(FirstPlayer)
@@ -345,7 +325,7 @@ torch_manager_device := class(creative_device):
         DisableAllTorchPickups()
 
 
-    # Quest concluída: ninguém mais coleta tocha do chão.
+    # Quest concluída: ninguém mais coleta tocha do chão
     DisableAllTorchPickups() : void =
         for (Pickable : NormalTorchPickups):
             Pickable.Button.Disable()
@@ -354,7 +334,7 @@ torch_manager_device := class(creative_device):
         spawn{DelayedTorchQuestUpdate()}
 
 
-    # Lets the playspace finish adding/removing the player before counting.
+    # Deixa o playspace terminar de adicionar/remover o jogador antes de contar
     DelayedTorchQuestUpdate()<suspends> : void =
         Sleep(0.5)
         UpdateTorchQuest()
@@ -385,7 +365,6 @@ torch_manager_device := class(creative_device):
                 set EnemyState.IsStunned = false
 
 
-    # PLAYER STATE / LIGHT ALLOCATION
 
     EnsurePlayerState(Agent : agent) : void =
 
@@ -424,10 +403,7 @@ torch_manager_device := class(creative_device):
             set UnusedTorchLights = NewArray
 
 
-    # PICKUP
-    # Mirrors flashlight_manager:
-    # hide pickup prop, allocate a real light, turn it on,
-    # register input and start tracking.
+    # Espelha o flashlight_manager: esconde o prop, aloca luz real, acende, registra input e inicia o tracking
 
     OnTorchButtonInteracted(
         Agent : agent,
@@ -481,10 +457,8 @@ torch_manager_device := class(creative_device):
                 if (State.IsTorchOn = true):
                     StartUseLoopIfNeeded(Agent)
 
-    # PUBLIC GRANTS
-    # Kept so existing scripts do not break.
+    # Mantido para os scripts existentes não quebrarem
 
-    # PUBLIC GRANTS
 
     GrantNormalTorch<public>(Agent : agent) : void =
         GrantTorch(
@@ -544,7 +518,7 @@ torch_manager_device := class(creative_device):
             set State.HasTorch = true
             set State.IsTorchOn = true
 
-            # Nova tocha cancela a recarga da tocha normal.
+            # Nova tocha cancela a recarga da tocha normal
             set State.IsRecharging = false
             set State.RechargeGeneration += 1
 
@@ -594,7 +568,6 @@ torch_manager_device := class(creative_device):
 
             UpdateTorchUI(Agent)
 
-    # INPUT / MODAL COMPATIBILITY
 
     HasTorchEquipped<public>(Agent : agent)<transacts> : logic =
 
@@ -673,7 +646,7 @@ torch_manager_device := class(creative_device):
         ) {}
 
         if (HasTorchEquipped(Agent)?):
-            # Recarregando: a barra volta a aparecer, mas a tocha só pode ser acesa no fim da recarga.
+            # Recarregando: a barra volta a aparecer, mas a tocha só pode ser acesa no fim da recarga
             if (not IsTorchRecharging(Agent)?):
                 TorchInput.Register(Agent)
             RefreshTorchUIVisibility(Agent)
@@ -692,7 +665,6 @@ torch_manager_device := class(creative_device):
                 StartUseLoopIfNeeded(Agent)
 
 
-    # TOGGLE
 
     ToggleTorch(Agent : agent) : void =
 
@@ -733,18 +705,14 @@ torch_manager_device := class(creative_device):
                 spawn{TorchUseLoop(Agent)}
 
 
-    # TRACKING
-    # Deliberately mirrors flashlight_manager's successful
-    # tracking pattern.
+    # Espelha o tracking do flashlight_manager, que já funciona
 
     # Sobrevive a mortes: depois de eliminado, espera o respawn e volta a seguir o jogador.
-    # (Antes encerrava na morte e a luz ficava parada onde o jogador morreu ao reacender.)
     # Só termina quando o jogador sai da partida.
     TrackPlayerLife(Agent : agent)<suspends> : void =
 
         loop:
 
-            # Jogador saiu da partida.
             if (not Agent.GetFortCharacter[]):
                 break
 
@@ -755,7 +723,6 @@ torch_manager_device := class(creative_device):
 
                 race:
 
-                    # FOLLOW PLAYER WHILE ALIVE
 
                     loop:
                         Sleep(0.0)
@@ -763,7 +730,7 @@ torch_manager_device := class(creative_device):
                         if (
                             PlayerLight := PlayerTorchLights[Agent],
                             PlayerState := PlayerStates[Agent],
-                            # Recarregando: a luz ainda acompanha o jogador durante o brilho do stun.
+                            # Recarregando: a luz ainda acompanha o jogador durante o brilho do stun
                             PlayerState.IsTorchOn = true or PlayerState.IsRecharging = true
                         ):
 
@@ -787,7 +754,6 @@ torch_manager_device := class(creative_device):
                             )
 
 
-                    # PLAYER DEATH
 
                     block:
                         FortCharacter.EliminatedEvent().Await()
@@ -804,7 +770,7 @@ torch_manager_device := class(creative_device):
                     set PlayerState.IsTorchOn = false
                     set PlayerState.IsUseLoopRunning = false
 
-            # Morto (ou ainda não spawnado): espera o personagem voltar.
+            # Morto (ou ainda não spawnado): espera o personagem voltar
             Sleep(0.1)
 
         if (PlayerState := PlayerStates[Agent]):
@@ -813,7 +779,6 @@ torch_manager_device := class(creative_device):
             set PlayerState.IsTracking = false
 
 
-    # FUEL + STUN AREA
 
     TorchUseLoop(Agent : agent)<suspends> : void =
 
@@ -835,7 +800,6 @@ torch_manager_device := class(creative_device):
                     PlayerChar.IsActive[]
                 ):
 
-                    # TOCHA SAGRADA
 
                     if (State.TorchType = 2):
 
@@ -845,8 +809,7 @@ torch_manager_device := class(creative_device):
                         )
 
 
-                    # STUN
-                    # Continua funcionando inclusive na normal.
+                    # Continua funcionando inclusive na normal
 
                     ApplyTorchStunArea(
                         Agent,
@@ -855,10 +818,7 @@ torch_manager_device := class(creative_device):
                     )
 
 
-                    # COMBUSTÍVEL
-                    #
-                    # TorchType 0 = NORMAL = INFINITA
-                    # Tipos 1, 2, 3, 4 = gastam combustível
+                    # Tipo 0 (normal) é infinita; tipos 1 a 4 gastam combustível
 
                     if (State.TorchType <> 0):
 
@@ -925,7 +885,7 @@ torch_manager_device := class(creative_device):
         State : torch_player_state
     ) : void =
 
-        # Uma tocha stuna só um inimigo por vez: o mais próximo dela.
+        # Uma tocha stuna só um inimigo por vez: o mais próximo dela
         var Target : ?agent = false
         var TargetDist : float = 1000000000.0
 
@@ -980,12 +940,12 @@ torch_manager_device := class(creative_device):
                 CurrentDuration +
                 EnemyStunCooldown
 
-            # Stasis e grito só no fim do brilho (UndimLight -> DimLight), quando a tocha apaga.
+            # Stasis e grito só no fim do brilho (UndimLight -> DimLight), quando a tocha apaga
             spawn{DelayedTorchStun(EnemyAgent, CurrentDuration, EnemyState.StunGeneration)}
 
             if (State.TorchType = 0):
 
-                # Tocha normal: brilha, apaga e entra em recarga. A partir daqui não stuna mais.
+                # Tocha normal: brilha, apaga e entra em recarga. A partir daqui não stuna mais
                 set State.IsTorchOn = false
                 set State.IsRecharging = true
                 set State.RechargeGeneration += 1
@@ -1001,7 +961,7 @@ torch_manager_device := class(creative_device):
 
     DelayedTorchStun(EnemyAgent : agent, Duration : float, Gen : int)<suspends> : void =
         Sleep(StunFlashDuration)
-        # CancelStun durante o brilho (game over, freeze, teleporte): não stuna nem grita.
+        # CancelStun durante o brilho (game over, freeze, teleporte): não stuna nem grita
         if (EnemyState := EnemyStates[EnemyAgent], EnemyState.StunGeneration = Gen):
             PlayStunScream(EnemyAgent)
             ApplyTorchStun(EnemyAgent, Duration)
@@ -1042,7 +1002,7 @@ torch_manager_device := class(creative_device):
                 return
             Light.DimLight()
 
-    # Jogador com tocha acesa (fora de recarga) mais próximo do inimigo e dentro do alcance da própria tocha.
+    # Jogador com tocha acesa (fora de recarga) mais próximo do inimigo e dentro do alcance da própria tocha
     FindClosestLitTorchOwner(EnemyPos : vector3)<transacts> : ?agent =
 
         var Best : ?agent = false
@@ -1068,7 +1028,6 @@ torch_manager_device := class(creative_device):
         return Best
 
 
-    # TOCHA NORMAL: BRILHO -> APAGA -> RECARGA
 
     RechargeBasicTorch(Agent : agent, Gen : int)<suspends> : void =
 
@@ -1077,12 +1036,11 @@ torch_manager_device := class(creative_device):
             Light := PlayerTorchLights[Agent]
         ):
 
-            # Brilho forte (o stun já aconteceu) e apaga.
             Light.UndimLight()
 
             Sleep(StunFlashDuration)
 
-            # Outra tocha (loja) assumiu no meio: não mexe em nada.
+            # Outra tocha (loja) assumiu no meio: não mexe em nada
             if (State.RechargeGeneration <> Gen):
                 return
 
@@ -1093,7 +1051,6 @@ torch_manager_device := class(creative_device):
                 set State.HasSeenDrainMessage = true
                 DrainHUDMessage.Show(Agent, TorchDrainedText)
 
-            # Só agora aparece a barra, subindo do zero.
             SetRechargeBar(Agent, 0.0)
             RefreshTorchUIVisibility(Agent)
 
@@ -1113,7 +1070,6 @@ torch_manager_device := class(creative_device):
                 set Elapsed += Step
                 SetRechargeBar(Agent, Elapsed / Max(BasicTorchRechargeTime, 0.01))
 
-            # Recarregada: some a barra e pode acender de novo.
             set State.IsRecharging = false
 
             UpdateTorchUI(Agent)
@@ -1125,7 +1081,6 @@ torch_manager_device := class(creative_device):
             ):
                 TorchInput.Register(Agent)
 
-    # Tira o dim da tocha do jogador por StunFlashDuration e volta ao dim.
     FlashTorchLight(Agent : agent)<suspends> : void =
 
         if (Light := PlayerTorchLights[Agent]):
@@ -1141,7 +1096,7 @@ torch_manager_device := class(creative_device):
 
             Sleep(StunFlashDuration)
 
-            # Um flash mais novo assume; se a tocha apagou, Toggle/BurnOut já deixaram em dim.
+            # Um flash mais novo assume; se a tocha apagou, Toggle/BurnOut já deixaram em dim
             if (
                 CurrentGen := FlashGenerations[Agent],
                 CurrentGen = MyGen,
@@ -1170,7 +1125,6 @@ torch_manager_device := class(creative_device):
         return NormalStunDuration
 
 
-    # STUN
 
     ApplyTorchStun(
         EnemyAgent : agent,
@@ -1200,7 +1154,7 @@ torch_manager_device := class(creative_device):
 
             Sleep(Duration)
 
-            # CancelStun no meio: outro script assumiu a stasis (game over, freeze, teleporte).
+            # CancelStun no meio: outro script assumiu a stasis (game over, freeze, teleporte)
             if (EnemyState.StunGeneration <> MyGen):
                 return
 
@@ -1210,7 +1164,6 @@ torch_manager_device := class(creative_device):
             set EnemyState.IsStunned = false
 
 
-    # FUEL EMPTY
 
     BurnOutTorch(Agent : agent) : void =
 
@@ -1228,7 +1181,6 @@ torch_manager_device := class(creative_device):
             UpdateTorchUI(Agent)
             HideTorchUI(Agent)
 
-    # UI
     # Ícone da tocha (aceso com brilho / apagado) + barra laranja de combustível ou recarga.
     # O ícone aparece desde o pickup; a barra só na tocha da loja ou na recarga da tocha normal.
 
@@ -1259,7 +1211,6 @@ torch_manager_device := class(creative_device):
                 DefaultImage := T_UI_TorchBar_Ember
                 DefaultDesiredSize := vector2{X := 28.0, Y := 28.0}
 
-            # Preenchimento + brasa: a brasa acompanha o fim do preenchimento.
             FillRow := stack_box:
                 Orientation := orientation.Horizontal
                 Slots := array:
@@ -1292,7 +1243,6 @@ torch_manager_device := class(creative_device):
 
             BarLeft : float = -(FuelBarRightMargin + FuelBarWidth)
             BarCenterY : float = -(FuelBarBottomMargin + FuelBarHeight * 0.5)
-            # Ícone centralizado sobre a ponta direita da barra, um pouco acima dela
             IconCenterX : float = -(FuelBarRightMargin + IconFrameSize * 0.5)
             IconCenterY : float = -(FuelBarBottomMargin + FuelBarHeight + 14.0 + IconFrameSize * 0.5)
 
@@ -1342,7 +1292,7 @@ torch_manager_device := class(creative_device):
             spawn{ TrackTorchIcon(Agent, Hud) }
 
 
-    # Mantém o ícone em sincronia com IsTorchOn (acender/apagar pelo F, stun, recarga, modal).
+    # Mantém o ícone em sincronia com IsTorchOn (acender/apagar pelo F, stun, recarga, modal)
     TrackTorchIcon(Agent : agent, Hud : torch_hud)<suspends> : void =
         var LastLit : logic = false
         loop:
@@ -1375,7 +1325,6 @@ torch_manager_device := class(creative_device):
             Hud.SetPercent(Percent)
 
 
-    # Recarga da tocha normal: mesma barra (mesma cor), enchendo de 0 a 1.
     SetRechargeBar(Agent : agent, Percent : float) : void =
 
         if (Hud := TorchHUDs[Agent]):
@@ -1419,7 +1368,6 @@ torch_manager_device := class(creative_device):
             TorchCanvas.SetVisibility(widget_visibility.Collapsed)
 
 
-# Widgets da HUD da tocha de um jogador.
 torch_hud := class:
     Canvas : canvas
     Icon : texture_block

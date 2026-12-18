@@ -25,7 +25,6 @@ flashlight_button_handler := class:
     OnInteracted(Agent: agent):void =
         Manager.OnFlashlightButtonInteracted(Agent, Pickable)
 
-# CLASSES DE ESTADO 
 enemy_light_state := class:
     var IsActive : logic = true
     var CooldownExpiry : float = 0.0
@@ -57,7 +56,6 @@ flashlight_manager_device := class(creative_device):
     @editable AngleTolerance : float = 10.0
     @editable DebugSphereRadius : float = 10.0
 
-    # Configurações do Raycast Shotgun
     @editable RaycastCount : int = 30
     @editable SphereRaycastRadius : float = 3.0 # Emula a espessura real do feixe
 
@@ -195,7 +193,6 @@ flashlight_manager_device := class(creative_device):
             ):
                 race:
 
-                    # ACOMPANHA O PLAYER SOMENTE QUANDO LIGADA
                     loop:
                         Sleep(0.0)
 
@@ -244,7 +241,6 @@ flashlight_manager_device := class(creative_device):
                                 )
 
 
-                    # MORTE DO PLAYER
                     block:
                         FortCharacter.EliminatedEvent().Await()
 
@@ -298,8 +294,7 @@ flashlight_manager_device := class(creative_device):
             PlayerLight.TurnOff()
     
     ShowInputForPlayerAgent(PlayerAgent : agent) : void =
-        # Never re-show the flashlight key while a modal UI is open (e.g. a cutscene's
-        # ShowInputTrigger firing while a document is being read).
+        # Nunca reexibe a tecla da lanterna com UI modal aberta (ex: ShowInputTrigger de uma cutscene disparando durante a leitura de um documento)
         if (IsModalSuppressed(PlayerAgent)?):
             return
         if (PlayerState := PlayerStates[PlayerAgent], PlayerState.HasFlashlight = true):
@@ -308,7 +303,6 @@ flashlight_manager_device := class(creative_device):
             if (PlayerState.IsLightTurnedOn = true, PlayerLight := PlayerFlashlight[PlayerAgent]):
                 PlayerLight.TurnOn()
 
-    # Modal UI coordination (see modal_ui_coordinator.verse)
 
     IsModalSuppressed(PlayerAgent : agent)<transacts> : logic =
         if (Suppressed := ModalSuppressed[PlayerAgent], Suppressed?):
@@ -365,7 +359,6 @@ flashlight_manager_device := class(creative_device):
                 CosAngleLimit := Cos(DegreesToRadians(FlashlightAngle + AngleTolerance))
 
 
-                # VERIFICAÇÃO PRINCIPAL: INIMIGOS
                 for (
                     EnemyAgent -> EnemyState : EnemyStates,
                     EnemyState.IsActive = true,
@@ -403,8 +396,6 @@ flashlight_manager_device := class(creative_device):
                                         CurrentTime + DelayBetweenRaycastChecks
 
 
-                    # FOCO/STUN EXCLUSIVO DESTE INIMIGO
-                    # FOCO DA LANTERNA
                     if (HitThisEnemy = true):
 
                         if (PlayerState.IsInFocusMode = false):
@@ -431,11 +422,9 @@ flashlight_manager_device := class(creative_device):
 
             Sleep(0.1)
 
-    # CÁLCULO ESTOCÁSTICO E CONSULTAS ESPACIAIS (SCENE GRAPH)
     ValidateLineOfSight(LightPos: vector3, LookRot: rotation, TargetNPC: agent)<suspends> : logic =
         var HitConfirmed : logic = false
         
-        # Recupera a Entidade de Simulação (Contexto do Universo)
         if (SimEntity := Self.GetSimulationEntity[]):
 
             Volume : collision_volume = collision_sphere{Radius := SphereRaycastRadius}
@@ -455,14 +444,12 @@ flashlight_manager_device := class(creative_device):
             FloatCount : float = RaycastCount * 1.0
             
             for (i := 1..RaycastCount, not HitConfirmed?):
-                # O Break condicional: Para de processar os próximos raios se já atingiu o inimigo
 
                     
                 Fraction : float = (i * 1.0) / FloatCount
                 CurrentRadius : float = BaseRadius * Sqrt(Fraction)
                 Theta : float = (i * 1.0) * GoldenAngle
             
-                # 3. Conversão de coordenadas polares para plano 2D Cartesiano
                 XOffset : float = CurrentRadius * Cos(Theta)
                 YOffset : float = CurrentRadius * Sin(Theta)
             
@@ -471,7 +458,6 @@ flashlight_manager_device := class(creative_device):
 
                 DirectionVector : vector3 = PointOnBase - LightPos
                 
-                # Normalização Espacial Crítica
                 if (UnitVector := DirectionVector.MakeUnitVector[]):
                     Displacement := UnitVector * FlashlightRange
                     VerseDisplacement := FromVector3(Displacement)
@@ -493,7 +479,6 @@ flashlight_manager_device := class(creative_device):
                             if (HitTransform := HitEntity.GetComponent[transform_component]):
                                 HitPos := FromVector3(HitTransform.GlobalTransform.Translation)
                             
-                                # 3. COMPARAÇÃO ESPACIAL (Se a distância for < 100cm, é o nosso cara!)
                                 if (Distance(HitPos, TargetPos) < 50.0):
                                     set HitConfirmed = true
                                     return HitConfirmed
@@ -501,10 +486,8 @@ flashlight_manager_device := class(creative_device):
         return HitConfirmed
 
     DrawDebugShotgun(Origin : vector3, Direction : vector3) : void =
-        # Cor vermelha se acertou o alvo (HitConfirmed), Verde se passou no vácuo
         Color := NamedColors.Green
         
-        # Desenha a linha de trajetória do raio
         EndPoint := Origin + (Direction * FlashlightRange)
         DebugDraw.DrawLine(Origin, EndPoint, ?Color := Color, ?Duration := 1.0)
 

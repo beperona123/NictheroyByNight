@@ -5,7 +5,6 @@ using { /Fortnite.com/Playspaces }
 using { /UnrealEngine.com/Temporary/Diagnostics }
 using { /UnrealEngine.com/Temporary/SpatialMath }
 
-# Enumeração dos Estados do Rádio
 radio_state := enum:
     Unchecked
     NeedsPlayButton
@@ -17,40 +16,34 @@ radio_state := enum:
     Completed
 
 
-# Kept so existing level data still loads. Subtitles are no longer shown.
+# Mantido para o level data existente carregar; legendas não aparecem mais
 subtitle_line := class<concrete>:
     @editable Text : string = ""
     @editable StartTime : float = 0.0
     @editable EndTime : float = 0.0
 
-# The audio source of a tape and its total length.
 tape_audio_entry := class<concrete>:
     @editable AudioSource : audio_player_device = audio_player_device{}
     @editable AudioDuration : float = 0.0
     @editable Subtitles : []subtitle_line = array{}
 
-# Single-tape radio side quest:
-# check radio -> install play button -> insert tape -> rewind with pen -> play.
-# After the tape plays the radio can no longer be used.
+# Side quest de rádio com uma fita: verificar rádio -> instalar botão -> inserir fita -> rebobinar com caneta -> tocar.
+# Depois de tocar a fita o rádio não pode mais ser usado.
 radio_puzzle_manager := class(creative_device):
 
-    # REFERÊNCIAS
     @editable InventoryManager : inventory_manager_device = inventory_manager_device{}
     @editable InteractionButton : button_device = button_device{}
 
-    # Side quest trackers, in order:
-    # 0 Check radio, 1 Install button, 2 Insert tape, 3 Rewind tape, 4 Play tape
+    # Trackers da side quest, em ordem: 0 verificar rádio, 1 instalar botão, 2 inserir fita, 3 rebobinar, 4 tocar
     @editable Trackers : []tracker_device = array{}
 
-    # HUD Messages
     @editable HUDRadioDevice : hud_message_device = hud_message_device{}
 
-    # Only the first entry is used (single tape).
+    # Só a primeira entrada é usada (fita única)
     @editable TapeAudioEntries : []tape_audio_entry = array{}
 
     @editable TurnRadioLedOnCinematic : cinematic_sequence_device = cinematic_sequence_device{}
 
-    # Texts
     @editable FirstInspectionTexts : []string = array{}
     @editable NeedButtonTexts : []string = array{}
     @editable TapeInsertedTexts : []string = array{}
@@ -61,7 +54,6 @@ radio_puzzle_manager := class(creative_device):
     @editable ReadyToPlayTexts : []string = array{}
     @editable CompletedTexts : []string = array{}
 
-    # Interaction texts shown on the radio button for each state
     @editable CheckRadioInteraction : string = "Check Cassette Player"
     @editable InstallButtonInteraction : string = "Install Play Button"
     @editable PressPlayInteraction : string = "Press Play"
@@ -69,7 +61,6 @@ radio_puzzle_manager := class(creative_device):
     @editable RewindTapeInteraction : string = "Rewind Tape"
     @editable PlayTapeInteraction : string = "Play Tape"
 
-    # Áudios
     @editable TurnOnAudio : ?audio_player_device = false
     @editable InstallButtonAudio : ?audio_player_device = false
     @editable InsertTapeAudio : ?audio_player_device = false
@@ -79,17 +70,15 @@ radio_puzzle_manager := class(creative_device):
     @editable PressButton : ?audio_player_device = false
     @editable CorruptAudio : ?audio_player_device = false
 
-    # IDs de Itens (inventory_manager_device ConfiguredItems Ids)
+    # Ids de ConfiguredItems do inventory_manager_device
     @editable PlayButtonID : string = "4"
     @editable PenID : string = "5"
     @editable TapeID : string = "15"
 
-    # VARIÁVEIS
     var CurrentState : radio_state = radio_state.Unchecked
 
     InteractionToMessage<localizes>(Text : string) : message = "{Text}"
 
-    # LÓGICA PRINCIPAL
     OnBegin<override>()<suspends>:void=
         InteractionButton.InteractedWithEvent.Subscribe(OnInteract)
         UpdateInteractionText()
@@ -108,7 +97,7 @@ radio_puzzle_manager := class(creative_device):
             radio_state.ReadyToPlay => HandleReadyToPlay()
             radio_state.Completed => HandleCompleted()
 
-    # Moves to a new state and re-enables the radio with the matching interaction text.
+    # Muda de estado e reabilita o rádio com o texto de interação correspondente
     AdvanceTo(NewState : radio_state):void=
         set CurrentState = NewState
         UpdateInteractionText()
@@ -126,7 +115,6 @@ radio_puzzle_manager := class(creative_device):
             radio_state.Completed => ""
         InteractionButton.SetInteractionText(InteractionToMessage(Text))
 
-    # HANDLERS
     HandleUnchecked()<suspends>:void=
         InteractionButton.Disable()
         CompleteTracker(0)
@@ -149,7 +137,7 @@ radio_puzzle_manager := class(creative_device):
             PlayDialogue(NeedButtonTexts)
             InteractionButton.Enable()
 
-    # Each next quest only appears after the player tries the radio again and finds out what is missing.
+    # Cada quest seguinte só aparece quando o jogador tenta o rádio de novo e descobre o que falta
     HandleButtonInstalled()<suspends>:void=
         InteractionButton.Disable()
         PlayAudioGlobal(PressButton)
@@ -170,7 +158,7 @@ radio_puzzle_manager := class(creative_device):
             PlayDialogue(NeedFirstTapeTexts)
             InteractionButton.Enable()
 
-    # First play attempt: the tape is at the end, so the rewind quest starts.
+    # Primeira tentativa de tocar: a fita está no fim, então começa a quest de rebobinar
     HandleTapeInserted()<suspends>:void=
         InteractionButton.Disable()
         PlayAudioGlobal(PressButton)
@@ -196,7 +184,7 @@ radio_puzzle_manager := class(creative_device):
             PlayAudioGlobal(RejectTapeAudio)
             InteractionButton.Enable()
 
-    # Plays the tape once; the radio stays disabled afterwards.
+    # Toca a fita uma vez; o rádio fica desabilitado depois
     HandleReadyToPlay()<suspends>:void=
         InteractionButton.Disable()
         set CurrentState = radio_state.Completed
@@ -213,7 +201,6 @@ radio_puzzle_manager := class(creative_device):
     HandleCompleted()<suspends>:void=
         InteractionButton.Disable()
 
-    # UTILITÁRIOS GLOBAIS
     PlayAudioGlobal(AudioDevice : ?audio_player_device):void=
         if (ActualAudio := AudioDevice?):
             ActualAudio.Play()

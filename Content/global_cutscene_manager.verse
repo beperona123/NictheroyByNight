@@ -4,14 +4,12 @@ using { /Fortnite.com/Characters }
 
 global_cutscene_manager := class(creative_device):
 
-    # Array para você colocar TODAS as cutscenes do jogo
     @editable
     CinematicDevices : []cinematic_sequence_device = array{}
     
     @editable
     SkipInput : input_trigger_device = input_trigger_device{}
 
-    # Triggers globais para controlar quando o jogador pode ou não pular
     @editable
     EnterCutsceneTrigger : trigger_device = trigger_device{}
     
@@ -22,25 +20,24 @@ global_cutscene_manager := class(creative_device):
     @editable
     TurnToNightCinematicDevice : cinematic_sequence_device = cinematic_sequence_device{}
 
-    # DIAGNÓSTICO (playtest automático pelo MCP): pula as cutscenes sozinho, como se o jogador apertasse o skip.
+    # Diagnóstico (playtest via MCP): pula as cutscenes sozinho
     @editable
     DiagAutoSkipCutscene : logic = false
 
     @editable
     DiagAutoSkipCutsceneDelay : float = 3.0
 
-    # Cutscene de intro (CSD Intro). Enquanto ela nao terminar, o skip fica bloqueado.
+    # Cutscene de intro (CSD Intro): enquanto não terminar, o skip fica bloqueado
     @editable
     IntroCinematicDevice : cinematic_sequence_device = cinematic_sequence_device{}
 
-    # DEV: liga para permitir pular a intro (desligado = jogadores nao pulam a intro).
+    # DEV: permite pular a intro (desligado = ninguém pula)
     @editable
     AllowIntroSkip : logic = false
 
     var IntroFinished : logic = false
 
     OnBegin<override>()<suspends>:void=
-        # Assina os eventos dos triggers e do botão de pulo
         EnterCutsceneTrigger.TriggeredEvent.Subscribe(OnEnterCutscene)
         ExitCutsceneTrigger.TriggeredEvent.Subscribe(OnExitCutscene)
         SkipInput.PressedEvent.Subscribe(OnSkipPressed)
@@ -64,33 +61,25 @@ global_cutscene_manager := class(creative_device):
     CanSkipNow()<decides><transacts>:void=
         IntroFinished? or AllowIntroSkip? or DiagAutoSkipCutscene?
 
-    # Quando o jogador entra em uma cutscene
     OnEnterCutscene(MaybeAgent : ?agent):void=
          if (not CanSkipNow[]):
             return
          for(Player : GetPlayspace().GetPlayers(), PlayerAgent := agent[Player]):
-            # Habilita o botão de skip apenas para este jogador
             SkipInput.Enable()
 
-    # Quando a cutscene acaba naturalmente
     OnExitCutscene(MaybeAgent : ?agent):void=
           for(Player : GetPlayspace().GetPlayers(), PlayerAgent := agent[Player]):
-            # Desabilita o botão de skip
             SkipInput.Disable()
 
-    # Quando o jogador aperta o botão de pular
     OnSkipPressed(Agent : agent):void=
         if (not CanSkipNow[]):
             return
-        # Percorre TODAS as cutscenes do seu array
         for (Index -> Cinematic : CinematicDevices):
-            # Pula para o último frame e para. 
-            # Isso garante que eventos e tracks de diretores no final sejam ativados!
+            # Pula para o último frame e para: garante que eventos e tracks de diretores no final sejam ativados
 
             if(Index = 0):
                 TurnToNightCinematicDevice.Play()
             Cinematic.GoToEndAndStop()
             
-        # Opcional, mas recomendado: Desregistra o jogador na hora do skip 
-        # para ele não conseguir apertar o botão de novo enquanto o jogo processa o fim
+        # Desregistra o jogador no skip para ele não apertar de novo enquanto o jogo processa o fim
         OnExitCutscene(false)

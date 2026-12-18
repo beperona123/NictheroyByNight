@@ -15,7 +15,7 @@ guard_hiding_handler := class:
     OnUnhide(Player : player):void =
         Manager.ClearHidden(Player)
 
-# 1 por mapa: áreas, esconderijos, música de perseguição e o fluxo de game over.
+# 1 por mapa: áreas, esconderijos, música de perseguição e o fluxo de game over
 guard_game_manager := class(creative_device):
 
     @editable Areas : []guard_area_device = array{}
@@ -27,9 +27,9 @@ guard_game_manager := class(creative_device):
     @editable ShowHUDTrigger : trigger_device = trigger_device{}
     @editable CheckpointUpOffset : float = 100.0
     @editable ChaseMusicGrace : float = 3.0
-    # Tocha: guarda atordoado não persegue, não captura e não conta como travado.
+    # Tocha: guarda atordoado não persegue, não captura e não conta como travado
     @editable TorchManager : torch_manager_device = torch_manager_device{}
-    # Fecha qualquer UI aberta (inventário, documento, terminal...) antes do susto.
+    # Fecha qualquer UI aberta (inventário, documento, terminal...) antes do susto
     @editable Coordinator : ?modal_ui_coordinator = false
 
     var ActiveAreaIndex : int = -1
@@ -53,7 +53,6 @@ guard_game_manager := class(creative_device):
         for (Index -> Area : Areas, Area.ActivateOnBegin?):
             RequestActivateArea(Index)
 
-    # ÁREAS / CHECKPOINT
 
     RequestActivateArea(Index : int):void =
         if (Index > ActiveAreaIndex, not GameOverRunning?, Area := Areas[Index]):
@@ -77,7 +76,6 @@ guard_game_manager := class(creative_device):
             set Result += Area.Guards
         return Result
 
-    # ESCONDERIJOS
 
     SetHidden(Player : player, Index : int):void =
         if (set HiddenPlayers[Player] = Index) {}
@@ -91,7 +89,6 @@ guard_game_manager := class(creative_device):
     IsPlayerHidden(Player : player)<transacts><decides>:void =
         HiddenPlayers[Player]
 
-    # TOCHA
 
     IsGuardStunned(GuardAgent : agent)<transacts><decides>:void =
         TorchManager.IsEnemyStunned[GuardAgent]
@@ -103,7 +100,6 @@ guard_game_manager := class(creative_device):
         if (Index := HiddenPlayers[Player], Prop := HidingProps[Index]):
             Prop.EjectAllHiddenPlayers()
 
-    # MÚSICA
 
     # A música de perseguição só para depois de ChaseMusicGrace s sem nenhum guarda perseguindo,
     # e não reinicia se uma perseguição recomeçar dentro desse tempo.
@@ -130,7 +126,6 @@ guard_game_manager := class(creative_device):
             ChaseMusic.Stop()
             AmbientMusic.Play()
 
-    # GAME OVER
 
     ReportCatch(Guard : guard_device):void =
         if (not GameOverRunning?):
@@ -191,7 +186,6 @@ guard_game_manager := class(creative_device):
             C.EndScareForAll()
         AmbientMusic.Play()
 
-        # Guardas já ativados voltam ao início das rotinas.
         for (Index -> Area : Areas, Index <= ActiveAreaIndex):
             Area.SpawnGuards()
         set GameOverRunning = false

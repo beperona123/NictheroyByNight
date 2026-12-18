@@ -1,7 +1,6 @@
-# Combination safe UI. One column per digit of Combination, each with up/down arrows
-# (9 wraps to 0 and 0 wraps to 9). Unlocks as soon as the dials match: closes every open
-# dial UI, optionally disables the activation button and fires SuccessTriggers.
-# Per-player sessions, cleaned up on close and on disconnect.
+# Cofre de combinação: uma coluna por dígito de Combination, com setas cima/baixo (9 vai a 0 e 0 vai a 9).
+# Abre ao acertar os discos: fecha toda UI aberta, pode desabilitar o botão e dispara SuccessTriggers.
+# Sessão por jogador, limpa ao fechar e ao desconectar.
 
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/UI }
@@ -158,7 +157,7 @@ safe_dial_lock_device := class(creative_device, modal_ui_closer):
     @editable
     ActivationButton : button_device = button_device{}
 
-    # Digits only; its length sets how many dials the UI shows.
+    # Só dígitos; o tamanho define quantos discos a UI mostra
     @editable
     Combination : string = "1845"
 
@@ -232,6 +231,6 @@ safe_dial_lock_device := class(creative_device, modal_ui_closer):
         if (C := Coordinator?):
             C.EndModal(Player)
 
-    # Forced close (jumpscare / game over).
+    # Fechamento forçado (jumpscare / game over)
     ForceCloseModal<override>(Player : player):void=
         CloseFor(Player)

@@ -7,7 +7,6 @@ using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Temporary/SpatialMath}
 using { /Verse.org }
 using{UserInterfaces}
-# CLASSE DE APOIO PARA OS TRACKERS
 main_tracker_handler := class:
     Device : quest_hud_device
     NextQuestIndex : int
@@ -40,17 +39,15 @@ side_tracker_handler := class:
         if(CurrentValue < TargetValue):
             Device.UpdateGlobalSideQuest(NextQuestIndex - 1)
 
-# GERENCIADOR DO HUD INDIVIDUAL DO JOGADOR
 quest_hud := class:
     Player : player
     var RemoveHUD : logic = false
     var IsMainVisible : logic = false
     var IsSideVisible : logic = false
-    # Estado do contador já aplicado no widget (false = ainda desconhecido).
+    # Estado do contador já aplicado no widget (false = ainda desconhecido)
     var MainCountShown : ?logic = false
     var SideCountShown : ?logic = false
 
-    # Instanciando o widget customizado criado no UEFN
     QuestsWidgetSlot : QuestsWidget = QuestsWidget{}
 
     InitializeHUD(InitialQuestText : string, InitialCount : int, TargetCount : int):void=
@@ -125,7 +122,6 @@ quest_hud := class:
             PlayerUI.RemoveWidget(QuestsWidgetSlot)
 
 
-# DEVICE PRINCIPAL DO SISTEMA
 quest_hud_device := class(creative_device):
 
     @editable QuestTexts : []string = array{}
@@ -136,10 +132,10 @@ quest_hud_device := class(creative_device):
     @editable QuestToSkipTo : int = 0;
     @editable TeleportLocationToSkipTo: SpatialMath.vector3  = SpatialMath.vector3{}
     @editable TorchManager : ?torch_manager_device = false
-    # DIAGNÓSTICO (playtest automático pelo MCP): faz o mesmo que o SkipToQuestButton, sem apertar o botão.
+    # DIAGNÓSTICO (playtest automático pelo MCP): faz o mesmo que o SkipToQuestButton, sem apertar o botão
     @editable DiagAutoSkip : logic = false
     @editable DiagAutoSkipDelay : float = 5.0
-    # Zero = usa TeleportLocationToSkipTo.
+    # Zero = usa TeleportLocationToSkipTo
     @editable DiagAutoSkipLocation : SpatialMath.vector3 = SpatialMath.vector3{Forward := 11731.0, Left := 199940.0, Up := 2970.0}
 
     # DIAGNÓSTICO / TESTE AUTOMATIZADO END-TO-END (Padrão: SEMPRE false)
@@ -150,31 +146,27 @@ quest_hud_device := class(creative_device):
     @editable DiagAutoTestEndQuest : int = 51
 
 
-    # Arrays da Side Quest
     @editable SideQuestTexts : []string = array{}
     @editable SideQuestTrackers : []tracker_device = array{}
     @editable UpdateSideQuestCounterTrigger : []trigger_device = array{}
     
-    # RoundBeginEvent is stable across in-session game restarts. Tracker events are not,
-    # so their subscriptions must be rebuilt at the start of every round.
+    # RoundBeginEvent é estável entre reinícios na mesma sessão; os eventos dos trackers não, então as assinaturas são refeitas a cada rodada
     @editable RoundSettings : round_settings_device = round_settings_device{}
     @editable ShowHudTrigger : trigger_device = trigger_device{}
     @editable HideHudTrigger : trigger_device = trigger_device{}
 
-    # Variável para rastrear a quest global atual
     var CurrentMainQuestIndex : int = 0
     # Quando > -1, o sistema ignora progressão automática até que este índice seja completado
     var JumpTargetQuestIndex : int = -1
 
     var CurrentSideQuestIndex : int = 0
 
-    # Dicionário/Map que relaciona os jogadores às suas respectivas instâncias do HUD
     var PlayerHuds : [player]quest_hud = map{}
 
-    # Visibility (main, side) each player had before a modal UI hid the HUD.
+    # Visibilidade (main, side) de cada jogador antes de uma UI modal esconder o HUD
     var ModalSavedVisibility : [player]tuple(logic, logic) = map{}
 
-    # Only tracker/counter subscriptions live here. Persistent device events are subscribed once in OnBegin.
+    # Aqui só ficam as assinaturas de tracker/contador; eventos persistentes do device são assinados uma vez no OnBegin
     var TrackerSubscriptions : []cancelable = array{}
 
     OnBegin<override>()<suspends>:void=
@@ -195,15 +187,13 @@ quest_hud_device := class(creative_device):
         if (DiagAutoTestQuests?):
             spawn{RunDiagAutoTestQuests()}
 
-    # Tracker signal subscriptions can become stale when a new game starts inside the
-    # same UEFN session. Cancel the old set first so rearming never duplicates callbacks.
+    # Assinaturas dos trackers podem ficar velhas quando uma partida nova começa na mesma sessão do UEFN. Cancela o conjunto antigo antes para não duplicar callbacks
     RearmTrackerSubscriptions():void=
         PreviousCount := TrackerSubscriptions.Length
         for (Subscription : TrackerSubscriptions):
             Subscription.Cancel()
         set TrackerSubscriptions = array{}
 
-        # Quando o Tracker[0] terminar, vai chamar a Quest[1], e assim por diante.
         for (Index -> Tracker : QuestTrackers):
             NextIndex := Index + 1 
             var Handler : main_tracker_handler = main_tracker_handler{Device := Self, Tracker := Tracker, UpdateQuestCounterTrigger := false, NextQuestIndex := NextIndex}
@@ -231,8 +221,7 @@ quest_hud_device := class(creative_device):
     OnRoundBegin():void=
         RearmTrackerSubscriptions()
 
-        # A player can survive an in-session game restart while its old widget does not.
-        # Remove any retained widgets before rebuilding the per-round HUD map.
+        # Um jogador pode sobreviver a um reinício da partida, mas o widget antigo não. Remove widgets retidos antes de refazer o mapa do HUD
         for (Player -> TaskHUD : PlayerHuds):
             TaskHUD.DestroyHUD()
         set PlayerHuds = map{}
@@ -244,7 +233,7 @@ quest_hud_device := class(creative_device):
         InitializeHUDForAll()
 
     UpdateGlobalMainQuest(NewIndex : int):void=
-        # Em modo Jump: ignora updates de quests anteriores. Volta ao modo normal quando atinge ou passa da target.
+        # Em modo Jump: ignora updates de quests anteriores. Volta ao modo normal quando atinge ou passa da target
         if (JumpTargetQuestIndex >= 0):
             if (NewIndex < JumpTargetQuestIndex):
                 return
@@ -271,14 +260,13 @@ quest_hud_device := class(creative_device):
                 if (TaskHUD := PlayerHuds[Player], QuestTracker := QuestTrackers[CurrentMainQuestIndex]):
                     spawn{TaskHUD.UpdateMainQuestText(QuestText, CurrentTrackerCount, TargetTrackerCount)}
 
-    # Re-reads the tracker's value/target into every HUD, only if Index is still the current quest
-    # (e.g. torch_manager changes the Mission0 target/value from code).
+    # Relê valor/alvo do tracker em todos os HUDs, só se Index ainda é a quest atual (ex: torch_manager muda o alvo/valor da Mission0 por código)
     RefreshMainQuest<public>(Index : int):void=
         if (CurrentMainQuestIndex = Index):
             UpdateGlobalMainQuest(Index)
 
-    # Checkpoint/reset: rolls the main quest back to Index (even to an earlier quest) and redraws every HUD.
-    # The caller resets/assigns the trackers; this only moves the HUD pointer.
+    # Checkpoint/reset: volta a quest principal para Index (mesmo para uma anterior) e redesenha todos os HUDs.
+    # Quem chama reseta/atribui os trackers; aqui só move o ponteiro do HUD.
     RestoreMainQuest<public>(Index : int):void=
         set JumpTargetQuestIndex = -1
         set CurrentMainQuestIndex = Index
@@ -293,7 +281,7 @@ quest_hud_device := class(creative_device):
         if (NewIndex <> CurrentSideQuestIndex):
             set CurrentSideQuestIndex = NewIndex
 
-        # Last side quest done: the side HUD goes away for good.
+        # Última side quest concluída: o HUD lateral some de vez
         if (CurrentSideQuestIndex >= SideQuestTrackers.Length):
             for (TaskHUD : PlayerHuds):
                 spawn{TaskHUD.HideSideHUD()}
@@ -309,11 +297,10 @@ quest_hud_device := class(creative_device):
                     TargetTrackerCount := QuestTracker.GetTarget()
                     spawn{TaskHUD.UpdateSideQuestText(NewText, CurrentTrackerCount, TargetTrackerCount)}
                     
-                    # Se acabou de pegar a side quest pela primeira vez, mostra o HUD dela automaticamente
                     if (JustReceivedFirstSideQuest?):
                         spawn{TaskHUD.ShowSideHUD()}
 
-    # A side quest is on screen only between the first one being received and the last one finishing.
+    # Side quest só aparece entre receber a primeira e concluir a última
     IsSideQuestActive()<transacts>:logic=
         if (CurrentSideQuestIndex > 0, CurrentSideQuestIndex < SideQuestTrackers.Length):
             return true
@@ -328,14 +315,13 @@ quest_hud_device := class(creative_device):
             UpdateGlobalMainQuest(TargetQuestIndex)
 
     OnShowHudTriggered(Agent : ?agent):void=
-        # Se veio de um instigador específico, afeta apenas ele. Se não, afeta todos.
         if(PlayerAgent := Agent?, Player := player[PlayerAgent], TaskHUD := PlayerHuds[Player]):
             ShowHUDForPlayer(Player, TaskHUD)
         else:
             ShowHUDForAll()
 
     ShowHUDForPlayer(Player : player, TaskHUD : quest_hud):void=
-        # During a modal UI only remember the request; RestoreAfterModal applies it on close.
+        # Durante modal só guarda o pedido; RestoreAfterModal aplica ao fechar
         if (ModalSavedVisibility[Player]):
             SideVisible : logic = IsSideQuestActive()
             if (set ModalSavedVisibility[Player] = (true, SideVisible)) {}
@@ -344,16 +330,12 @@ quest_hud_device := class(creative_device):
         if (IsSideQuestActive()?):
             spawn{TaskHUD.ShowSideHUD()}
 
-    # Modal UI coordination (see modal_ui_coordinator.verse)
 
     HideForModal(Player : player):void=
-        # Fallback for UEFN hot reload: the Verse device instance can survive StopSession/StartSession,
-        # so the updated OnBegin cannot register RoundBeginEvent until the editor itself restarts.
-        # This path runs during the initial cutscene of every game and rearming is idempotent.
+        # Fallback para hot reload do UEFN: a instância Verse pode sobreviver a StopSession/StartSession, então o OnBegin novo não registra RoundBeginEvent até reiniciar o editor.
+        # Roda na cutscene inicial de toda partida e o rearme é idempotente.
         RearmTrackerSubscriptions()
-        # Ao reiniciar apenas a partida, o device Verse pode continuar ativo sem
-        # receber outro OnBegin/PlayerAddedEvent. Recria o HUD na primeira cutscene
-        # e registra que ele deve aparecer quando ela terminar.
+        # Ao reiniciar só a partida o device pode continuar ativo sem novo OnBegin/PlayerAddedEvent: recria o HUD na primeira cutscene e registra que ele aparece quando ela termina
         var RecreatedHUD : logic = false
         if (not PlayerHuds[Player]):
             InitializePlayerHUD(Player)
@@ -395,7 +377,6 @@ quest_hud_device := class(creative_device):
         if (not PlayerHuds[Player]):
             TaskHUD := quest_hud{Player := Player}
             if (set PlayerHuds[Player] = TaskHUD):
-                # Busca o texto atual, se existir. Caso não exista texto configurado no array, envia vazio.
                 var InitialText : string = ""
                 if (Text := QuestTexts[CurrentMainQuestIndex]):
                     set InitialText = Text
@@ -409,7 +390,6 @@ quest_hud_device := class(creative_device):
                     
                 TaskHUD.InitializeHUD(InitialText, CurrentTrackerCount, TargetTrackerCount)
 
-                # Setup Inicial da Side Quest (Caso ele entre na partida com uma já em andamento)
                 if (IsSideQuestActive()?):
                     if(InitialSideText := SideQuestTexts[CurrentSideQuestIndex], InitialSideTracker := SideQuestTrackers[CurrentSideQuestIndex]):
                         SideTrackerCount := InitialSideTracker.GetValue()
@@ -452,7 +432,6 @@ quest_hud_device := class(creative_device):
             TargetLoc := FromVector3(TeleportLocationToSkipTo)
             spawn{SkipThenTeleport(CurrentMainQuestIndex, TargetLoc)}
 
-    # Mesmo efeito do botão, disparado sozinho quando o primeiro jogador já tem HUD.
     RunDiagAutoSkip()<suspends>:void=
         loop:
             Players := GetPlayspace().GetPlayers()
@@ -477,7 +456,6 @@ quest_hud_device := class(creative_device):
     SkipTrackersToQuest(QuestIndex : int)<suspends>:void=
         AllPlayers := GetPlayspace().GetPlayers()
 
-        # Concede a tocha oficial ao jogador se o TorchManager estiver configurado
         if (TM := TorchManager?):
             for(Player : AllPlayers, PlayerAgent := agent[Player]):
                 TM.RestoreAfterModal(PlayerAgent)
@@ -492,7 +470,6 @@ quest_hud_device := class(creative_device):
                 Tracker.Complete(PlayerAgent)
             Sleep(0.1)
 
-        # Garante que a quest alvo fique atribuída e com o texto correto no HUD.
         if (TargetTracker := QuestTrackers[QuestIndex]):
             TargetTracker.AssignToAll()
         UpdateGlobalMainQuest(QuestIndex)
@@ -510,7 +487,6 @@ quest_hud_device := class(creative_device):
                 Sleep(0.3)
                 PostPos := AgentChar.GetTransform().Translation
 
-        # Verificação e reforço de segurança 1.5s depois
         Sleep(1.5)
         for(Player : AllPlayers, PlayerAgent := agent[Player]):
             RestoreAfterModal(Player)
@@ -528,7 +504,7 @@ quest_hud_device := class(creative_device):
                     Sleep(0.3)
                     FinalPos := AgentChar.GetTransform().Translation
 
-    # Tenta o teleporte; se algo colidir no destino, sobe 10 unidades e tenta de novo.
+    # Tenta o teleporte; se algo colidir no destino, sobe 10 unidades e tenta de novo
     TryTeleportUpward(AgentChar : fort_character, Location : vector3):void=
         Rotation := AgentChar.GetTransform().Rotation
         StepUp := 10.0
@@ -545,7 +521,6 @@ quest_hud_device := class(creative_device):
             set Offset += StepUp
             
             
-    # ROTINA DE TESTE AUTOMATIZADO END-TO-END VIA MCP
 
     RunDiagAutoTestQuests()<suspends>:void=
         loop:

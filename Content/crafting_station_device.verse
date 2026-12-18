@@ -1,6 +1,5 @@
-# Generic recipe station. When CraftButton is used, checks the shared inventory for every
-# ingredient (item Id + quantity). Success: consumes the ingredients, optionally disables
-# the button and fires SuccessTriggers. Failure: shows MissingItemsMessage to that player.
+# Estação de receita genérica. Ao usar CraftButton, confere o inventário compartilhado (Id + quantidade).
+# Sucesso: consome os ingredientes, pode desabilitar o botão e dispara SuccessTriggers. Falha: mostra MissingItemsMessage.
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
@@ -13,7 +12,7 @@ crafting_station_device := class(creative_device):
     @editable
     CraftButton : button_device = button_device{}
 
-    # Parallel arrays: IngredientQuantities[i] is required of IngredientIds[i] (missing quantity = 1).
+    # Arrays paralelos: IngredientQuantities[i] vale para IngredientIds[i] (ausente = 1)
     @editable
     IngredientIds : []string = array{}
 
@@ -40,7 +39,7 @@ crafting_station_device := class(creative_device):
     OnBegin<override>()<suspends>:void=
         CraftButton.InteractedWithEvent.Subscribe(OnCraftPressed)
 
-    # Checkpoint/reset: allows crafting again. Re-enabling the button is up to the caller.
+    # Reset de checkpoint: libera craftar de novo; reabilitar o botão fica com quem chama
     ResetCraft<public>():void=
         set HasCrafted = false
 

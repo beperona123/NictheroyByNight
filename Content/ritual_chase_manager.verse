@@ -17,11 +17,9 @@ ritual_chase_manager := class(creative_device):
     @editable DiagRouteWalk : logic = false
     @editable DiagRouteSpeed : float = 1.0
 
-    # CONTROLE POR GATILHO
     @editable StartChaseTrigger : trigger_device = trigger_device{}
     @editable StopChaseTrigger : trigger_device = trigger_device{}
 
-    # VILÃO NPC
     @editable MonsterSpawner : npc_spawner_device = npc_spawner_device{}
     @editable MonsterSpawnTransform : vector3 = vector3{}
     @editable MonsterRunSpeedMultiplier : float = 0.7
@@ -36,10 +34,9 @@ ritual_chase_manager := class(creative_device):
     # Rede extra: centro do monstro abaixo deste Z = caiu, mesmo sem referência de chão. 0 = desligado.
     # MAC 2º andar: piso 3226, centro em pé ~3316 -> 3250.
     @editable FallMinZ : float = 0.0
-    # 3 quedas em 20 s (jogador parado num lugar sem caminho): fica sem novas ordens por este tempo.
+    # 3 quedas em 20 s (jogador parado num lugar sem caminho): fica sem novas ordens por este tempo
     @editable FallLoopHoldTime : float = 4.0
 
-    # CHECKPOINT & SUSTO (GAME OVER)
     @editable CheckpointDevice : player_checkpoint_device = player_checkpoint_device{}
     @editable CheckpointUpOffset : float = 100.0
     # Limites verticais (Z) aceitáveis para o 2º andar do MAC. Se 0.0, a validação de faixa é desativada.
@@ -50,27 +47,24 @@ ritual_chase_manager := class(creative_device):
     @editable PlayerSpawnSpreadRadius : float = 120.0
     @editable JumpscareSequence : cinematic_sequence_device = cinematic_sequence_device{}
     @editable JumpscareDuration : float = 3.0
-    # Quantos segundos antes do fim do susto o jogador é teleportado ao checkpoint.
+    # Quantos segundos antes do fim do susto o jogador é teleportado ao checkpoint
     @editable JumpscareTeleportLead : float = 0.5
-    # Quantos segundos antes do fim do susto o vilão volta a spawnar (ainda escondido pelo susto).
+    # Quantos segundos antes do fim do susto o vilão volta a spawnar (ainda escondido pelo susto)
     @editable GameOverSpawnLeadTime : float = 0.5
     @editable ScreamAudioPlayer : audio_player_device = audio_player_device{}
 
-    # ÁUDIO E HUD TRIGGERS
     @editable ChaseAudioPlayer : audio_player_device = audio_player_device{}
     @editable AmbientAudioPlayer : audio_player_device = audio_player_device{}
     @editable HideHUDTrigger : trigger_device = trigger_device{}
     @editable ShowHUDTrigger : trigger_device = trigger_device{}
     @editable DiagnosticLogs : logic = true
 
-    # VELOCIDADE DOS JOGADORES (corrida da quest + boost da loja)
     @editable SpeedManager : player_speed_manager_device = player_speed_manager_device{}
 
-    # FLUXO DE CUTSCENES E FINAL (ATO FINAL)
     @editable RescueCutscene : cinematic_sequence_device = cinematic_sequence_device{}
     @editable RescueCutsceneDuration : float = 9.1
     @editable TeleportLeadTime : float = 1.0
-    # Quantos segundos antes do fim da LS_FreeFather o vilão spawna e a perseguição começa.
+    # Quantos segundos antes do fim da LS_FreeFather o vilão spawna e a perseguição começa
     @editable MonsterSpawnLeadTime : float = 1.0
     @editable FinalCutscene : cinematic_sequence_device = cinematic_sequence_device{}
     @editable FinalCutsceneDuration : float = 38.8
@@ -79,12 +73,11 @@ ritual_chase_manager := class(creative_device):
     @editable EndGameDevice : end_game_device = end_game_device{}
     @editable EndPlayerRef : ?player_reference_device = false
     @editable TorchManager : torch_manager_device = torch_manager_device{}
-    # Fecha qualquer UI aberta (inventário, documento, terminal...) antes do susto.
+    # Fecha qualquer UI aberta (inventário, documento, terminal...) antes do susto
     @editable Coordinator : ?modal_ui_coordinator = false
-    # Puzzle das cruzes: volta às posições iniciais no game over.
+    # Puzzle das cruzes: volta às posições iniciais no game over
     @editable CrossRitual : ?cross_ritual_device = false
 
-    # ESTADO INTERNO
     var MonsterAgent : ?agent = false
     var MonsterGeneration : int = 0
     var StartChaseStarted : logic = false
@@ -151,7 +144,6 @@ ritual_chase_manager := class(creative_device):
 
 
     OnBegin<override>()<suspends>:void =
-        # Cache do checkpoint de teleporte (com deslocamento vertical seguro)
         CPTransform := CheckpointDevice.GetTransform()
         set CheckpointPosition = CPTransform.Translation + vector3{X := 0.0, Y := 0.0, Z := CheckpointUpOffset}
         set CheckpointRotation = CPTransform.Rotation
@@ -202,7 +194,6 @@ ritual_chase_manager := class(creative_device):
                     Z := 0.0
                 }
 
-                # Tenta subir de 10 em 10 cm até no máximo 100 cm (evita empurrar o jogador para o teto/3º andar)
                 var OffsetZ : float = 0.0
                 loop:
                     if (OffsetZ > 100.0):
@@ -211,7 +202,6 @@ ritual_chase_manager := class(creative_device):
                     TryLocation := CandidatePos + vector3{X := 0.0, Y := 0.0, Z := OffsetZ}
                     if (Char.TeleportTo[TryLocation, Rot]):
                         ActualZ := Char.GetTransform().Translation.Z
-                        # Se configurados MinZ/MaxZ, valida se o jogador não foi jogado para o 3º andar
                         if (TeleportMinZ > 0.0 and ActualZ < TeleportMinZ):
                             Diag("Teleporte atingiu Z={ActualZ} abaixo do minimo {TeleportMinZ}, tentando nova posicao...")
                         else if (TeleportMaxZ > 0.0 and ActualZ > TeleportMaxZ):
@@ -222,7 +212,6 @@ ritual_chase_manager := class(creative_device):
 
                     set OffsetZ += 10.0
 
-        # Fallback de emergência caso nenhum raio encontre espaço: tenta no ponto base direto
         Diag("AVISO: RobustTeleport esgotou candidatos; tentando subida direta no ponto base...")
         var FallbackOffset : float = 0.0
         loop:
@@ -232,7 +221,6 @@ ritual_chase_manager := class(creative_device):
                 return true
             set FallbackOffset += 10.0
 
-    # Calcula uma posição base espalhada para cada jogador para evitar colisão mútua na chegada
     GetPlayerSlotPosition(BasePos : vector3, PlayerIndex : int, TotalPlayers : int):vector3 =
         if (PlayerIndex = 0 or TotalPlayers <= 1):
             return BasePos
@@ -244,7 +232,6 @@ ritual_chase_manager := class(creative_device):
             Z := 0.0
         }
 
-    # INÍCIO DO CHASE
 
     OnStartChaseTriggered(MaybeAgent : ?agent):void =
         if (StartChaseStarted? or ChaseActive? or GameOverRunning? or VictoryAchieved?):
@@ -260,16 +247,15 @@ ritual_chase_manager := class(creative_device):
 
         Sleep(0.2)
 
-        # 1. Toca a cutscene de resgate do pai
         RescueCutscene.Play()
 
-        # Durante a cutscene todos ficam invisíveis e em stasis; só voltam depois do teleporte.
+        # Durante a cutscene todos ficam invisíveis e em stasis; só voltam depois do teleporte
         for (Player : GetPlayspace().GetPlayers()):
             if (Char := Player.GetFortCharacter[]):
                 Char.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
                 Char.Hide()
 
-        # Teleporte e spawn correm em paralelo, cada um com sua antecedência em relação ao fim da cutscene.
+        # Teleporte e spawn correm em paralelo, cada um com sua antecedência em relação ao fim da cutscene
         sync:
             if (CR := CrossRitual?):
                 CR.ResetCrosses()
@@ -283,7 +269,6 @@ ritual_chase_manager := class(creative_device):
         if (VictoryAchieved?):
             return
 
-        # Registra e teleporta todos os jogadores para a entrada do 2º andar do MAC
         AllPlayers := GetPlayspace().GetPlayers()
         for (Idx -> Player : AllPlayers):
             TargetSlot := GetPlayerSlotPosition(CheckpointPosition, Idx, AllPlayers.Length)
@@ -304,7 +289,7 @@ ritual_chase_manager := class(creative_device):
         SpawnMonster()
         StartChase()
 
-    # Música, velocidade dos jogadores e loop de perseguição (logo após cada spawn do vilão).
+    # Música, velocidade dos jogadores e loop de perseguição (logo após cada spawn do vilão)
     StartChase():void =
         AmbientAudioPlayer.Stop()
         ChaseAudioPlayer.Play()
@@ -315,21 +300,18 @@ ritual_chase_manager := class(creative_device):
         set LastNavigationSummaryTime = GetSimulationElapsedTime()
         spawn{ RunRelentlessChaseLoop() }
 
-    # PARADA DO CHASE (RITUAL COMPLETO)
 
     OnStopChaseTriggered(MaybeAgent : ?agent):void =
         set VictoryAchieved = true
         set ChaseActive = false
         StopChaseEvent.Signal()
 
-        # Despawna o vilão
         if (Agent := MonsterAgent?):
             TorchManager.CancelStun(Agent)
         MonsterSpawner.DespawnAll(false)
         MonsterSpawner.Disable()
         set MonsterAgent = false
 
-        # Restaura áudio e velocidade normal
         ChaseAudioPlayer.Stop()
         AmbientAudioPlayer.Play()
         SpeedManager.SetChaseActive(false)
@@ -338,7 +320,6 @@ ritual_chase_manager := class(creative_device):
             set FinalFlowStarted = true
             spawn{ RunFinalFlow() }
 
-    # FLUXO FINAL (CUTSCENE -> ÁREA FINAL -> END GAME)
 
     RunFinalFlow()<suspends>:void =
         HideHUDTrigger.Trigger()
@@ -352,7 +333,7 @@ ritual_chase_manager := class(creative_device):
 
         FinalCutscene.Play()
 
-        # Durante a cutscene final todos ficam invisíveis e em stasis; só voltam depois do teleporte.
+        # Durante a cutscene final todos ficam invisíveis e em stasis; só voltam depois do teleporte
         for (Player : GetPlayspace().GetPlayers()):
             if (Char := Player.GetFortCharacter[]):
                 Char.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
@@ -382,9 +363,8 @@ ritual_chase_manager := class(creative_device):
             Sleep(LeadDelay)
 
         ShowHUDTrigger.Trigger()
-        # Sem End Game: a partida não termina, os jogadores ficam na área final.
+        # Sem End Game: a partida não termina, os jogadores ficam na área final
 
-    # SPAWN DO VILÃO
 
     SpawnMonster()<suspends>:void =
         set NavigationOrdersIssued += 1
@@ -421,7 +401,6 @@ ritual_chase_manager := class(creative_device):
             else:
                 Diag("ERRO SPAWN fallback não encontrou agente")
 
-    # LOOP DE PERSEGUIÇÃO
 
     RunRelentlessChaseLoop()<suspends>:void =
         Diag("CHASE loop e watchdog iniciados")
@@ -464,7 +443,6 @@ ritual_chase_manager := class(creative_device):
                     if (TargetChar := TargetAgent.GetFortCharacter[], TargetChar.IsActive[]):
                         Dist := Distance(MonsterPos, TargetChar.GetTransform().Translation)
 
-                        # Captura por proximidade
                         if (Dist <= CatchDistance):
                             Diag("CAPTURA distância={Dist}, limite={CatchDistance}; NPC={VectorText(MonsterPos)}; jogador={VectorText(TargetChar.GetTransform().Translation)}")
                             Nav.StopNavigation()
@@ -508,7 +486,6 @@ ritual_chase_manager := class(creative_device):
                     set LastMissingMonsterLogTime = Now
                 Sleep(0.5)
 
-    # WATCHDOG DE DESTRAVAMENTO (UNSTUCK)
 
     # Roda em paralelo com a perseguição: a cada 0,2 s vê se ele caiu pelo piso (volta na hora) e se ficou
     # parado StuckTime s (renova a ordem de navegação).
@@ -605,7 +582,7 @@ ritual_chase_manager := class(creative_device):
             set FallWindowStart = -100.0
             Log("Nocturne caiu 3 vezes em 20 s; sem novas ordens por {FallLoopHoldTime}s")
 
-    # ?ltimo recurso: somente pontos aprovados, sem mudar alvo nem encerrar a fase.
+    # Último recurso: somente pontos aprovados, sem mudar alvo nem encerrar a fase
     EmergencyRecover(Char : fort_character)<suspends>:void =
         Pos := Char.GetTransform().Translation
         if (Dest := FindNpcRecoveryPoint(RecoveryPoints, GetPlayspace().GetPlayers(), Pos, Max(600.0, CatchDistance * 3.0))?):
@@ -628,7 +605,6 @@ ritual_chase_manager := class(creative_device):
         else:
             Log("RECOVERY_FAIL no approved point away from players; route needs correction")
 
-    # GAME OVER / RESPAWN NO CHECKPOINT
 
     RunGameOver()<suspends>:void =
         if (GameOverRunning? or VictoryAchieved?):
@@ -640,7 +616,6 @@ ritual_chase_manager := class(creative_device):
         ChaseAudioPlayer.Stop()
         SpeedManager.SetChaseActive(false)
 
-        # Congela e oculta o vilão imediatamente para não permanecer visível
         if (Agent := MonsterAgent?):
             TorchManager.CancelStun(Agent)
         if (Agent := MonsterAgent?, Char := Agent.GetFortCharacter[]):
@@ -649,12 +624,11 @@ ritual_chase_manager := class(creative_device):
             Char.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
             Char.Hide()
 
-        # Despawna o monstro imediatamente
         MonsterSpawner.DespawnAll(false)
         MonsterSpawner.Disable()
         set MonsterAgent = false
 
-        # Susto nos jogadores: fecha qualquer UI aberta antes da cutscene.
+        # Susto nos jogadores: fecha qualquer UI aberta antes da cutscene
         AllPlayers := GetPlayspace().GetPlayers()
         if (C := Coordinator?):
             C.BeginScareForAll()
@@ -669,7 +643,7 @@ ritual_chase_manager := class(creative_device):
                 Char.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
                 Char.Hide()
 
-        # Vilão e teleporte acontecem ainda durante o susto, cada um com sua antecedência.
+        # Vilão e teleporte acontecem ainda durante o susto, cada um com sua antecedência
         sync:
             TeleportPlayersAfterJumpscare(AllPlayers)
             RespawnMonsterAfterJumpscare()
@@ -680,11 +654,10 @@ ritual_chase_manager := class(creative_device):
         Lead := Clamp(JumpscareTeleportLead, 0.0, JumpscareDuration)
         Sleep(JumpscareDuration - Lead)
 
-        # Cruzes voltam ao estado inicial enquanto a tela ainda está no susto.
+        # Cruzes voltam ao estado inicial enquanto a tela ainda está no susto
         if (CR := CrossRitual?):
             CR.ResetCrosses()
 
-        # Teleporta todos de volta para o Checkpoint da arena
         for (Idx -> Player : AllPlayers):
             TargetSlot := GetPlayerSlotPosition(CheckpointPosition, Idx, AllPlayers.Length)
             if (Char := Player.GetFortCharacter[]):
