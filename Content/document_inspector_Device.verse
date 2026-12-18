@@ -1,7 +1,5 @@
-# Dispositivo de inspeção imersiva de documentos, pôsteres, cartas e livros arcanos.
-# Cria proceduralmente uma interface UMG isolada via Verse, capturando os inputs
-# do jogador (ui_input_mode.All), com suporte a Pan, Zoom, alternância para modo
-# de leitura de texto transcrito ("Ler/Ver") e prevenção ativa de Ghost UI.
+# Inspeção imersiva de documentos, pôsteres, cartas e livros: UI UMG criada em Verse que captura os inputs do jogador (ui_input_mode.All),
+# com Pan, Zoom, alternância para leitura do texto transcrito (Ler/Ver) e prevenção de Ghost UI.
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
@@ -15,21 +13,17 @@ using { UserInterfaces }
 using { UserInterfaces.Documents }
 
 
-# Função auxiliar localizadora para conversão estrita de string para o tipo primitivo message.
 MakeUIString<localizes>(Text: string) : message = "{Text}"
 
-# Dispositivo mestre anexável a entidades do UEFN
 document_inspector_device := class(creative_device, modal_ui_closer):
 
-    # Botão 3D posicionado no mundo pelo qual o jogador aciona a inspeção
     @editable
     ActivationButton : button_device = button_device{}
 
-    # Thematic title displayed on the transcription card when reading mode is toggled
+    # Título exibido no cartão de transcrição no modo leitura
     @editable
     DocumentTitle : string = "Hidden Notes of Nitcheroy"
 
-    # Transcribed text lines displayed when toggling reading mode
     @editable
     DocumentLines : []string = array{
         "Night in Nitcheroy belongs to those who have learned to fear the light.",
@@ -38,26 +32,25 @@ document_inspector_device := class(creative_device, modal_ui_closer):
         "Seek the shelter of the shadows before the first chime of midnight."
     }
 
-    # ID da imagem a ser exibida. Corresponde ao índice dentro do array PosterTextures.
+    # Índice em PosterTextures
     @editable
     ImageID : int = 0
 
-    # Dimensões originais do arquivo de imagem (em pixels, direto do Photoshop, ex: 1489 x 2255).
-    # O script calcula a proporção exata e aplica a margem de tela automaticamente sem distorções!
+    # Dimensões originais da imagem em pixels (ex: 1489 x 2255); o script calcula a proporção e aplica a margem sem distorção
     @editable
     ImagePixelWidth : float = 1489.0
 
     @editable
     ImagePixelHeight : float = 2255.0
 
-    # Dimensões virtuais da tela no espaço de coordenadas do Canvas UEFN (base 1080p)
+    # Dimensões virtuais do Canvas UEFN (base 1080p)
     @editable
     ViewportWidth : float = 1920.0
 
     @editable
     ViewportHeight : float = 1080.0
 
-    # Percentual máximo de cobertura da tela (0.80 = 80% da tela, deixando margem de respiro de 10%).
+    # Percentual máximo de cobertura da tela (0.80 = 80% da tela, deixando margem de respiro de 10%)
     @editable
     ScreenCoveragePercent : float = 0.80
 
@@ -65,40 +58,32 @@ document_inspector_device := class(creative_device, modal_ui_closer):
     @editable
     PanBoundaryMargin : float = 40.0
 
-    # Se verdadeiro, botões inativos sofrem colapso (Collapsed). Se falso, ficam invisíveis ocupando espaço (Hidden).
+    # Se verdadeiro, botões inativos sofrem colapso (Collapsed). Se falso, ficam invisíveis ocupando espaço (Hidden)
     @editable
     CollapseInactiveButtons : logic = false
 
-    # Velocidade com a qual as translações de Pan operam por clique
     @editable
     PanSpeed : float = 120.0
 
-    # Fator de escala mínimo e máximo para o controle de Zoom
     @editable
     MinScale : float = 0.5
 
     @editable
     MaxScale : float = 2.5
 
-    # Incremento/decremento de escala por clique
     @editable
     ZoomStep : float = 0.25
 
-    # Coordenador de UIs modais (modal_ui_coordinator.verse): oculta inventário, HUD de quests,
-    # barra da tocha e todos os input triggers APENAS para o jogador que está lendo (Unregister,
-    # nunca o Disable global), restaura tudo ao fechar e impede abrir outra UI modal ao mesmo tempo.
+    # Coordenador de UIs modais (modal_ui_coordinator.verse): oculta HUD e inputs só para quem lê e impede outra UI modal ao mesmo tempo
     @editable
     Coordinator : ?modal_ui_coordinator = false
 
-    # Triggers genéricos disparados no início da inspeção
     @editable
     InspectionStartedTriggers : []trigger_device = array{}
 
-    # Triggers genéricos disparados no término da inspeção
     @editable
     InspectionEndedTriggers : []trigger_device = array{}
 
-    # Array de texturas de projeto refletidas no UEFN.
     var PosterTextures : []texture = array{
         T_CorpseManuscript_v2,  # 0
         T_BookFrankenstein,  # 1
@@ -111,18 +96,14 @@ document_inspector_device := class(creative_device, modal_ui_closer):
         T_GrimoireFiveGazes  # 8
     }
 
-    # Mapeamento de sessões ativas por jogador para garantir completo isolamento multiplayer
     var ActiveSessions : [player]document_inspector_session = map{}
 
-    # Contador de sessões ativas no dispositivo
     var ActiveSessionCount : int = 0
 
-    # Inicialização do dispositivo no início da rodada/partida
     OnBegin<override>()<suspends>:void=
         ActivationButton.InteractedWithEvent.Subscribe(OnPlayerInteraction)
         GetPlayspace().PlayerRemovedEvent().Subscribe(OnPlayerLeftServer)
 
-    # Callback de interação física com o botão no mundo
     OnPlayerInteraction(Agent: agent):void=
         if (Player := player[Agent]):
             if (not ActiveSessions[Player]):
@@ -139,15 +120,13 @@ document_inspector_device := class(creative_device, modal_ui_closer):
         if (C := Coordinator?):
             C.EndModal(Player)
 
-    # Forced close (jumpscare / game over): same path as the X button.
+    # Fechamento forçado (jumpscare / game over): mesmo caminho do botão X
     ForceCloseModal<override>(Player: player):void=
         EndSessionForPlayer(Player)
 
-    # Limpeza preventiva caso um jogador desconecte enquanto inspeciona
     OnPlayerLeftServer(LeavingPlayer: player):void=
         EndSessionForPlayer(LeavingPlayer)
 
-    # Instanciação da sessão e renderização da UI confinada
     StartInspectorSession(Player: player):void=
         var SelectedTexture : ?texture = false
         if (FoundTexture := PosterTextures[ImageID]):
@@ -160,11 +139,9 @@ document_inspector_device := class(creative_device, modal_ui_closer):
 
         if (set ActiveSessions[Player] = NewSession):
             set ActiveSessionCount = ActiveSessionCount + 1
-            # Desativa temporariamente o botão no mundo para sumir com o ícone flutuante [E] / 'Ler Manuscrito'
+            # Desativa o botão no mundo para sumir o ícone flutuante [E]
             ActivationButton.Disable()
 
-            # HUD, inventário, tocha e input triggers já foram ocultados pelo coordenador.
-            # Dispara triggers de início de inspeção
             for (Trig : InspectionStartedTriggers):
                 Trig.Trigger(Player)
 
@@ -172,14 +149,12 @@ document_inspector_device := class(creative_device, modal_ui_closer):
         else:
             EndModalFor(Player)
 
-    # Encerramento limpo da sessão, restaurando os controles do avatar e liberando a memória
     EndSessionForPlayer(Player: player):void=
         # Só limpa jogadores que realmente têm sessão (evita decrementar o contador ao desconectar
         # um jogador que nunca abriu este documento).
         if (Session := ActiveSessions[Player]):
             Session.TerminateSession()
 
-            # Purga cirúrgica do mapa para evitar vazamentos de memória (Memory Leaks)
             var PurgedMap : [player]document_inspector_session = map{}
             for (Key -> Value : ActiveSessions, Key <> Player):
                 if(set PurgedMap[Key] = Value):
@@ -189,19 +164,16 @@ document_inspector_device := class(creative_device, modal_ui_closer):
             if (ActiveSessionCount > 0):
                 set ActiveSessionCount = ActiveSessionCount - 1
 
-            # Reabilita o botão no mundo quando todas as inspeções deste dispositivo terminarem
             if (ActiveSessionCount <= 0):
                 set ActiveSessionCount = 0
                 ActivationButton.Enable()
 
-            # Restaura HUD, inventário, tocha e input triggers apenas para este jogador
             EndModalFor(Player)
 
-            # Dispara triggers de fim de inspeção
             for (Trig : InspectionEndedTriggers):
                 Trig.Trigger(Player)
 
-    # Calcula automaticamente a largura e altura com encaixe proporcional perfeito (Aspect Fit / Contain)
+    # Largura e altura com encaixe proporcional (Aspect Fit)
     GetFittedDimensions() : vector2 =
         MaxAllowedHeight : float = ViewportHeight * ScreenCoveragePercent
         MaxAllowedWidth : float = ViewportWidth * ScreenCoveragePercent
@@ -226,26 +198,22 @@ document_inspector_device := class(creative_device, modal_ui_closer):
         return vector2{X := TargetWidth, Y := TargetHeight}
 
 
-# Classe responsável pelo controle (Controller) e visualização (View) vinculados a um jogador
 document_inspector_session := class:
 
     MainDevice : document_inspector_device
     AssociatedPlayer : player
     ActiveTexture : ?texture
 
-    # Variáveis determinísticas mutáveis para a navegação
     var CurrentScale : float = 1.0
     var OffsetX : float = 0.0
     var OffsetY : float = 0.0
 
-    # Estado de alternância entre a visão gráfica da imagem e a leitura do texto transcrito
     var IsReadingMode : logic = false
 
-    # Contêineres de tela para mitigação ativa do Ghost UI
+    # Contêineres para mitigar Ghost UI
     var UIContentCanvas : ?canvas = false
     var UIControlsCanvas : ?canvas = false
 
-    # Botões do jogo (nbn_ui_buttons.verse): estados normal / apertado / desabilitado
     var BtnZoomIn : ?nbn_slot_button = false
     var BtnZoomOut : ?nbn_slot_button = false
     var BtnUp : ?nbn_slot_button = false
@@ -254,16 +222,14 @@ document_inspector_session := class:
     var BtnRight : ?nbn_slot_button = false
     var BtnToggleRead : ?nbn_text_button = false
 
-    # Sinalizado ao encerrar a sessão: encerra todas as escutas de clique
+    # Sinalizado ao encerrar a sessão: encerra as escutas de clique
     SessionEnded : event() = event(){}
 
-    # Inicializa as camadas da sessão
     InitializeSession():void=
         RenderControlsLayer()
         UpdateControlStates()
         RenderContentLayer()
 
-    # ESCUTA DOS BOTÕES
 
     ListenSlot(Btn : nbn_slot_button, Handler : type{_():void})<suspends>:void=
         race:
@@ -288,7 +254,6 @@ document_inspector_session := class:
                 Sleep(NbNButtonPressTime)
                 MainDevice.EndSessionForPlayer(AssociatedPlayer)
 
-    # PROCEDIMENTOS DE MANIPULAÇÃO DE ENTRADA (HANDLERS)
 
     HandleZoomIn():void=
         if (CurrentScale < MainDevice.MaxScale):
@@ -379,7 +344,6 @@ document_inspector_session := class:
         UpdateControlStates()
         RenderContentLayer()
 
-    # CALCULA E AJUSTA OS LIMITES MATEMÁTICOS DE PAN E ZOOM
 
     ClampOffsets():void=
         FittedSize := MainDevice.GetFittedDimensions()
@@ -404,7 +368,6 @@ document_inspector_session := class:
             else if (OffsetY < -MaxOffsetY):
                 set OffsetY = -MaxOffsetY
 
-    # Atualiza o estado (habilitado/desabilitado/oculto) de cada seta e botão de zoom
     UpdateControlStates():void=
         if (IsReadingMode?):
             # No modo de leitura, oculta os botões de pan e zoom para manter o foco na transcrição
@@ -458,7 +421,7 @@ document_inspector_session := class:
                 SetButtonState(BtnUp, CanPanUp, false)
                 SetButtonState(BtnDown, CanPanDown, false)
 
-    # Desabilitado = visível e apagado. ForceCollapse (modo leitura) = escondido.
+    # Desabilitado = visível e apagado. ForceCollapse (modo leitura) = escondido
     SetButtonState(TargetButton: ?nbn_slot_button, IsActive: logic, ForceCollapse: logic):void=
         if (Btn := TargetButton?):
             Btn.SetEnabled(IsActive)
@@ -469,7 +432,6 @@ document_inspector_session := class:
             else:
                 Btn.Widget.SetVisibility(widget_visibility.Visible)
 
-    # RENDERIZAÇÃO DA CAMADA DE CONTEÚDO (MUTÁVEL)
 
     RenderContentLayer():void=
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):
@@ -528,7 +490,6 @@ document_inspector_session := class:
             set H = 560.0
         vector2{X := W, Y := H}
 
-    # Título + linhas da transcrição, direto sobre a vinheta (sem caixa)
     CreateReadingCardSlot(AreaSize : vector2):canvas_slot=
         # Texto ocupa a parte central da vinheta, onde ela é totalmente opaca
         var TextWidth : float = AreaSize.X * 0.62
@@ -572,7 +533,6 @@ document_inspector_session := class:
             Offsets := margin{Left := 0.0, Top := 0.0, Right := 0.0, Bottom := 0.0}
             SizeToContent := true
 
-    # Constrói um aviso informativo se nenhuma textura foi configurada para o ImageID
     CreatePlaceholderNoticeSlot():canvas_slot=
         NoticeTitle := text_block:
             DefaultText := MakeUIString(MainDevice.DocumentTitle)
@@ -602,7 +562,6 @@ document_inspector_session := class:
             Offsets := margin{Left := 0.0, Top := 0.0, Right := 0.0, Bottom := 0.0}
             SizeToContent := true
 
-    # RENDERIZAÇÃO DA CAMADA DE CONTROLES (ESTÁTICO & INPUT SEQUESTRADO)
 
     RenderControlsLayer():void=
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):
@@ -615,7 +574,6 @@ document_inspector_session := class:
             NewBtnRight := MakeNbNSlotButton(MakeUIString("▶"))
             NewBtnZoomIn := MakeNbNSlotButton(MakeUIString("+"))
             NewBtnZoomOut := MakeNbNSlotButton(MakeUIString("-"))
-            # Botão de leitura: estética do WB_Close_Details_Button (claro, texto preto)
             NewBtnToggle := MakeNbNTextButton(MakeUIString("Read Document"), "#e8fffd", "#b9d6d3")
             # Sair: vermelho, no fim da barra de botões (fácil de alcançar no controle).
             # Esc / bolinha do controle também fecham (modal_ui_coordinator).
@@ -662,7 +620,6 @@ document_inspector_session := class:
             PlayerUI.AddWidget(ControlsCanvas, player_ui_slot{ZOrder := 51, InputMode := ui_input_mode.All})
             set UIControlsCanvas = option{ControlsCanvas}
 
-    # Desalocação completa e reversão do sequestro de input
     TerminateSession():void=
         SessionEnded.Signal()
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):

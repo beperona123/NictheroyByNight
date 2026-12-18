@@ -7,10 +7,9 @@ using { /Verse.org/Colors }
 using { /UnrealEngine.com/Temporary/UI }
 using { UserInterfaces }
 
-# Tempo (s) que o botão fica no estado "apertado" antes de voltar ao normal.
+# Tempo (s) que o botão fica no estado "apertado" antes de voltar ao normal
 NbNButtonPressTime : float = 0.12
 
-# Botão retangular com texto (mesma estética do WB_Close_Details_Button).
 nbn_text_button := class:
     Widget : WB_NbN_TextButton
     NormalColor : color
@@ -43,7 +42,7 @@ nbn_text_button := class:
             set Widget.ShadowOpacity = 0.0
             set Widget.ContentOpacity = 0.45
 
-    # Espera o próximo clique válido (ignora cliques com o botão desabilitado) e toca a animação.
+    # Ignora cliques com o botão desabilitado
     AwaitClick()<suspends> : void =
         loop:
             Widget.ReturnOnClick.Await()
@@ -66,7 +65,6 @@ MakeNbNTextButton(Label : message, NormalHex : string, PressedHex : string) : nb
         PressedColor := MakeColorFromHex(PressedHex)
     Btn.Init(Label)
 
-# Botão quadrado no estilo dos slots do inventário (setas de pan, zoom).
 nbn_slot_button := class:
     Widget : WB_NbN_SlotButton
 

@@ -4,13 +4,11 @@ using { /Verse.org/SceneGraph }
 
 verified_leaderboard_device := class(creative_device):
 
-    # Arraste aqui a entidade WBP_VerifiedLeaderboard
-    # colocada fisicamente na sala GG.
+    # Arraste a entidade WBP_VerifiedLeaderboard posicionada na sala GG
     @editable
     LeaderboardEntity : entity = entity{}
 
 
-    # RANKING MANUAL
 
     @editable
     RankNames : []string = array{
@@ -59,7 +57,7 @@ verified_leaderboard_device := class(creative_device):
 
     OnBegin<override>()<suspends>:void =
 
-        # Dá um instante para a entidade já colocada iniciar.
+        # Aguarda a entidade já colocada iniciar
         Sleep(0.1)
 
         NamesText := BuildColumn(RankNames)

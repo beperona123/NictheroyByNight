@@ -106,14 +106,13 @@ TeleportCharUp(Char : fort_character, Base : vector3, Rot : rotation, MaxUp : fl
 # Chamar Update a cada Dt segundos enquanto o NPC estiver livre (fora de stun, teleporte e game over) e
 # Reset sempre que outro sistema mover o NPC de propósito.
 npc_fall_tracker := class:
-    # Posições no chão das últimas amostras (6 x 0,2 s = ~1,2 s).
+    # Posições no chão das últimas amostras (6 x 0,2 s = ~1,2 s)
     var Ring : []vector3 = array{vector3{}, vector3{}, vector3{}, vector3{}, vector3{}, vector3{}}
     var Next : int = 0
     var Count : int = 0
     var GroundZ : float = 0.0
     var HasGround : logic = false
     var AirTime : float = 0.0
-    # Diagnóstico: de onde ele caiu e quanto.
     var LastDrop : float = 0.0
 
     Reset()<transacts>:void =
@@ -158,7 +157,7 @@ npc_fall_tracker := class:
         set AirTime += Dt
         return logic{HasGround?, AirTime > MaxAirTime}
 
-    # Onde ele pisou ~1 s antes da queda (longe da borda onde caiu). Centro da cápsula, pronto para TeleportTo.
+    # Onde ele pisou ~1 s antes da queda (longe da borda onde caiu). Centro da cápsula, pronto para TeleportTo
     SafePosition()<transacts><decides>:vector3 =
         Count > 0
         Index := if (Count < Ring.Length) then 0 else Next

@@ -48,7 +48,6 @@ MyEntitlements<public> := module:
         class<abstract><castable>(entitlement){}
 
 
-    # Upgrade permanente de velocidade.
     basic_Speed<public> :=
         class<concrete>(my_island_entitlement):
 
@@ -73,7 +72,6 @@ MyEntitlements<public> := module:
             MaxCount<override> : int = 1
 
 
-    # Produto consumível, podendo ser comprado novamente.
     basic_Scare<public> :=
         class<concrete>(my_island_entitlement):
 
@@ -242,34 +240,30 @@ MyOffers<public> := module:
  
 MyTransactionsDevice := class(creative_device):
  
-        # Track which players you're listening for entitlement changes for
     var EntitlementChangeSubscription:[player]?cancelable = map{}
  
-    # Track Player Join subscription
     var PlayerJoinSubscription:?cancelable = false
  
-    # Track Player Left subscription
     var PlayerLeftSubscription:?cancelable = false
  
     @editable StoreButton : button_device = button_device{}
 
     @editable StoreInput : input_trigger_device = input_trigger_device{}
 
-    # O boost comprado é aplicado por cima da velocidade das quests de corrida.
+    # O boost comprado é aplicado por cima da velocidade das quests de corrida
     @editable SpeedManager : player_speed_manager_device = player_speed_manager_device{}
     @editable ScareCinematic : cinematic_sequence_device = cinematic_sequence_device{} 
-    # Random scare pool (CSD Guard Jumpscare / CSD Villain Jumpscare). Empty = falls back to ScareCinematic.
+    # Pool aleatório de sustos (CSD Guard Jumpscare / CSD Villain Jumpscare); vazio = usa ScareCinematic
     @editable ScareManager : ?scare_cinematic_manager = false
     @editable TorchManager : torch_manager_device = torch_manager_device{}
-    # Fecha qualquer UI aberta (documento, terminal...) e esconde a HUD durante o susto comprado.
+    # Fecha qualquer UI aberta (documento, terminal...) e esconde a HUD durante o susto comprado
     @editable Coordinator : ?modal_ui_coordinator = false
-    # Duração (s) do susto comprado; passado esse tempo a HUD volta ao normal.
+    # Duração (s) do susto comprado; passado esse tempo a HUD volta ao normal
     @editable ScareDuration : float = 4.0
  
  
     OnBegin<override>()<suspends>:void =
 
-        # Jogadores que entrarem depois
         SubJoin :=
             GetPlayspace().PlayerAddedEvent().Subscribe(OnPlayerJoin)
 
@@ -282,12 +276,10 @@ MyTransactionsDevice := class(creative_device):
         set PlayerLeftSubscription = option{SubLeft}
 
 
-        # Tecla da loja
         StoreInput.PressedEvent.Subscribe(OpenStore)
 
 
-        # MUITO IMPORTANTE:
-        # registra quem já está dentro da sessão
+        # Registra quem já está dentro da sessão
         for (ExistingPlayer : GetPlayspace().GetPlayers()):
             OnPlayerJoin(ExistingPlayer)
     OpenStore(Agent : agent):void=
@@ -309,12 +301,12 @@ MyTransactionsDevice := class(creative_device):
 
             else if (MyEntitlements.basic_Scare[Entitlement]):
                 if (EntitlementChange.Quantity > 0):
-                    # Fecha UIs modais abertas (ex.: documento) e oculta a HUD antes do susto.
+                    # Fecha UIs modais abertas (ex.: documento) e oculta a HUD antes do susto
                     if (C := Coordinator?):
                         C.BeginScareForAll()
                         spawn{EndShopScare()}
 
-                    # A cinemática precisa de instigator: toca para cada jogador da partida.
+                    # A cinemática precisa de instigator: toca para cada jogador da partida
                     if (SM := ScareManager?):
                         SM.PlayRandomScare()
                     else:
@@ -368,7 +360,6 @@ MyTransactionsDevice := class(creative_device):
                         )
                     }
     
-    # Restaura a HUD quando o susto comprado termina.
     EndShopScare()<suspends>:void =
         Sleep(ScareDuration)
         if (C := Coordinator?):
@@ -393,13 +384,10 @@ MyTransactionsDevice := class(creative_device):
         if(Subscription := PlayerLeftSubscription?):
             Subscription.Cancel()
  
-    # When a player joins you subscribe to listen to any changes in the entitlements they own.
     OnPlayerJoin(InPlayer : player):void =
 
-        # Faz a tecla da loja funcionar
         StoreInput.Register(InPlayer)
 
-        # Evita criar duas subscriptions para o mesmo player
         if (not EntitlementChangeSubscription[InPlayer]?):
             Subscription :=
                 GetEntitlementsChangedEvent(
@@ -415,7 +403,6 @@ MyTransactionsDevice := class(creative_device):
             spawn{
                 ValidatePreviousPurchases(InPlayer)
             }
-    # clean up any Subscriptions made for that player when they leave, also you can do any other cleanup related to the player here if you choose
     OnPlayerLeft(Player : player):void =
 
         StoreInput.Unregister(Player)
@@ -438,40 +425,31 @@ MyTransactionsDevice := class(creative_device):
         set EntitlementChangeSubscription = TempMap
  
     ValidatePreviousPurchases(Player:player)<suspends>:void=
-        # O boost de velocidade é permanente: reaplica para quem já comprou em outra sessão.
+        # O boost de velocidade é permanente: reaplica para quem já comprou em outra sessão
         SpeedPurchases := GetPurchasedEntitlements(Player, MyEntitlements.basic_Speed)
         for (Purchase : SpeedPurchases, Purchase(1) > 0):
             SpeedManager.GrantBoost(Player)
  
-    # Base Implementation of how to present players with an offer to purchase in your experience
     TryBuyOffer(Player:player, Offer:entitlement_offer)<suspends>:void =
         Result := BuyOffer(Player, Offer)
  
         if (Result?):
-            # do nothing it should respond in the purchase subscription, see OnPurchasesChanged for details
         else:
  
-    # Base Implementation of how to flag a consumable in your experience as being consumed
     TryConsumeEntitlement(Player:player, Entitlement:concrete_subtype(entitlement), NumberConsuming:int)<suspends>:void =
         Result := ConsumeEntitlement(Player, Entitlement, ?Count := NumberConsuming)
  
         if (Result?):
-            # give the player the effect of consuming the thing/react in your game, you can also respond in OnPurchasesChanged as with purchase if you choose
         else:
  
-    # Base Implementation of how to give players a entitlement in your experience without them purchasing it
     TryGrantEntitlement(Player:player, Entitlement:concrete_subtype(entitlement), NumberToGrant:int)<suspends>:void =
         Result := GrantEntitlement(Player, Entitlement, ?Count := NumberToGrant)
  
         if (Result?):
         else:
  
-    # Base Implementation of how to show an array of offers to the player that are available for purchase
     ShowArrayOfOffers(Player:player)<suspends>:void =
         ShowOffersDialog(Player, array{
             MyOffers.SpeedOffer{},
             MyOffers.ScareOffer{}
-            # MyOffers.TorchContainmentOffer{},
-            # MyOffers.TorchHolyOffer{},
-            # MyOffers.TorchIncendiaryOffer{}
         })

@@ -23,7 +23,6 @@ player_ui_state := class:
     MainCanvas : canvas
     SlotsElements : []slot_ui_elements
 
-# 1. EDITABLE ITEM DEFINITION WITH ARRAYS FOR MULTI-USE
 editable_inventory_item := class<concrete>:
     @editable Id : string = ""
     @editable Titles : []string = array{}
@@ -40,7 +39,6 @@ editable_inventory_item := class<concrete>:
     @editable UseButtons : []button_device = array{}
 
 
-# RUNTIME INVENTORY ITEM
 inventory_item := class:
     Id : string
     Titles : []string
@@ -55,7 +53,7 @@ inventory_item := class:
     var Quantity : int = 1
 
 
-# Copy of the shared inventory by value (Quantity is mutable), used by guard checkpoints.
+# Cópia do inventário compartilhado por valor (Quantity é mutável), usada pelos checkpoints dos guardas
 inventory_snapshot := class:
     ItemIds : []string
     Quantities : []int
@@ -111,7 +109,6 @@ inventory_slot_handler := class:
     SlotIndex : int
 
     HandleClick(Message : widget_message) : void =
-        # Agora o clique abre a tela de detalhes do item
         Manager.ShowItemDetails(Message.Player, SlotIndex)
     
     HandleHighlight(Message : widget_message) : void =
@@ -137,23 +134,20 @@ inventory_manager_device := class(creative_device):
     @editable ItemHUDMessage : hud_message_device = hud_message_device{}
 
 
-    # CONFIGURA    ES DE DIMENSAO DO BACKGROUND
     @editable BGWidth : float = 1100.0
     @editable BGHeight : float = 650.0
 
-    # EQUA  AO MATEM  TICA DE VERTICAL PADDING & HEADER
-    @editable HeaderPaddingTop : float = 80.0       # Espa  o do topo at   o texto do Invent  rio
-    @editable HeaderButtonPaddingRight : float = 120.0 #Espa  o da direita at   o bot  o X e de voltar
-    @editable HeaderHeight : float = 50.0           # Altura reservada para o T  tulo e o bot  o X
-    @editable SlotsGapFromHeader : float = 40.0     # Espa  o entre o Header e o in  cio do SlotsStack
-    @editable VerticalPaddingBottom : float = 50.0  # Respiro na parte de baixo do fundo
+    @editable HeaderPaddingTop : float = 80.0
+    @editable HeaderButtonPaddingRight : float = 120.0
+    @editable HeaderHeight : float = 50.0
+    @editable SlotsGapFromHeader : float = 40.0
+    @editable VerticalPaddingBottom : float = 50.0
 
-    # AJUSTES DO GRID DE SLOTS (RESPONSIVO)
-    @editable MaxItemsPerRow : int = 5              # Limite de itens enfileirados horizontalmente
-    @editable SlotPaddingHorizontal : float = 2.0   # Dist  ncia horizontal entre os cart  es de itens
-    @editable SlotPaddingVertical : float = 5.0     # Dist  ncia vertical entre linhas (se houver mais de 5 itens)
-    @editable MaxIndividualSlotSize : float = 250.0  # Tamanho m  ximo de seguran  a que um slot pode ter
-    @editable ItemImageSizePercentage : float = 0.6  # Propor    o da imagem em rela    o ao tamanho total do slot (60%)
+    @editable MaxItemsPerRow : int = 5
+    @editable SlotPaddingHorizontal : float = 2.0
+    @editable SlotPaddingVertical : float = 5.0
+    @editable MaxIndividualSlotSize : float = 250.0
+    @editable ItemImageSizePercentage : float = 0.6
     
     var ItemTextures : []texture = array{}
 
@@ -174,12 +168,11 @@ inventory_manager_device := class(creative_device):
     var PlayerDetailUIs : [player]canvas = map{}
     var ModalSuppressed : [player]logic = map{}
 
-    # ADDED: Global tracking of how many times each item ID has been collected
     var ItemCollectCounts : [string]int = map{}
 
     OnBegin<override>()<suspends> : void =
 
-        # Indexed by ConfiguredItems position, not by item Id.
+        # Indexado pela posição em ConfiguredItems, não pelo Id do item
         set ItemTextures = array{
             T_fuelCanister_512,       # 0: Gas Canister
             T_floorJack_512,          # 1: Car Jack
@@ -222,7 +215,7 @@ inventory_manager_device := class(creative_device):
                     CollectButtons := EdItem.CollectButtons
                     UseButtons := EdItem.UseButtons
                     IsStackable := EdItem.IsStackable
-                    Quantity := 1 # Come  a sempre com 1
+                    Quantity := 1
                 }
 
                 set MaybeRuntimeItem = option{HasTexItem}
@@ -241,30 +234,25 @@ inventory_manager_device := class(creative_device):
                         CollectButtons := EdItem.CollectButtons
                         UseButtons := EdItem.UseButtons
                         IsStackable := EdItem.IsStackable
-                        Quantity := 1 # Come  a sempre com 1
+                        Quantity := 1
                     }
 
                     set MaybeRuntimeItem = option{NoTexItem}
                 
             if(Item := MaybeRuntimeItem?):
                 set AllItems = AllItems + array{Item}
-        # Dentro do seu OnBegin...
         set SharedInventory = array{}
 
 
         for (Index -> StartingFlag : StartingInventoryFlags):
             if (StartingFlag?):
-                # Usa sua fun    o segura para pegar o item (com fallback para index 0)
                 ItemOpt := GetConfiguredItemSafe(Index)
                 if (Item := ItemOpt?):
                     
-                    # Adiciona ao invent  rio
                     set SharedInventory = SharedInventory + array{Item}
                     
-                    # Inicializa a contagem (garante que n  o conte 2x se j   existir)
                     if (set ItemCollectCounts[Item.Id] = 1) {}
             else:
-                # Se a flag for false, ele simplesmente ignora e n  o adiciona nada
 
 
         for (Item : AllItems):
@@ -303,7 +291,7 @@ inventory_manager_device := class(creative_device):
         if (not PlayerUIs[Player]):
             if (set PlayerUIs[Player] = false) {}
             if (set PlayerSelectedSlot[Player] = -1) {}
-        # Require Registered: every player must be registered to see/use the inventory key.
+        # Require Registered: todo jogador precisa estar registrado para ver/usar a tecla do inventário
         InventoryTrigger.Register(Player)
 
     OnPlayerLeft(LeavingPlayer : player) : void =
@@ -327,7 +315,6 @@ inventory_manager_device := class(creative_device):
             if (set NewSuppressed[Key] = Value) {}
         set ModalSuppressed = NewSuppressed
 
-    # DYNAMIC ITEM TEXT HELPERS
     GetItemTitle(Item : inventory_item) : string =
         var TargetIndex : int = 0
         if (not Item.IsStackable?):
@@ -343,7 +330,6 @@ inventory_manager_device := class(creative_device):
 
     GetItemDescription(Item : inventory_item) : string =
         var TargetIndex : int = 0
-        # Mesma l  gica aqui
         if (not Item.IsStackable?):
             if (Count := ItemCollectCounts[Item.Id]):
                 set TargetIndex = Count - 1
@@ -355,7 +341,6 @@ inventory_manager_device := class(creative_device):
         else:
             return ""
 
-    # GAMEPLAY LOGIC (COLLECT & USE) WITH HUD NOTIFICATIONS
 
 
     HasItem(ItemID : string) : logic =
@@ -369,19 +354,18 @@ inventory_manager_device := class(creative_device):
                 return true
         return false
 
-    # Requirements: (ItemID, RequiredCount) pairs; true only if every one is satisfied.
+    # Requisitos: pares (ItemID, quantidade); true só se todos forem atendidos
     HasItems(Requirements : []tuple(string, int)) : logic =
         for (Requirement : Requirements):
             Satisfied := HasItemCount(Requirement(0), Requirement(1))
             if (not Satisfied?):
                 return false
         return true
-    # Removes each item (the whole stack for stackable items).
+    # Remove cada item (a pilha inteira se empilhável)
     ConsumeItems(ItemIDs : []string) : void =
         for (ItemID : ItemIDs):
             UseItem(ItemID)
 
-    # Checkpoint snapshot (guard_area_device)
 
     CaptureSnapshot()<transacts> : inventory_snapshot =
         var Ids : []string = array{}
@@ -414,8 +398,8 @@ inventory_manager_device := class(creative_device):
                 return true
         return false
 
-    # Per-player lock. IT_Inventory must use Registered Player Behavior = Require Registered.
-    # With an instigator only that player is affected; without one, every player is.
+    # Trava por jogador. IT_Inventory deve usar Registered Player Behavior = Require Registered.
+    # Com instigator afeta só ele; sem, todos.
     DisableInventoryTrigger(Agent : ?agent):void =
         if (InstigatorAgent := Agent?, Player := player[InstigatorAgent]):
             LockInventoryFor(Player)
@@ -431,10 +415,8 @@ inventory_manager_device := class(creative_device):
                 UnlockInventoryFor(Player)
 
     LockInventoryFor(Player : player):void =
-        # 1. Garante que qualquer tela de detalhes aberta seja fechada
         CloseItemDetails(Player)
 
-        # 2. Se o invent  rio principal estiver aberto, n  s o removemos da tela e limpamos o estado
         if (PlayerUI := GetPlayerUI[Player]):
             if (UIState := PlayerUIs[Player]?):
                 PlayerUI.RemoveWidget(UIState.MainCanvas)
@@ -443,11 +425,10 @@ inventory_manager_device := class(creative_device):
         InventoryTrigger.Unregister(Player)
 
     UnlockInventoryFor(Player : player):void =
-        # Never re-show the inventory key while a modal UI (terminal, document...) is open.
+        # Nunca reexibe a tecla do inventário com UI modal aberta (terminal, documento...)
         if (not IsModalSuppressed(Player)?):
             InventoryTrigger.Register(Player)
 
-    # Modal UI coordination (see modal_ui_coordinator.verse)
 
     IsModalSuppressed(Player : player)<transacts>:logic =
         if (Suppressed := ModalSuppressed[Player], Suppressed?):
@@ -464,7 +445,6 @@ inventory_manager_device := class(creative_device):
 
     CollectItem(Item : inventory_item) : void =
         
-        # Track the collection times
         var CurrentCount : int = 0
         if (Count := ItemCollectCounts[Item.Id]):
             set CurrentCount = Count
@@ -474,15 +454,14 @@ inventory_manager_device := class(creative_device):
         var bFound : logic = false
         for (ExistingItem : SharedInventory, ExistingItem.Id = Item.Id):
             set bFound = true
-                # Se achou e    stackable, soma a quantidade
             if (ExistingItem.IsStackable?):
                 set ExistingItem.Quantity += 1
             
         if (not bFound?):
-            set Item.Quantity = 1 # Garantia de seguran  a
+            set Item.Quantity = 1
             set SharedInventory = SharedInventory + array{Item}
             
-        RefreshAllUIs() # Refresh even if already in inventory so the text updates
+        RefreshAllUIs()  # Refresh mesmo se já está no inventário, para o texto atualizar
         
         ItemTitle := GetItemTitle(Item)
         for (Player : GetPlayspace().GetPlayers()):
@@ -513,12 +492,9 @@ inventory_manager_device := class(creative_device):
             set bFound = true
             
         if (not bFound?):
-            # Adiciona a fita no invent  rio compartilhado
             set TapeSharedInventory = TapeSharedInventory + array{Tape}
             
-            # Reutiliza o seu HUD Message para mostrar quem coletou a fita
             for (Player : GetPlayspace().GetPlayers()):
-                # O HUDTextCollected j   formata "{ItemName} collected!"
                 ItemHUDMessage.Show(Player, HUDTextCollected(Tape.Name))
 
     UseTape(Tape : tape_item) : void =
@@ -563,13 +539,10 @@ inventory_manager_device := class(creative_device):
             CollectItem(Item)
             return
 
-    # UI SYNCHRONIZATION LOGIC & TOGGLE
 
     CloseInventory(Message : widget_message) : void =
-        # Limpeza de seguran  a: Se o jogador estiver com a descri    o aberta e clicar no 'X', destru  mos a tela de detalhes primeiro
         CloseItemDetails(Message.Player)
         
-        # Depois rodamos o seu fluxo normal de fechar o invent  rio
         ToggleInventory(Message.Player)
 
     RefreshAllUIs() : void =
@@ -602,10 +575,8 @@ inventory_manager_device := class(creative_device):
         if (Item := AllItems[Index]):
             return option{Item}
         else if (AllItems.Length > 0):
-            # Fallback para o primeiro item caso o   ndice solicitado n  o exista
             return option{AllItems[0]}
         else:
-            # Retorna falso caso o array esteja vazio
             return false
 
     ToggleInventory(Player : player) : void =
@@ -656,22 +627,19 @@ inventory_manager_device := class(creative_device):
                     Elements.Description.SetVisibility(widget_visibility.Hidden)
 
                     
-    # UI CONSTRUCTION 
     
     BuildInventoryCanvas(Player : player) : player_ui_state =
         ActualCount := SharedInventory.Length
         
         SlotsStack := stack_box{Orientation := orientation.Vertical}
         
-        # Vari  vel para acumular os elementos visuais e devolver pro PlayerUIState
         var AllElements : []slot_ui_elements = array{}
         
-        # 1. VALIDA  AO MATEM  TICA
         AvailableWidth := ((85.0/100.0) * BGWidth) - (SlotPaddingHorizontal * 2.0)
         AvailableHeight := BGHeight - HeaderPaddingTop - HeaderHeight - SlotsGapFromHeader - VerticalPaddingBottom
 
         if (ActualCount = 0):
-            SlotsStack.AddWidget( # CORRE  AO: AddWidget em vez de AddSlot
+            SlotsStack.AddWidget(
                 stack_box_slot:
                     HorizontalAlignment := horizontal_alignment.Center
                     VerticalAlignment := vertical_alignment.Center
@@ -706,29 +674,26 @@ inventory_manager_device := class(creative_device):
             Row2 := stack_box{Orientation := orientation.Horizontal}
 
             for (Index -> Item : SharedInventory):
-                # CORRE  AO: Argumentos corrigidos para bater com a sua fun    o
                 CardResult := BuildItemCardContainer(Item, FinalSlotSize, FinalSlotSize, FinalImageSize)
                 ItemWidget := CardResult(0)
                 Elements := CardResult(1)
                 SlotButton := CardResult(2)
 
-                # CORRE  AO: Inscri    o dos eventos usando o Handler do slot
                 Handler := inventory_slot_handler{Manager := Self, SlotIndex := Index}
                 SlotButton.OnClick().Subscribe(Handler.HandleClick)
                 SlotButton.HighlightEvent().Subscribe(Handler.HandleHighlight)
                 SlotButton.UnhighlightEvent().Subscribe(Handler.HandleUnhighlight)
 
-                # Guarda a refer  ncia para o Hover brilhar depois
                 set AllElements = AllElements + array{Elements}
                 
                 if (Index < MaxItemsPerRow):
-                    Row1.AddWidget( # CORRE  AO: AddWidget
+                    Row1.AddWidget(
                         stack_box_slot:
                             Padding := margin{Left := SlotPaddingHorizontal, Right := SlotPaddingHorizontal}
                             Widget := ItemWidget
                     )
                 else:
-                    Row2.AddWidget( # CORRE  AO: AddWidget
+                    Row2.AddWidget(
                         stack_box_slot:
                             Padding := margin{Left := SlotPaddingHorizontal, Right := SlotPaddingHorizontal}
                             Widget := ItemWidget
@@ -750,13 +715,11 @@ inventory_manager_device := class(creative_device):
                         Widget := Row2
                 )
 
-        # CORRE  AO: Cria    o do bot  o e subscri    o de eventos correta para o Verse
         CloseButton := WB_Close_Inventory_Button{}
         spawn{ AwaitCustomCloseButton(CloseButton, Player) }
 
         InventoryContentPanel := overlay:
             Slots := array:
-                # Slot 1: Textura de Fundo do Papel/Pergaminho
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Center
                     VerticalAlignment := vertical_alignment.Center
@@ -771,14 +734,12 @@ inventory_manager_device := class(creative_device):
                     Padding := margin{Top := HeaderPaddingTop}
                     Widget := overlay:
                         Slots := array:
-                            # Esqueleto invis  vel para for  ar a altura do header
                             overlay_slot:
                                 Widget := color_block{
                                     DefaultColor := NamedColors.White,
                                     DefaultOpacity := 0.0,
                                     DefaultDesiredSize := vector2{X := BGWidth, Y := HeaderHeight}
                                 }
-                            # T  tulo
                             overlay_slot:
                                 HorizontalAlignment := horizontal_alignment.Center
                                 VerticalAlignment := vertical_alignment.Center
@@ -787,14 +748,12 @@ inventory_manager_device := class(creative_device):
                                     DefaultTextColor := NamedColors.Black,
                                     DefaultTextSize := 32.0
                                 }
-                            # Bot  o X
                             overlay_slot:
                                 HorizontalAlignment := horizontal_alignment.Right
                                 VerticalAlignment := vertical_alignment.Center
                                 Padding := margin{Right := HeaderButtonPaddingRight}
                                 Widget := CloseButton
 
-                # Slot 3: O SlotsStack restrito rigidamente pela equa    o matem  tica
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Center
                     VerticalAlignment := vertical_alignment.Top
@@ -809,7 +768,6 @@ inventory_manager_device := class(creative_device):
                     SizeToContent := true
                     Widget := InventoryContentPanel
 
-        # CORRE  AO: Retornando a classe player_ui_state esperada pelo script
         return player_ui_state{MainCanvas := FinalCanvas, SlotsElements := AllElements}
 
 
@@ -827,7 +785,6 @@ inventory_manager_device := class(creative_device):
                 VerticalAlignment := vertical_alignment.Center
                 Widget := texture_block{DefaultImage := Item.ItemTexture, DefaultDesiredSize := vector2{X:= ComputedImage, Y:= ComputedImage}}
 
-        # Adiciona dinamicamente a layer de quantidade se for Stackable
         if (Item.IsStackable?): 
             BadgeOverlay := overlay:
                 Slots := array:
@@ -841,12 +798,11 @@ inventory_manager_device := class(creative_device):
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Left
                     VerticalAlignment := vertical_alignment.Bottom
-                    Padding := margin{Left := 100.0, Bottom := 100.0} # Anchors inferiores esquerdos e paddings aplicados aqui
+                    Padding := margin{Left := 100.0, Bottom := 100.0}
                     Widget := BadgeOverlay
 
         ItemImagesOverlay := overlay{Slots := ImageSlots}
         
-        # Bug 4 e 6: O bot  o n  o far   mais stutter e tocar   o som normalmente
         SlotButton := button:
             Slot := button_slot:
                 Widget := ItemImagesOverlay
@@ -870,7 +826,7 @@ inventory_manager_device := class(creative_device):
         if (Item := SharedInventory[SlotIndex]):
             if (PlayerUI := GetPlayerUI[Player]):
                 
-                # CORRE  AO: Mata o widget fantasma se o jogador clicar r  pido demais
+                # Mata o widget fantasma se o jogador clicar rápido demais
                 if (OldDetailCanvas := PlayerDetailUIs[Player]):
                     PlayerUI.RemoveWidget(OldDetailCanvas)
 
@@ -882,10 +838,8 @@ inventory_manager_device := class(creative_device):
     CloseItemDetails(Player : player) : void =
         if (PlayerUI := GetPlayerUI[Player]):
             if (DetailCanvas := PlayerDetailUIs[Player]):
-                # Removemos a camada superior, o invent  rio principal continua intacto em baixo sem stuttering!
                 PlayerUI.RemoveWidget(DetailCanvas)
                 
-                # Limpa a mem  ria do Map de forma segura
                 var NewMap : [player]canvas = map{}
                 for (Key -> Value : PlayerDetailUIs, Key <> Player):
                     if(set NewMap[Key] = Value):
@@ -899,7 +853,6 @@ inventory_manager_device := class(creative_device):
         CurrentTitle := GetItemTitle(Item)
         CurrentDescription := GetItemDescription(Item)
 
-        # 1. Definimos os slots base da imagem (Fundo e   cone do Item) em uma vari  vel mut  vel
         var ImageOverlaySlots : []overlay_slot = array:
             overlay_slot:
                 Widget := texture_block{DefaultImage := T_Inventory_Slot_V2, DefaultDesiredSize := vector2{X:= 400.0, Y:= 400.0}}
@@ -908,7 +861,6 @@ inventory_manager_device := class(creative_device):
                 VerticalAlignment := vertical_alignment.Center
                 Widget := texture_block{DefaultImage := Item.ItemTexture, DefaultDesiredSize := vector2{X:= 200.0, Y:= 200.0}}
 
-        # 2. Se for empilh  vel, constru  mos e anexamos o selo de quantidade aos slots da imagem
         if (Item.IsStackable?): 
             BadgeOverlay := overlay:
                 Slots := array:
@@ -918,7 +870,6 @@ inventory_manager_device := class(creative_device):
                         VerticalAlignment := vertical_alignment.Center
                         Widget := text_block{DefaultText := StringToMessage("{Item.Quantity}"), DefaultTextColor := NamedColors.Black, DefaultTextSize := 20.0}
             
-            # Adiciona o slot do badge ao array original
             set ImageOverlaySlots += array:
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Left
@@ -926,16 +877,15 @@ inventory_manager_device := class(creative_device):
                     Padding := margin{Left := 100.0, Bottom := 100.0}
                     Widget := BadgeOverlay
 
-        # 3. Constru  mos o conte  do detalhado UMA   NICA VEZ, usando os slots din  micos
         DetailContent := stack_box:
             Orientation := orientation.Horizontal
             Slots := array:
-                stack_box_slot: # Esquerda: Imagem (agora din  mica)
+                stack_box_slot:
                     Padding := margin{Right := 50.0}
                     Widget := overlay:
                         Slots := ImageOverlaySlots 
                     
-                stack_box_slot: # Direita: T  tulo e Descri    o
+                stack_box_slot:
                     HorizontalAlignment := horizontal_alignment.Left
                     VerticalAlignment := vertical_alignment.Center
                     Widget := stack_box:
@@ -948,28 +898,23 @@ inventory_manager_device := class(creative_device):
                             stack_box_slot:
                                 Widget := BuildItemDescriptionBox(CurrentDescription, 450.0, 0.0, true)
 
-        # 4. Constru    o do Painel Principal
         DetailPanel := overlay:
             Slots := array:
-                # Fundo padronizado com as vari  veis din  micas
                 overlay_slot:
                     Widget := texture_block{DefaultImage := T_Inventory_Background_V1, DefaultDesiredSize := vector2{X:= BGWidth, Y:= BGHeight}}
                 
-                # Header Agrupado (T  tulo e Bot  o Voltar)
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Fill
                     VerticalAlignment := vertical_alignment.Top
                     Padding := margin{Top := HeaderPaddingTop}
                     Widget := overlay:
                         Slots := array:
-                            # Esqueleto invis  vel para for  ar a altura do header
                             overlay_slot:
                                 Widget := color_block{
                                     DefaultColor := NamedColors.White,
                                     DefaultOpacity := 0.0,
                                     DefaultDesiredSize := vector2{X := BGWidth, Y := HeaderHeight}
                                 }
-                            # T  tulo
                             overlay_slot:
                                 HorizontalAlignment := horizontal_alignment.Center
                                 VerticalAlignment := vertical_alignment.Center
@@ -978,20 +923,17 @@ inventory_manager_device := class(creative_device):
                                     DefaultTextColor := NamedColors.Black, 
                                     DefaultTextSize := 32.0
                                 } 
-                            # Bot  o Voltar (<-)
                             overlay_slot:
                                 HorizontalAlignment := horizontal_alignment.Right 
                                 VerticalAlignment := vertical_alignment.Center
                                 Padding := margin{Right := HeaderButtonPaddingRight}
                                 Widget := CloseDetailsButton
                 
-                # Conte  do dos detalhes
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Center
                     VerticalAlignment := vertical_alignment.Center
                     Widget := DetailContent
 
-        # 5. Retorno do Canvas
         return canvas:
             Slots := array:
                 canvas_slot:

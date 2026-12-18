@@ -18,10 +18,9 @@ player_speed_manager_device := class(creative_device):
 
     @editable ChaseModulator : movement_modulator_device = movement_modulator_device{}
     @editable ChaseBoostModulator : movement_modulator_device = movement_modulator_device{}
-    # Os moduladores usam duração Infinite: o efeito só é ativado e desativado, nunca reaplicado.
+    # Os moduladores usam duração Infinite: o efeito só é ativado e desativado, nunca reaplicado
     @editable BoostModulator : movement_modulator_device = movement_modulator_device{}
 
-    # Diagnóstico: loga a velocidade real de um jogador sorteado, com estado e zona base.
     @editable DiagSpeedLog : logic = true
     @editable DiagSampleInterval : float = 0.25
     @editable CityBaseZone : mutator_zone_device = mutator_zone_device{}
@@ -44,8 +43,7 @@ player_speed_manager_device := class(creative_device):
         if (DiagSpeedLog?):
             spawn{ RunSpeedDiag() }
 
-    # Chamado pelos managers de perseguição (pós-praia e ritual).
-    # Liga a corrida para os jogadores presentes agora; desliga para todos.
+    # Liga a corrida para os jogadores presentes agora; desliga para todos
     SetChaseActive<public>(Active : logic):void =
         var NewMap : [player]logic = map{}
         if (Active?):
@@ -55,12 +53,10 @@ player_speed_manager_device := class(creative_device):
         for (Player : GetPlayspace().GetPlayers()):
             ApplyFor(Player)
 
-    # Chamado pela loja quando o jogador compra ou já possui o boost.
     GrantBoost<public>(Player : player):void =
         if (set Boosted[Player] = true) {}
         ApplyFor(Player)
 
-    # Chamado pela loja em caso de reembolso.
     RevokeBoost<public>(Player : player):void =
         if (set Boosted[Player] = false) {}
         ApplyFor(Player)
@@ -83,12 +79,12 @@ player_speed_manager_device := class(creative_device):
         BoostModulator.Deactivate(Player)
 
     OnPlayerAdded(Player : player):void =
-        # Quem (re)entra nunca herda a corrida de uma perseguição em andamento.
+        # Quem (re)entra nunca herda a corrida de uma perseguição em andamento
         if (set Chasing[Player] = false) {}
         ApplyFor(Player)
         spawn{ WatchRespawns(Player) }
 
-    # Ao renascer o personagem perde os efeitos; reaplica o estado atual do jogador.
+    # Ao renascer o personagem perde os efeitos; reaplica o estado atual do jogador
     WatchRespawns(Player : player)<suspends>:void =
         loop:
             if (not Player.IsActive[]):
@@ -116,7 +112,6 @@ player_speed_manager_device := class(creative_device):
             if (set NewChasing[Key] = Value) {}
         set Chasing = NewChasing
 
-    # DIAGNÓSTICO DE VELOCIDADE
 
     ActiveModulatorName(Player : player):string =
         HasBoost := if (Boosted[Player]?) then true else false

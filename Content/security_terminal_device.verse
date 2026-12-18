@@ -1,8 +1,6 @@
-﻿# Immersive gothic vampire computer / security terminal puzzle device.
-# Renders a procedural fullscreen desktop OS and interactive security terminal
-# window with on-screen virtual keyboard (letters, numbers, space, backspace, clear),
-# multiplayer session isolation, username & password verification, 5-second failure
-# cooldown, and automatic cinematic sequence playback upon successful authentication.
+﻿# Terminal de segurança gótico: desktop fullscreen procedural com janela de login e teclado virtual,
+# sessão isolada por jogador, verificação de usuário e senha, cooldown de 5 s após falha
+# e cinemática automática ao autenticar.
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
@@ -21,7 +19,6 @@ terminal_input_field := enum:
     User
     Password
 
-# Receives the character associated with a virtual keyboard button.
 terminal_key_button_handler := class:
     Character : string
     Session : security_terminal_session
@@ -29,7 +26,6 @@ terminal_key_button_handler := class:
     HandleClickCall() : void =
         Session.OnKeyPressed(Character)
 
-# Visual feedback controller for styled buttons: handles Idle, Highlight and Pressed states.
 terminal_button_visual_state := class:
     Widget : button
     Background : color_block
@@ -43,7 +39,6 @@ terminal_button_visual_state := class:
     PressedBgColor : color
     PressedTextColor : color
 
-    # Corrigido o tipo da função de callback
     OnClickCallback : type { _():void }
 
     var IsHighlighted : logic = false
@@ -105,7 +100,6 @@ terminal_button_visual_state := class:
         Background.SetColor(HighlightBgColor)
         Label.SetTextColor(HighlightTextColor)
         if (B := Border?):
-            # A cor da borda quando selecionada pelo controle ou mouse
             B.SetColor(MakeColorFromHex("#ff4d6d"))
 
     ApplyPressed() : void =
@@ -255,7 +249,6 @@ security_terminal_device := class(creative_device, modal_ui_closer):
             set CameraOverlays = Kept
 
 
-# Per-player terminal session and UI
 
 security_terminal_session := class:
 
@@ -271,7 +264,6 @@ security_terminal_session := class:
     var UIDesktopCanvas : ?canvas = false
     var UIControlsCanvas : ?canvas = false
 
-    # Custom Navigation Index Array
     var CustomButtons : []terminal_button_visual_state = array{}
     var CurrentIndex : int = 1
     var InputSubs : []cancelable = array{}
@@ -307,7 +299,6 @@ security_terminal_session := class:
         InitializeUI()
 
         if (PlayerInput := GetPlayerInput[AssociatedPlayer]):
-            # Movimentação - Corrigido erro de "no_rollback" sendo usado em condicionais
             SubPrev := PlayerInput.GetInputEvents(PreviousTab).TriggerActivationEvent.Subscribe(HandlePrev)
             SubNext := PlayerInput.GetInputEvents(NextTab).TriggerActivationEvent.Subscribe(HandleNext)
                 
@@ -318,7 +309,6 @@ security_terminal_session := class:
         UpdateInputDisplays()
         ApplyFocusState()
 
-        # Ativa o Highlight inicial do Controle no índice 0
         if (CustomButtons.Length > 0):
             set CurrentIndex = 1
 
@@ -336,7 +326,6 @@ security_terminal_session := class:
         set UIControlsCanvas = false
         set UIDesktopCanvas = false
 
-    # Lógica do Gamepad e Índices
     
     RegisterButton(Btn : terminal_button_visual_state) : void =
         set CustomButtons = CustomButtons + array{Btn}
@@ -372,10 +361,8 @@ security_terminal_session := class:
                 FocusCurrentButton()
 
 
-    # Widget setup
 
     InitializeUI():void=
-        # Instancia todos os botões e os registra no array na ordem exata de navegação
         ExitBtnVisual := CreateStyledButton("EXIT", MakeColorFromHex("#c9253a"), MakeColorFromHex("#ffffff"), 16.0, vector2{X := 100.0, Y := 44.0}, HandleCloseCall)
         RegisterButton(ExitBtnVisual)
         set BtnClose = ExitBtnVisual.Widget
@@ -394,7 +381,6 @@ security_terminal_session := class:
         RegisterButton(ConfirmBtnVisual)
         set BtnConfirm = ConfirmBtnVisual.Widget
         
-        # Displays de campo de texto
         set UserFocusFrame = color_block{DefaultColor := MakeColorFromHex("#706f7b"), DefaultOpacity := 1.0, DefaultDesiredSize := vector2{X := Sz(510.0), Y := Sz(48.0)}}
         set PassFocusFrame = color_block{DefaultColor := MakeColorFromHex("#706f7b"), DefaultOpacity := 1.0, DefaultDesiredSize := vector2{X := Sz(510.0), Y := Sz(48.0)}}
 
@@ -403,7 +389,6 @@ security_terminal_session := class:
 
         set StatusDisplayText = text_block{DefaultText := MakeUIString(" "), DefaultTextColor := MakeColorFromHex("#8a8a93"), DefaultTextSize := Sz(12.0), DefaultJustification := text_justification.Center}
 
-        # Ações do teclado
         ClearBtnVisual := CreateStyledButton("CLEAR", MakeColorFromHex("#bdbac3"), MakeColorFromHex("#17141d"), 13.0, vector2{X := 100.0, Y := 48.0}, HandleClearCall)
         set BtnClear = ClearBtnVisual.Widget
         set VisualBtnClear = option{ClearBtnVisual}
@@ -419,7 +404,6 @@ security_terminal_session := class:
 
     Sz(Value:float):float = Value * MainDevice.WindowScale
 
-    # Criação dos botões (Corrigida Sintaxe do Callback)
     CreateStyledButton(Label:string, BackgroundColor:color, ForegroundColor:color, FontSize:float, DesiredSize:vector2, Callback:type { _():void }):terminal_button_visual_state=
         ButtonBorder := color_block:
             DefaultColor := BackgroundColor
@@ -460,7 +444,6 @@ security_terminal_session := class:
             PressedTextColor := P_Txt
             OnClickCallback := Callback
 
-        # Configura as cores iniciais
         VisualState.SetNormalColors(BackgroundColor, ForegroundColor)
 
         NewButton.HighlightEvent().Subscribe(VisualState.OnNativeHighlight)
@@ -469,7 +452,6 @@ security_terminal_session := class:
 
         return VisualState
 
-    # Callbacks Funcionais
 
     HandleCloseCall():void=
         if (IsTerminated = false):
@@ -637,7 +619,6 @@ security_terminal_session := class:
             StatusDisplayText.SetTextColor(MakeColorFromHex("#8a8a93"))
             set IsLockedOut = false
 
-    # Layer 0: full-screen desktop
 
     RenderDesktopLayer():void=
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):
@@ -726,7 +707,6 @@ security_terminal_session := class:
                 stack_box_slot{Widget := IconLabel, HorizontalAlignment := horizontal_alignment.Center}
         return IconStack
 
-    # Layer 1: central semi-transparent terminal window
 
     RenderControlsLayer():void=
         if (PlayerUI := GetPlayerUI[AssociatedPlayer]):
@@ -739,17 +719,16 @@ security_terminal_session := class:
             PlayerUI.AddWidget(NewControlsCanvas, player_ui_slot{ZOrder := 1, InputMode := ui_input_mode.All})
             set UIControlsCanvas = option{NewControlsCanvas}
 
-    # UI HELPER: Legenda dos controles para quem joga no gamepad
     CreateLegendSlot():canvas_slot=
         BgColor := color_block:
             DefaultColor := MakeColorFromHex("#0c0b11")
             DefaultOpacity := 0.8
-            DefaultDesiredSize := vector2{X := Sz(280.0), Y := Sz(95.0)} # Tamanho declarado
+            DefaultDesiredSize := vector2{X := Sz(280.0), Y := Sz(95.0)}
         
         BorderColor := color_block:
             DefaultColor := MakeColorFromHex("#393640")
             DefaultOpacity := 1.0
-            DefaultDesiredSize := vector2{X := Sz(284.0), Y := Sz(99.0)} # Tamanho declarado
+            DefaultDesiredSize := vector2{X := Sz(284.0), Y := Sz(99.0)}
 
         Header := text_block:
             DefaultText := MakeUIString("GAMEPAD CONTROLS")
@@ -819,7 +798,6 @@ security_terminal_session := class:
             DefaultOpacity := 0.9
             DefaultDesiredSize := vector2{X := Sz(850.0), Y := Sz(2.0)}
 
-        # Field Displays
         UserDisplayBg := color_block:
             DefaultColor := MakeColorFromHex("#050408")
             DefaultOpacity := 0.98
@@ -866,7 +844,7 @@ security_terminal_session := class:
         RowLetters2 := CreateKeyboardRow(array{"A", "S", "D", "F", "G", "H", "J", "K", "L"})
         RowLetters3 := CreateKeyboardRow(array{"Z", "X", "C", "V", "B", "N", "M"})
 
-        # Os controles inferiores entram na navegação somente depois de todas as teclas.
+        # Os controles inferiores entram na navegação somente depois de todas as teclas
         if (ClearBtnVisual := VisualBtnClear?):
             RegisterButton(ClearBtnVisual)
         if (SpaceBtnVisual := VisualBtnSpace?):
@@ -926,12 +904,10 @@ security_terminal_session := class:
         Handler := terminal_key_button_handler{Character := KeyChar, Session := Self}
         KeyBtnVisual := CreateStyledButton(KeyChar, MakeColorFromHex("#bdbac3"), MakeColorFromHex("#17141d"), 20.0, vector2{X := 56.0, Y := 48.0}, Handler.HandleClickCall)
         
-        # Registra a tecla virtual no array de controle
         RegisterButton(KeyBtnVisual)
         return KeyBtnVisual.Widget
 
 
-# Helpers
 
 NormalizeCredential(Value:string)<transacts>:string=
     var Result : string = ""

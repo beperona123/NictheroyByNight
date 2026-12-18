@@ -96,7 +96,6 @@ cinematic_message_manager := class(creative_device):
         if (Widget := MaybeWidget?):
             spawn{ PlayWidgetAnimation(Widget) }
 
-    # Function mapping Sequencer track data to Verse
     PlayWidgetAnimation(TaggedEntity : entity)<suspends> : void =
         if :
             MovementComponent := TaggedEntity.GetComponent[keyframed_movement_component]

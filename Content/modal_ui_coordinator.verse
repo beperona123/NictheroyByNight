@@ -1,21 +1,15 @@
-# Single source of truth for everything that must leave the screen while a player is
-# busy: full-screen "modal" UIs (security terminal, document inspector, pinpad, inspect
-# item) AND cutscenes. Guarantees a player has at most one modal UI open and that, while
-# a modal UI or a cutscene is active, the inventory, quest HUD, torch fuel bar and every
-# input trigger (inventory, store, torch, flashlight, extras) are hidden for THAT player
-# only (Unregister, never the global Disable). Everything is restored when both the
-# modal UI and the cutscene are over.
-# While a modal UI is open, the UI "Back" action (Esc / gamepad B-Circle) closes it
-# through the owning device's ForceCloseModal, the same path as its close button.
+# Fonte única de tudo que precisa sair da tela enquanto o jogador está ocupado: UIs modais (terminal, inspetor de documento, pinpad, item) e cutscenes.
+# No máximo uma UI modal por jogador. Com modal ou cutscene ativa, inventário, HUD de quests, barra da tocha e inputs ficam ocultos só para ESSE jogador
+# (Unregister, nunca Disable global) e voltam quando ambas terminam.
+# Com modal aberta, a ação Voltar (Esc / B) fecha pelo ForceCloseModal do device dono, o mesmo caminho do botão de fechar.
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
 using { /Verse.org/Input }
 using { /Verse.org/Input/UI }
 
-# Implemented by every device that opens a modal UI, so the coordinator can force it closed
-# (e.g. when a jumpscare / game over starts). The implementation must remove the UI and call
-# EndModal for the player, exactly like its own close button does.
+# Implementado por todo device com UI modal, para o coordinator forçar o fechamento (jumpscare / game over).
+# Deve remover a UI e chamar EndModal, como o botão de fechar.
 modal_ui_closer := interface:
     ForceCloseModal(Player:player):void
 
@@ -36,14 +30,12 @@ modal_ui_coordinator := class(creative_device):
     @editable
     StoreDevice : ?MyTransactionsDevice = false
 
-    # Any other input trigger to hide during modal UIs and cutscenes. Each must use
-    # Registered Player Behavior = Require Registered. Do NOT add IT_Torch / IT_Inventory /
-    # IT_VBucksStore here: their managers already register them only when allowed.
+    # Outro input a ocultar durante modais e cutscenes; precisa de Registered Player Behavior = Require Registered.
+    # NÃO adicionar IT_Torch / IT_Inventory / IT_VBucksStore: os managers já os registram só quando permitido.
     @editable
     ExtraInputTriggers : []input_trigger_device = array{}
 
-    # Cutscene start / end signals (e.g. HideHUDTrigger / ShowHUDTrigger). With an instigator
-    # only that player is affected; without one, every player is.
+    # Sinais de início/fim de cutscene (ex: HideHUDTrigger / ShowHUDTrigger). Com instigator afeta só ele; sem, todos
     @editable
     CutsceneStartTrigger : trigger_device = trigger_device{}
 
@@ -52,11 +44,9 @@ modal_ui_coordinator := class(creative_device):
 
     var ActiveModal : [player]logic = map{}
     var ActiveCutscene : [player]logic = map{}
-    # Device that owns the modal UI each player has open (to force it closed).
     var ActiveCloser : [player]modal_ui_closer = map{}
-    # True while a cutscene started without an instigator (affects late joiners too).
+    # True enquanto uma cutscene sem instigator está ativa (vale também para quem entra depois)
     var GlobalCutscene : logic = false
-    # Per-player subscription to the UI Back action (created on the first modal, kept until leave).
     var BackSubscriptions : [player]cancelable = map{}
 
     OnBegin<override>()<suspends>:void=
@@ -80,8 +70,7 @@ modal_ui_coordinator := class(creative_device):
             return true
         return false
 
-    # Returns false if the player already has a modal UI open or is watching a cutscene;
-    # the caller must not open its UI.
+    # Retorna false se já há modal aberta ou cutscene em andamento; quem chama não deve abrir a UI
     TryBeginModal(Player:player, Closer:modal_ui_closer):logic=
         if (IsSuppressed(Player)?):
             return false
@@ -100,8 +89,7 @@ modal_ui_coordinator := class(creative_device):
         if (not IsInCutscene(Player)?):
             RestoreAll(Player)
 
-    # Closes whatever modal UI the player has open (document, terminal, pinpad...). The device's
-    # own close path calls EndModal; if it doesn't (or there is no closer), the state is cleared here.
+    # Fecha a modal aberta. O close do device chama EndModal; se não chamar (ou sem closer), o estado é limpo aqui
     ForceCloseModal(Player:player):void=
         if (Closer := ActiveCloser[Player]):
             Closer.ForceCloseModal(Player)
@@ -112,7 +100,6 @@ modal_ui_coordinator := class(creative_device):
             if (not IsInCutscene(Player)?):
                 RestoreAll(Player)
 
-    # Back (Esc / gamepad B-Circle) closes the open modal UI
 
     EnableBackToClose(Player:player):void=
         if (PlayerInput := GetPlayerInput[Player]):
@@ -125,18 +112,15 @@ modal_ui_coordinator := class(creative_device):
         if (PlayerInput := GetPlayerInput[Player]):
             PlayerInput.RemoveInputMapping(MenuNavigationMapping)
 
-    # Only asks the owning device to close (same path as its close button). No fallback state
-    # clearing here: a device may keep the modal on purpose with its UI already gone (e.g. the
-    # security terminal during its success cinematic), and Back must not restore the HUD then.
+    # Só pede ao device dono para fechar. Sem limpar estado aqui: o device pode manter a modal de propósito com a UI já removida
+    # (ex: terminal durante a cinemática de sucesso), e Voltar não deve restaurar o HUD
     OnBackPressed(Data:tuple(player, logic)):void=
         Player := Data(0)
         if (IsInModal(Player)?, Closer := ActiveCloser[Player]):
             Closer.ForceCloseModal(Player)
 
-    # Jumpscares / game over
-    # Call before playing a scare CSD: enters cutscene mode (inventory, quest HUD, torch bar and
-    # inputs hidden) and closes any modal UI. Cutscene mode comes first so closing the modal
-    # does not briefly restore the HUD.
+    # Chamar antes de tocar o CSD de susto: entra em modo cutscene (tudo oculto) e fecha qualquer modal.
+    # O modo cutscene vem primeiro para o fechamento da modal não restaurar o HUD por um instante
     BeginScare(Player:player):void=
         BeginCutsceneFor(Player)
         ForceCloseModal(Player)
@@ -145,7 +129,6 @@ modal_ui_coordinator := class(creative_device):
         for (Player : GetPlayspace().GetPlayers()):
             BeginScare(Player)
 
-    # Call when the scare is over and the player is back at the checkpoint.
     EndScare(Player:player):void=
         EndCutsceneFor(Player)
 
@@ -153,7 +136,6 @@ modal_ui_coordinator := class(creative_device):
         for (Player : GetPlayspace().GetPlayers()):
             EndScare(Player)
 
-    # Cutscenes
 
     OnCutsceneStart(MaybeAgent:?agent):void=
         if (Agent := MaybeAgent?, Player := player[Agent]):
@@ -175,12 +157,11 @@ modal_ui_coordinator := class(creative_device):
         if (IsInCutscene(Player)?):
             return
         if (set ActiveCutscene[Player] = true) {}
-        # A modal UI already hid everything; don't hide twice (would overwrite saved HUD state).
+        # Modal já ocultou tudo; não ocultar de novo (sobrescreveria o estado salvo do HUD)
         if (not IsInModal(Player)?):
             SuppressAll(Player)
         else:
-            # Any cutscene / HideHUD trigger closes the open modal UI (document, terminal, pinpad...).
-            # Cutscene mode is already set, so EndModal will not restore the HUD in between.
+            # Modo cutscene já ativo: EndModal não restaura o HUD no meio
             ForceCloseModal(Player)
 
     EndCutsceneFor(Player:player):void=
@@ -190,7 +171,6 @@ modal_ui_coordinator := class(creative_device):
         if (not IsInModal(Player)?):
             RestoreAll(Player)
 
-    # Hide / restore everything for one player
 
     SuppressAll(Player:player):void=
         if (IM := InventoryManager?):
@@ -220,14 +200,12 @@ modal_ui_coordinator := class(creative_device):
         if (IM := InventoryManager?):
             IM.RestoreAfterModal(Player)
 
-    # Session
 
     OnPlayerAdded(Player:player):void=
         if (GlobalCutscene?):
             spawn{SuppressLateJoiner(Player)}
 
-    # Waits for the other managers to finish their own join setup (which registers inputs)
-    # before hiding everything for a player who joined mid-cutscene.
+    # Espera os outros managers terminarem o setup de entrada (que registra inputs) antes de ocultar tudo para quem entrou no meio de uma cutscene
     SuppressLateJoiner(Player:player)<suspends>:void=
         Sleep(0.5)
         if (GlobalCutscene?, Player.IsActive[]):
