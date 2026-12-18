@@ -1,6 +1,6 @@
 # Arquitetura · Nictheroy By Night (INDEX)
 Ponto de entrada único. Leia este arquivo, ache a quest, o script ou o sistema, e abra **só** o arquivo dele.
-Legenda: **[V]** script Verse · ⚠ risco ou dúvida · 📌 planejado. Os nomes entre crases são o **label exato** no Outliner do UEFN.
+Legenda: **[V]** script Verse · ⚠ risco ou dúvida. Os nomes entre crases são o **label exato** no Outliner do UEFN.
 
 ## Fluxo macro
 Pré-jogo (intro) → **Garagem/galpão** M00–M16 (tochas, gerador, barco) → **Praia** M17–M22 (corrente, cabana) → **Perseguição** M23–M24 → **Prédio B2** M25–M43 (fusíveis, terminal, ritual, ingredientes e elixir, teclado, servidores, baterias e rádio) → **MAC** M44–M51 (guardas, cela, perseguição final, cruzes, End Game). Side quests do rádio (S1–S5) rodam em paralelo desde o início.

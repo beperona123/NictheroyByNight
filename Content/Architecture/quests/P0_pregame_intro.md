@@ -26,9 +26,7 @@ Prev: — · Next: [M00_find_something_light_way](M00_find_something_light_way.m
 
 **Decisão atual (2026-11-03):** Social Joining **desligado**. Só entra quem vem pelo lobby ou pela party antes ou durante a intro. Depois da intro, o `Disable Matchmaking` fecha o MMS.
 
-📌 **Para depois**
-- Religar o Social Joining e tratar quem entrar depois da intro como espectador (via Verse).
-- Testar se quem entra durante a intro vê a cutscene de onde ela está (*Always Relevant ON*). O plano B é uma cópia da intro em Instigator Only, tocada só para quem entrou.
+**Dica da M01**
 - `Timer Device FirstQuest` (10 min, iniciado no fim da intro) habilita `Beacon GarageWindow` como dica se o jogador demorar. Ele é parado quando alguém entra na `Zone_M01_BrokenWallTrigger`.
 
 

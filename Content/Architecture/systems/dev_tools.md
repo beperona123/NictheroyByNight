@@ -5,10 +5,15 @@
 - `python tools/build_quest_graph.py`: gera `_Local/architecture/quest_chains.txt` (cadeias regressivas por quest) e `orphans.txt` (devices fora de qualquer cadeia). **Nunca leia esses arquivos inteiros**, use grep pelo label.
 - `python tools/check_doc_labels.py [arquivos]`: lista nomes entre crases nos docs que não são label exato da cena.
 - `python tools/check_doc_encoding.py [arquivos]`: falha se um `.md` tiver acentos perdidos (`??`, `U+FFFD`, `?` dentro de palavra). Roda offline, sem o dump da cena.
-- Os dumps ficam em `_Local/architecture/`: `actors.json`, `bindings_in.json`, `options.json`, `verse_props_final.json` e `inventory_items.json`. **São corrigidos à mão a cada mudança, nunca regenerados.** As mudanças vão para o `changes_log.json`.
+- Os dumps ficam em `_Local/architecture/`: `actors.json`, `bindings_in.json`, `options.json`, `verse_props_final.json` e `inventory_items.json`. **São corrigidos à mão a cada mudança.** As mudanças vão para o `changes_log.json`.
 
-## Regenerar do zero (só se o usuário pedir)
-Com o UEFN aberto e o MCP ativo, rode `python _Local/architecture/run_py.py <script>` para cada dump, nesta ordem: `p1_actors.py` → `p2_bindings.py` → `p3_verse.py` → `p4_resolve.py` → `p5_nested.py` → `p6_opts.py` (3×, ele processa em blocos) → `p7_inv.py`.
+## Compilar e rodar com o UEFN aberto
+- `tools/compile_verse.ps1`: chama `BuildAll` e `GetLastBuildDiagnostics` em `SolarisEditor.VerseSourceEditorSubsystem` pelo MCP (`tools/uefn_mcp.ps1`).
+- `python tools/run_quest_automation.py` (a partir de `Content/`): suíte E2E, ver [quest_test_automation.md](quest_test_automation.md).
+- `tools/capture_screen.ps1` e `tools/capture_fortnite_window.ps1`: captura de tela.
+- Toolsets do MCP em uso: `SolarisEditor.VerseSourceEditorSubsystem`, `ValkyrieFortniteToolset.SessionToolset`, `EditorToolset.ObjectToolset` e `EditorToolset.LevelToolset`.
+
+⚠ O `_Local/architecture/run_py.py` e os `p1` a `p7` chamam `PythonScriptingTools.execute_python`, que não existe mais no MCP do UEFN 44.10. Não dá para regenerar os dumps: corrija-os à mão. `run_authentic_player_loop.py` e `run_npc_navigation_tests.py` também usam o `DeviceToolset` removido.
 
 ## Ferramentas de dev dentro do jogo
 - Skip de cutscene: `Verse_Dev_GlobalCutsceneSkipManager` + `Input_Dev_SkipCutscene`.

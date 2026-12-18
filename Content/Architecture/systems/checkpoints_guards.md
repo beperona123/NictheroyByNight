@@ -3,7 +3,7 @@ Scripts: [guard_game_manager](../scripts/guard_game_manager.md) · [guard_area_d
 Quests: M23–M24, M44–M51
 
 ## Regra de checkpoint (designer)
-Um checkpoint reseta **tudo**: inventário, itens e botões, barreiras, CSDs, crafting e quests. Hoje a v1 está no `guard_area_device`. 📌 Planejado: um device de checkpoint genérico, independente dos guardas.
+Um checkpoint reseta **tudo**: inventário, itens e botões, barreiras, CSDs, crafting e quests. Hoje o checkpoint existe só no `guard_area_device`, acoplado aos guardas do MAC.
 - Botões que um reset religa precisam de *Times Can Trigger 0*.
 - Pads registrados pelos scripts: início e fim de cada perseguição, entrada do MAC, 2º andar e área final.
 

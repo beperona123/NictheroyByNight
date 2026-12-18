@@ -25,6 +25,7 @@ Quests: M23–M24, M44–M51.
 - DiagNavigationRoutes, DiagAutoTestQuests e DiagAutoSkip devem estar false na entrega.
 
 ⚠ Teste estático de rota não comprova perseguição de alvo móvel nem valida todo o mapa.
+⚠ `tools/run_npc_navigation_tests.py` ainda chama `ValkyrieFortniteToolset.DeviceToolset`, que não existe no MCP do UEFN 44.10. Migrar para `EditorToolset.ObjectToolset` e `SessionToolset` (como o `run_quest_automation.py`) antes de usar.
 
 ## Apoio fisico no MAC
 - O componente NPC_CentralFloorSupport de `MAC` fornece apoio somente na abertura central sob `Commerce Rug F A`. O tapete decorativo conserva sua colisao original.
