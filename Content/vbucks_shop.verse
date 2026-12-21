@@ -1,7 +1,7 @@
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Temporary/Diagnostics }
-using { /Fortnite.com/Marketplace }
+using { /UnrealEngine.com/Marketplace }
 using { /Verse.org/Assets }
  
 

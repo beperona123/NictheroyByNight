@@ -17,9 +17,6 @@ global_cutscene_manager := class(creative_device):
     ExitCutsceneTrigger : trigger_device = trigger_device{}
 
 
-    @editable
-    TurnToNightCinematicDevice : cinematic_sequence_device = cinematic_sequence_device{}
-
     # Diagnóstico (playtest via MCP): pula as cutscenes sozinho
     @editable
     DiagAutoSkipCutscene : logic = false
@@ -71,15 +68,17 @@ global_cutscene_manager := class(creative_device):
           for(Player : GetPlayspace().GetPlayers(), PlayerAgent := agent[Player]):
             SkipInput.Disable()
 
+    # Só a cutscene que está tocando: as outras da lista disparariam o fim delas sem ter começado
+    IsMidPlay(Cinematic : cinematic_sequence_device)<transacts><decides>:void=
+        Time := Cinematic.GetPlaybackTime()
+        Time > 0.0
+        Time < Cinematic.GetSequenceLength()
+
     OnSkipPressed(Agent : agent):void=
         if (not CanSkipNow[]):
             return
-        for (Index -> Cinematic : CinematicDevices):
-            # Pula para o último frame e para: garante que eventos e tracks de diretores no final sejam ativados
-
-            if(Index = 0):
-                TurnToNightCinematicDevice.Play()
+        for (Cinematic : CinematicDevices, IsMidPlay[Cinematic]):
+            # O fim da sequência dispara os eventos e tracks de diretor do último frame
             Cinematic.GoToEndAndStop()
-            
         # Desregistra o jogador no skip para ele não apertar de novo enquanto o jogo processa o fim
         OnExitCutscene(false)

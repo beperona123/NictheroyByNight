@@ -3,10 +3,35 @@ using { /Fortnite.com/AI }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Temporary/SpatialMath }
 
+# NavigateTo novo devolve result(sucesso, erro); o enum guarda um valor só para comparar e logar.
+# Erro desconhecido conta como Unreachable e sucesso desconhecido como Reached (os enums são abertos)
+npc_nav_result<public> := enum:
+    Reached
+    PartiallyReached
+    Interrupted
+    Blocked
+    Unreachable
+
+(Char : fort_character).GetNpcActions<public>()<transacts><decides>:npc_actions_component =
+    Char.GetEntity[].GetComponent[npc_actions_component]
+
+ToNpcNavResult<public>(Result : result(navigation_action_success_type, navigation_action_error_type)):npc_nav_result =
+    if (Success := Result.GetSuccess[]):
+        case (Success):
+            navigation_action_success_type.PartiallyReached => npc_nav_result.PartiallyReached
+            _ => npc_nav_result.Reached
+    else if (Error := Result.GetError[]):
+        case (Error):
+            navigation_action_error_type.Interrupted => npc_nav_result.Interrupted
+            navigation_action_error_type.Blocked => npc_nav_result.Blocked
+            _ => npc_nav_result.Unreachable
+    else:
+        npc_nav_result.Unreachable
+
 # Rotas de diagnóstico: teleporte somente na preparação; cada trecho é percorrido de verdade.
 # Sem recuperação automática: queda, timeout e erro reprovam o trecho.
 RunNpcRouteTest(Char : fort_character, Label : string, Points : []vector3, Repeats : int, Walk : logic, Speed : float)<suspends>:void =
-    if (Start := Points[0], Nav := Char.GetNavigatable[]):
+    if (Start := Points[0], Nav := Char.GetNpcActions[]):
         Offset := TeleportCharUp(Char, Start, Char.GetTransform().Rotation, 30.0)
         if (not Offset?):
             Print("[NPC_TEST] SETUP_FAIL npc={Label}", ?Duration := 0.0)
@@ -15,8 +40,8 @@ RunNpcRouteTest(Char : fort_character, Label : string, Points : []vector3, Repea
         var Failures : int = 0
         Print("[NPC_TEST] START npc={Label}", ?Duration := 0.0)
         SafeSpeed := Max(0.5, Min(2.0, Speed))
-        Nav.SetMovementSpeedMultiplier(SafeSpeed)
-        Mode := if (Walk?) then movement_types.Walking else movement_types.Running
+        set Nav.MovementSpeedMultiplier = SafeSpeed
+        Mode := if (Walk?) then movement_type.Walking else movement_type.Running
         for (Lap := 1..Max(1, Repeats)):
             for (Step -> Goal : Points):
                 From := Char.GetTransform().Translation
@@ -24,13 +49,13 @@ RunNpcRouteTest(Char : fort_character, Label : string, Points : []vector3, Repea
                 var Outcome : string = "TIMEOUT"
                 race:
                     block:
-                        Result := Nav.NavigateTo(MakeNavigationTarget(Goal), ?MovementType := Mode, ?ReachRadius := 60.0, ?AllowPartialPath := false)
+                        Result := ToNpcNavResult(Nav.NavigateTo(MakeNavigationTarget(Goal), ?MovementType := Mode, ?ReachRadius := 60.0, ?AllowPartialPath := false))
                         set Outcome = case (Result):
-                            navigation_result.Reached => "REACHED"
-                            navigation_result.PartiallyReached => "PARTIAL"
-                            navigation_result.Interrupted => "INTERRUPTED"
-                            navigation_result.Blocked => "BLOCKED"
-                            navigation_result.Unreachable => "UNREACHABLE"
+                            npc_nav_result.Reached => "REACHED"
+                            npc_nav_result.PartiallyReached => "PARTIAL"
+                            npc_nav_result.Interrupted => "INTERRUPTED"
+                            npc_nav_result.Blocked => "BLOCKED"
+                            npc_nav_result.Unreachable => "UNREACHABLE"
                     Sleep(Min(60.0, Max(12.0, Distance(From, Goal) / (50.0 * SafeSpeed) + 8.0)))
                     block:
                         loop:

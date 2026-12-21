@@ -35,7 +35,6 @@ dog_behavior := class(npc_behavior):
         if:
             Agent := GetAgent[]
             Char := Agent.GetFortCharacter[]
-            Nav := Char.GetNavigatable[]
             Entity:= GetEntity[]
             SidekickComp := Entity.GetComponent[npc_sidekick_component]
             ActionsComp := Entity.GetComponent[npc_actions_component]
@@ -51,7 +50,7 @@ dog_behavior := class(npc_behavior):
             MoveToPoint(ConvertedStartpoint, Char)
             RandomStartBarkingTime := GetRandomFloat(0.5, 1.0)
             Sleep(RandomStartBarkingTime)
-            spawn{WaitForEscape(Nav, Char)}
+            spawn{WaitForEscape(Char)}
             spawn{BarkingLoop(SidekickComp)}
    
 
@@ -84,7 +83,7 @@ dog_behavior := class(npc_behavior):
 
             Sleep(RandomIdleTime)
 
-    Escape(Nav : navigatable, Char : fort_character)<suspends> : void =
+    Escape(Char : fort_character)<suspends> : void =
         set Escaping = true
 
         # race cancela o BarkingLoop na hora
@@ -111,8 +110,8 @@ dog_behavior := class(npc_behavior):
             # Dano massivo embaixo do mapa só para liberar o spawner
             Char.Damage(10000.0)
 
-    WaitForEscape(Nav : navigatable, Char : fort_character)<suspends> : void =
+    WaitForEscape(Char : fort_character)<suspends> : void =
         RandomEscapeTime := GetRandomFloat(5.0, 6.0)
         Sleep(RandomEscapeTime)
-        Escape(Nav, Char)
+        Escape(Char)
 
