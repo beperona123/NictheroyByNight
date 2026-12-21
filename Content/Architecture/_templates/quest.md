@@ -13,4 +13,3 @@ Prev: [M<NN-1>_<slug>](M<NN-1>_<slug>.md) · Next: [M<NN+1>_<slug>](M<NN+1>_<slu
 **Como os itens somem:** Prop Manipulator `<label>` / CSD `<label>` / Verse. Use "não há item" quando for o caso.
 **Ao concluir:** `Tracker - Mission<N+1>`.Assign to All · …
 **Scripts:** [<stem>](../scripts/<stem>.md), só quando houver Verse envolvido.
-⚠ Riscos / dúvidas abertas.

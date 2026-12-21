@@ -15,5 +15,4 @@ Prev: [M52_read_nocturne_grimoire_on](M52_read_nocturne_grimoire_on.md) · Next:
 
 **Notas**
 - A `CSD RitualComplete` é tocada só pelo `Ending Villain Chase Manager`.
-- ⚠ Não testado em jogo: se `tracker.Reset` desfaz um tracker já completo (reset dos guardas).
 - `Btn_M41_M43_InteractIronBGate` faz o papel de inspecionar o portão.

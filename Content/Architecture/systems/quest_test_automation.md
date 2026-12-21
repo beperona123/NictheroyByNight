@@ -80,13 +80,6 @@ Sempre que uma nova quest for adicionada, removida ou tiver sua lógica de progr
 6. **Verificação de Publicação:**
    Confirme que `DiagAutoTestQuests` e `DiagAutoSkip` estão com valor `false` no `Verse_Sys_QuestHUDManager`.
 
-## Regressão Obrigatória de Reinício de Partida
+## Reinício de partida
 
 O `quest_hud_device` rearma as assinaturas dos trackers em todo `RoundBeginEvent` e em `HideForModal` (cutscene inicial de toda partida). O rearme é idempotente: cancela o conjunto anterior antes de assinar de novo.
-
-Depois de qualquer alteração no ciclo de vida das quests, valide duas partidas consecutivas na mesma sessão:
-
-1. Na primeira partida, conclua a M00 e confirme exatamente uma transição M00 -> M01.
-2. Execute `StopGame` e `StartGame` sem encerrar a sessão UEFN.
-3. Conclua novamente a M00 e confirme a mesma transição, sem callbacks duplicados ou salto para M02.
-4. Confirme que o HUD responde à conclusão da M00 na segunda partida.

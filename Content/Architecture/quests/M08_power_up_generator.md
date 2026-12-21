@@ -15,5 +15,5 @@ Prev: [M07_transfer_fuel_generator](M07_transfer_fuel_generator.md) · Next: [M0
 **Como os itens somem:** não há item. As luzes da garagem, desligadas no Round Start, acendem aqui.
 **Ao concluir:** `Tracker_M09_OpenPoweredGarageDoor.Assign to All` · `Btn_M09_OpenGarageDoorPowered.Enable`.
 
-SI no padrão do `SI_M39_HackServerTerminal` (funciona no controle).
+SI no padrão do `SI_M39_HackServerTerminal`.
 

@@ -10,7 +10,7 @@ Toda a M23 e a M24 são conduzidas pelo **[V]** `Villain Post Beach Chase Manage
 |---|---|
 | **OnBegin** | Guarda a posição do `NPCSpawner_M23_PostBeachVillain` e estaciona o spawner longe, desligado. Cacheia os checkpoints `Chkpt_M23_PostBeachChaseStart` (início) e `Chkpt_M24_BuildingB2Entrance` (sucesso). Toca o áudio ambiente. |
 | **Entrou na Start Zone** (qualquer jogador) | Desliga a zona · registra **todos** no checkpoint de início · teleporta todos para lá e põe em stasis · `Trig_Sys_EnterCutsceneHideHUD` · `CSD PreChase.Play`. |
-| **Durante a PreChase** (8 s) | 2 s antes do fim: spawna o vilão (SpawnAt + TeleportTo, contra o bug de multi-andar) · troca o áudio ambiente pelo da perseguição · `SpeedManager.SetChaseActive(true)` (velocidade de fuga). |
+| **Durante a PreChase** (8 s) | 2 s antes do fim: spawna o vilão (SpawnAt + TeleportTo, para nascer no andar certo) · troca o áudio ambiente pelo da perseguição · `SpeedManager.SetChaseActive(true)` (velocidade de fuga). |
 | **Início da fuga** | **Completa M23** para todos · `Tracker_M24_RunFromVillain.AssignToAll` + atualiza o HUD · libera a stasis · `Trig_Sys_ExitCutsceneShowHUD` · começa o loop da perseguição (vilão a ×2,3 de velocidade, recálculo de rota a cada 0,5 s, watchdog de travado e de queda). |
 | **Pego** (vilão a < 180 uu) | **Game over:** para a música e a velocidade de fuga · some com o vilão · `modal_ui_coordinator.BeginScareForAll` · `CSD_Sys_VillainJumpscare` (3 s) + grito · teleporta todos de volta ao checkpoint de início · **religa a Start Zone**, e entrar nela de novo reinicia a PreChase. |
 | **Chegou na End Zone** | Só conclui quando **todos os jogadores conectados** estiverem dentro (cada um que entra fica marcado). |

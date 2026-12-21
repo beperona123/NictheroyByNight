@@ -16,5 +16,5 @@ Prev: [M04_canister_is_empty_search](M04_canister_is_empty_search.md) · Next: [
 **Como os itens somem/aparecem:** **Prop Manipulator** (`PM_M05_GasCanUnderCar`).
 **Ao concluir:** `Tracker_M06_SiphonFuelFromCar.Assign to All` · `Btn_M06_StartSiphonFuel.Enable`.
 
-Nota: o `UseGasCanToFillTrigger` é disparado pelo botão e carrega o jogador que apertou. O inventory manager **ignora trigger sem instigador** (`if (Agent := AgentOpt?)`), então ligar esses triggers por binding de botão funciona, mas um `.Trigger()` sem agente em Verse não funcionaria.
+Nota: o `UseGasCanToFillTrigger` é disparado pelo botão e carrega o jogador que apertou. O inventory manager **ignora trigger sem instigador** (`if (Agent := AgentOpt?)`), então esses triggers são ligados por binding de botão, que repassa o jogador.
 
