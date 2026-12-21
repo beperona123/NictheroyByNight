@@ -1,10 +1,26 @@
-# Offline: lista os nomes entre crases em Architecture/**/*.md que não são label exato de ator no dump da cena
-# Uso: python tools/check_doc_labels.py [arquivo.md ...]  (sem argumentos = todos os docs de arquitetura)
+# Lista os nomes entre crases em Architecture/**/*.md que não são label exato de ator na cena
+# Uso: python tools/check_doc_labels.py [--live] [arquivo.md ...]  (sem arquivos = todos os docs de arquitetura)
+# --live lê os labels do level aberto no UEFN pelo MCP; sem ele, usa o dump local _Local/architecture/actors.json
 import json, os, re, sys, glob, difflib
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-labels = {a['label'] for a in json.load(open(os.path.join(ROOT, '_Local', 'architecture', 'actors.json'), encoding='utf-8'))}
+LIVE_SCRIPT = ("sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)\n"
+               "sorted({a.get_actor_label() for a in sub.get_all_level_actors()})")
+
+args = sys.argv[1:]
+if '--live' in args:
+    args.remove('--live')
+    sys.path.insert(0, os.path.dirname(__file__))
+    from uefn_client import call_tool
+    res = call_tool('editor_toolset.toolsets.python_scripting.PythonScriptingTools', 'execute_python',
+                    {'script': {'content': LIVE_SCRIPT, 'language': 'Python'}})
+    if not isinstance(res, dict):
+        sys.exit(f'MCP: {res}')
+    value = res['returnValue']
+    labels = set(json.loads(value) if isinstance(value, str) else value)
+else:
+    labels = {a['label'] for a in json.load(open(os.path.join(ROOT, '_Local', 'architecture', 'actors.json'), encoding='utf-8'))}
 low = {l.lower(): l for l in labels}
 # Identificadores definidos no código Verse (classes, campos, funções) não são labels
 code = set()
@@ -20,7 +36,7 @@ def base(tok):
     m = re.match(r'^(.*?)\.(?:[A-Z][A-Za-z]*(?: [A-Za-z]+)*)$', tok)
     return m.group(1) if m and m.group(1) in labels else tok
 
-files = sys.argv[1:] or glob.glob(os.path.join(ROOT, 'Architecture', '**', '*.md'), recursive=True)
+files = args or glob.glob(os.path.join(ROOT, 'Architecture', '**', '*.md'), recursive=True)
 bad = 0
 for f in sorted(files):
     rel = os.path.relpath(f, os.path.join(ROOT, 'Architecture'))
