@@ -145,7 +145,7 @@ During development I used AI agents connected to UEFN through MCP (Model Context
 | [cutscene_mode.md](Content/Architecture/systems/cutscene_mode.md) | Cutscene mode and cutscene visibility in multiplayer. |
 | [skilled_interaction.md](Content/Architecture/systems/skilled_interaction.md) | Minigame standard and the difficulty table. |
 
-The automated test goes through the quests in order: it takes the player to each objective, completes the quest, checks the HUD and the state of the world, and captures the game screen at every step. This way, any change to the quest flow can be checked from the beginning to the end of the game.
+The automated test goes through the quests in order: it takes the player to each objective, completes the quest, checks that the HUD moved on to the next quest, and captures the game screen at every step. This way, any change to the quest flow can be checked from the beginning to the end of the game.
 
 ## License
 

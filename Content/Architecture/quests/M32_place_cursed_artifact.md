@@ -15,4 +15,4 @@ Prev: [M31_pick_up_cursed_artifact](M31_pick_up_cursed_artifact.md) · Next: [M3
 **Como os itens somem:** o artefato sai do inventário. A colocação no pedestal é via **CSD**.
 **Ao concluir:** `Tracker_M33_HeadToRooftopTerrace.Assign to All`.
 
-Nota: a `Barrier_M32_RitualStairsToUpperFloor` é a **trava física de todo o terraço** (M33–M37). Os botões do puzzle do elixir começam ligados e só ficam inacessíveis por causa dela.
+Nota: a `Barrier_M32_RitualStairsToUpperFloor` é a **trava física de todo o terraço** (M33–M39).

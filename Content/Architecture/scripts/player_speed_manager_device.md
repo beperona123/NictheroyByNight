@@ -1,6 +1,6 @@
 # player_speed_manager_device.verse
 Classe: `player_speed_manager_device` · Instância: `—`
-Usado em: M23–M24, M45–M47, loja
+Usado em: M23–M24, M47–M49, loja
 
 ## Faz
 Fonte única da velocidade: os Movement Modulators não somam, o último ligado substitui os outros. A zona base (`City Base Mutator Zone` / `Pier Base Movement Mutator Zone`) dá 50%.

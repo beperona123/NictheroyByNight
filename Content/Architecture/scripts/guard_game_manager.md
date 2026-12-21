@@ -1,6 +1,6 @@
 # guard_game_manager.verse
 Classe: `guard_game_manager` · Instância: `—`
-Usado em: M40–M45, systems/checkpoints_guards
+Usado em: M46–M51, systems/checkpoints_guards
 
 ## Faz
 - Um por mapa: áreas (`Areas`), esconderijos (`HidingProps`; o guarda não vê quem está escondido), troca de música e game over.

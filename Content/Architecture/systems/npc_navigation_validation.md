@@ -1,6 +1,6 @@
 # Sistema · Validação de navegação dos NPCs
 Scripts: [guard_device](../scripts/guard_device.md) · [vampire_chase_manager](../scripts/vampire_chase_manager.md) · [ritual_chase_manager](../scripts/ritual_chase_manager.md) · [bibliotecas](../scripts/_libraries_and_legacy.md)
-Quests: M23–M24, M44–M51.
+Quests: M23–M24, M46–M53.
 
 ## Regras de movimento
 - Guardas mantêm patrulha e pausas programadas. Em perseguição, a recuperação não força desistência; as regras normais de distância e visão continuam válidas.
@@ -14,8 +14,9 @@ Quests: M23–M24, M44–M51.
 - Em diagnóstico, guardas ativam após 17 s; vilões após 15 s. Não há perseguição, captura ou recuperação durante a prova de rota.
 - RunNpcRouteTest teleporta somente para preparar o primeiro ponto. Os demais trechos são percorridos correndo, sem caminho parcial. Cada trecho tem timeout de 12 a 60 s.
 - Logs NPC_TEST registram posição inicial, alvo, posição final, duração e falhas. Só conta como sucesso chegar a até 150 cm do alvo e receber Reached; ausência de resultado reprova.
-- O executor tools/run_npc_navigation_tests.py recebe --config apontando para um JSON privado com output, expected (nomes nos logs), devices (paths dos controladores) e hud (path do HUD). --timeout limita a rodada.
-- O executor separa logs por cursor, arquiva entries.json e report.json, para a partida e desliga os modos de teste ao terminar. Salvar os pacotes e reenviar o estado limpo antes da entrega.
+- O executor `tools/run_npc_navigation_tests.py` recebe `--config` apontando para um JSON privado com `output`, `expected` (nomes nos logs), `devices` (paths dos controladores), `hud` (path do HUD), `settings` e `cleanup`. `--timeout` limita a rodada.
+- `settings` é gravado no sub-objeto `Script` de cada device (`EditorToolset.ObjectToolset`), conferido por leitura e salvo no level; depois o executor envia o conteúdo para a sessão (`PushChanges` ou `StartSession`) e inicia a partida.
+- O executor separa logs por cursor, arquiva `entries.json` e `report.json`, para a partida, desliga os modos de teste e salva o level ao terminar.
 
 ## Aceite
 - Dez travessias por sentido das rotas críticas e quinze minutos por cenário sem quedas, travamento persistente ou teleporte de emergência.
@@ -25,7 +26,6 @@ Quests: M23–M24, M44–M51.
 - DiagNavigationRoutes, DiagAutoTestQuests e DiagAutoSkip devem estar false na entrega.
 
 ⚠ Teste estático de rota não comprova perseguição de alvo móvel nem valida todo o mapa.
-⚠ `tools/run_npc_navigation_tests.py` ainda chama `ValkyrieFortniteToolset.DeviceToolset`, que não existe no MCP do UEFN 44.10. Migrar para `EditorToolset.ObjectToolset` e `SessionToolset` (como o `run_quest_automation.py`) antes de usar.
 
 ## Apoio fisico no MAC
 - O componente NPC_CentralFloorSupport de `MAC` fornece apoio somente na abertura central sob `Commerce Rug F A`. O tapete decorativo conserva sua colisao original.

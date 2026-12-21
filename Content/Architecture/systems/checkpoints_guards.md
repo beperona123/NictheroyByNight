@@ -1,6 +1,6 @@
 # Sistema · NPCs, perseguições, checkpoints e guardas
 Scripts: [guard_game_manager](../scripts/guard_game_manager.md) · [guard_area_device](../scripts/guard_area_device.md) · [guard_device](../scripts/guard_device.md) · [vampire_chase_manager](../scripts/vampire_chase_manager.md) · [ritual_chase_manager](../scripts/ritual_chase_manager.md)
-Quests: M23–M24, M44–M51
+Quests: M23–M24, M46–M53
 
 ## Regra de checkpoint (designer)
 Um checkpoint reseta **tudo**: inventário, itens e botões, barreiras, CSDs, crafting e quests. Hoje o checkpoint existe só no `guard_area_device`, acoplado aos guardas do MAC.
@@ -9,22 +9,22 @@ Um checkpoint reseta **tudo**: inventário, itens e botões, barreiras, CSDs, cr
 
 ## Perseguições
 - **Pós-praia (M23–M24):** `Villain Post Beach Chase Manager`. Tentativas infinitas, e todos precisam chegar à zona final.
-- **Final (M49–M51):** `Ending Villain Chase Manager`. Começa ao libertar o pai, para quando as cruzes resolvem, toca a cutscene final e ativa o **End Game**.
+- **Final (M51–M53):** `Ending Villain Chase Manager`. Começa ao libertar o pai, para quando as cruzes resolvem, toca a cutscene final e ativa o **End Game**.
 
-## Guardas do MAC (M45–M49)
+## Guardas do MAC (M47–M51)
 `Verse_M40_MACGuardAreaController` + `guard game manager` + `Verse_M40_MACGuard1` / `Verse_M40_MACGuard2` (o label tem espaço duplo).
-- **Ativa** quando alguém entra na `Zone_M40_EnterMACTerritory` (M44): tira a foto do inventário (`CaptureSnapshot`) e spawna os 2 guardas.
-- **Se um guarda pega alguém**, `ResetArea` volta tudo ao início da M45:
+- **Ativa** quando alguém entra na `Zone_M40_EnterMACTerritory` (M46): tira a foto do inventário (`CaptureSnapshot`) e spawna os 2 guardas.
+- **Se um guarda pega alguém**, `ResetArea` volta tudo ao início da M47:
   - restaura o inventário da foto;
-  - religa `Btn_M42_CollectBoneKey`, `Btn_M41_M43_InteractIronBoneGate` e `Btn_M44_OpenParentsCellDoor` (*Times Can Trigger 0*);
+  - religa `Btn_M42_CollectMACKey`, `Btn_M41_M43_InteractIronBGate` e `Btn_M44_OpenParentsCellDoor` (*Times Can Trigger 0*);
   - desliga `Btn_M45_BreakParentsChains` (*Times Can Trigger 0*);
-  - mostra de novo o `PM_M42_HideBoneKey`;
-  - rebobina `CSD MACBoneGateOpen` e `CSD OpenCellDoor`;
-  - religa `Barrier_M43_IronBoneGate`;
-  - reseta `Verse_M43_CraftingStationBoneGateLock` (`ResetCraft`);
-  - **quests:** `Tracker_M45_GetUpstairsToGallery` … `Tracker_M49_FreeYourParents` recebem Reset + Remove para cada jogador, depois `Tracker_M45_GetUpstairsToGallery`.AssignToAll e `Verse_Sys_QuestHUDManager`.RestoreMainQuest(45);
+  - mostra de novo o `PM_M42_HideMACKey`;
+  - rebobina `CSD MACBGateOpen` e `CSD OpenCellDoor`;
+  - religa `Barrier_M43_IronBGate`;
+  - reseta `Verse_M43_CraftingStationBGateLock` (`ResetCraft`);
+  - **quests:** `Tracker_M47_GetUpstairsToGallery` … `Tracker_M51_FreeYourDad` recebem Reset + Remove para cada jogador, depois `Tracker_M47_GetUpstairsToGallery`.AssignToAll e `Verse_Sys_QuestHUDManager`.RestoreMainQuest(47);
   - teleporta para o `Chkpt_M40_MACEntrance`.
-- **Stand down:** no `Trig_M45_StartFinalRitualChase`, quando o pai é libertado (M49).
+- **Stand down:** no `Trig_M45_StartFinalRitualChase`, quando o pai é libertado (M51).
 - ⚠ Não testado em jogo: se `tracker.Reset` desfaz um tracker já completo.
 
 ## Segurança de NPC

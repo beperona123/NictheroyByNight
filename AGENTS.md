@@ -69,7 +69,7 @@ Este documento estabelece regras obrigatórias para qualquer agente de IA ou des
 ---
 
 ## Regra 5: Suíte de Testes Automatizados de Quests (E2E) e Manutenção Obrigatória
-* O projeto conta com uma suíte de validação automatizada de ponta a ponta (E2E) que simula a progressão das missões (**M00** a **M51**), monitora a telemetria do Verse e captura a tela oficial do cliente Fortnite (`FortniteClient-Win64-Shipping.exe`) em 1080p.
+* O projeto conta com uma suíte de validação automatizada de ponta a ponta (E2E) que simula a progressão das missões (**M00** a **M53**), monitora a telemetria do Verse e captura a tela oficial do cliente Fortnite (`FortniteClient-Win64-Shipping.exe`) em 1080p.
 * **Uso Obrigatório por Agentes:** Qualquer agente de IA (Antigravity, Codex, Claude Code) que altere quests, triggers de contadores, cutscenes ou lógica de progressão **pode e deve executar a suíte** (`python tools/run_quest_automation.py` a partir da pasta `Content/`) para validar o fluxo do jogo.
 * **Manutenção Obrigatória:**
   * Sempre que novas quests forem criadas, renomeadas ou movidas:

@@ -1,5 +1,5 @@
 # security_terminal_device.verse
-Classe: `security_terminal_device` · Instância: `Verse_M29_SecurityTerminal`
+Classe: `security_terminal_device` · Instância: `security terminal device`
 Usado em: M29
 
 ## Faz
