@@ -1,6 +1,6 @@
 # ritual_chase_manager.verse
 Classe: `ritual_chase_manager` · Instância: `Ending Villain Chase Manager`
-Usado em: M45–M47
+Usado em: M51–M53
 
 ## Faz
 - **Começa** no `StartChaseTrigger` (`StartChaseTrigger`, ao libertar o pai): registra os jogadores em `EndPlayerRef` (`End Player Reference`), ativa e aguarda breve buffer cosmético antes de tocar `RescueCutscene` (`LS_FreeFather`, 9,13 s) com todos em stasis e invisíveis. Em paralelo: teleporte ao checkpoint `TeleportLeadTime` s antes do fim, e spawn do vilão + música de perseguição (em loop) + velocidade `MonsterSpawnLeadTime` s antes do fim.
@@ -15,8 +15,8 @@ Usado em: M45–M47
 | RescueCutscene | `CSD FreeFather` |
 | FinalCutscene | `CSD RitualComplete` |
 | EndPlayerRef | `End Player Reference` |
-| EndGameDevice | `End Game Device` |
-| FinalAreaCheckpoint | `Checkpoint_M47_FinalArea` |
+| EndGameDevice | `EndGame_M47_Victory` |
+| FinalAreaCheckpoint | `Chkpt_M47_FinalAreaEndGame` |
 - **Atores do susto:** o `LS_VillainJumpscare` usa o ator dedicado `JumpscareVillain`, e o `LS_GuardJumpscare` usa o `JumpscareVampire`. Os dois ficam no set do susto, com Is Spatially Loaded = false. Regra: um susto nunca compartilha ator com outra cutscene. O `CinematicVillain` é usado por PreChase, EndChase, EndGame, FreeFather e TeaserScare, e EndChase/FreeFather terminam em ForceKeepState.
 ## Chama
 player_speed_manager_device.SetChaseActive · torch_manager (CancelStun, suppress) · modal_ui_coordinator · cross_ritual_device.ResetCrosses

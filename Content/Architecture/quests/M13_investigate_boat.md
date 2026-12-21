@@ -1,6 +1,6 @@
 # M13 · "Investigate the boat"
 Tracker: `Tracker_M13_InvestigateBoat` · QuestTrackers[13]
-Prev: [M12_grab_key](M12_grab_key.md) · Next: [M14_find_way_other_side](M14_find_way_other_side.md)
+Prev: [M12_grab_key](M12_grab_key.md) · Next: [M14_find_way_containers_area](M14_find_way_containers_area.md)
 
 **Como conclui:** `Btn_M13_InvestigateBoat.On Interact → Tracker_M13_InvestigateBoat.Complete`.
 

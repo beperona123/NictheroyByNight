@@ -1,6 +1,6 @@
 # M15 · "Gather planks and tools"
 Tracker: `Tracker_M15_GatherPlanksAndTools` · QuestTrackers[15]
-Prev: [M14_find_way_other_side](M14_find_way_other_side.md) · Next: [M16_repair_boat](M16_repair_boat.md)
+Prev: [M14_find_way_containers_area](M14_find_way_containers_area.md) · Next: [M16_repair_boat](M16_repair_boat.md)
 
 **Como conclui:** contador, **target 5** = 4 tábuas + 1 kit de ferramentas. Cada botão faz `Tracker_M15_GatherPlanksAndTools.Increment Progress`.
 

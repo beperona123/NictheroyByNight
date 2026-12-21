@@ -145,7 +145,7 @@ Durante o desenvolvimento usei agentes de IA conectados ao UEFN pelo MCP (Model 
 | [cutscene_mode.md](Content/Architecture/systems/cutscene_mode.md) | Modo cutscene e visibilidade das cutscenes em multiplayer. |
 | [skilled_interaction.md](Content/Architecture/systems/skilled_interaction.md) | Padrão dos minigames e a tabela de dificuldade. |
 
-O teste automático percorre as missões em sequência: leva o jogador até o objetivo de cada uma, conclui a missão, confere o HUD e o estado do mundo e captura a tela do jogo a cada passo. Assim, qualquer mudança no fluxo das missões pode ser conferida do início ao fim do jogo.
+O teste automático percorre as missões em sequência: leva o jogador até o objetivo de cada uma, conclui a missão, confere se o HUD avançou para a missão seguinte e captura a tela do jogo a cada passo. Assim, qualquer mudança no fluxo das missões pode ser conferida do início ao fim do jogo.
 
 ## Licença
 

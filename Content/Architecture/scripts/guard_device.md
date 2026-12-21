@@ -1,6 +1,6 @@
 # guard_device.verse
 Classe: `guard_device` · Instância: `Verse_M40_MACGuard1` · `Verse_M40_MACGuard2`
-Usado em: M40–M45
+Usado em: M46–M51
 
 ## Faz
 - Um guarda: `Spawner` (SpawnAt + TeleportTo, contra o bug de multi-andar), patrulha por `Waypoints` (AI Patrol Path) e `Routines`.
