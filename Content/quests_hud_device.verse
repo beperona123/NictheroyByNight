@@ -143,7 +143,7 @@ quest_hud_device := class(creative_device):
     @editable DiagAutoTestDelay : float = 45.0
     @editable DiagAutoTestStepDelay : float = 2.5
     @editable DiagAutoTestStartQuest : int = 0
-    @editable DiagAutoTestEndQuest : int = 51
+    @editable DiagAutoTestEndQuest : int = 53
 
 
     @editable SideQuestTexts : []string = array{}
@@ -169,7 +169,18 @@ quest_hud_device := class(creative_device):
     # Aqui só ficam as assinaturas de tracker/contador; eventos persistentes do device são assinados uma vez no OnBegin
     var TrackerSubscriptions : []cancelable = array{}
 
+    var DiagRunGeneration : int = 0
+    var Started : logic = false
+
     OnBegin<override>()<suspends>:void=
+        EnsureStarted()
+
+    # No servidor da sessão o OnBegin deste device não é chamado (os dos outros devices são).
+    # Por isso a inicialização também parte das chamadas que os outros devices fazem no começo da partida
+    EnsureStarted():void=
+        if (Started?):
+            return
+        set Started = true
         GetPlayspace().PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         GetPlayspace().PlayerAddedEvent().Subscribe(OnPlayerJoined)
 
@@ -181,11 +192,16 @@ quest_hud_device := class(creative_device):
         SkipToQuestButton.InteractedWithEvent.Subscribe(OnSkipToQuestButtonPressed)
 
         InitializeHUDForAll()
+        StartDiagRuns()
 
+    # A partida pode reiniciar sem recriar o device; o RoundBegin dispara a cada partida.
+    # A geração descarta a execução anterior quando duas disparam na mesma partida
+    StartDiagRuns():void=
+        set DiagRunGeneration += 1
         if (DiagAutoSkip?):
-            spawn{RunDiagAutoSkip()}
+            spawn{RunDiagAutoSkip(DiagRunGeneration)}
         if (DiagAutoTestQuests?):
-            spawn{RunDiagAutoTestQuests()}
+            spawn{RunDiagAutoTestQuests(DiagRunGeneration)}
 
     # Assinaturas dos trackers podem ficar velhas quando uma partida nova começa na mesma sessão do UEFN. Cancela o conjunto antigo antes para não duplicar callbacks
     RearmTrackerSubscriptions():void=
@@ -231,6 +247,7 @@ quest_hud_device := class(creative_device):
         set JumpTargetQuestIndex = -1
         set CurrentSideQuestIndex = 0
         InitializeHUDForAll()
+        StartDiagRuns()
 
     UpdateGlobalMainQuest(NewIndex : int):void=
         # Em modo Jump: ignora updates de quests anteriores. Volta ao modo normal quando atinge ou passa da target
@@ -262,12 +279,14 @@ quest_hud_device := class(creative_device):
 
     # Relê valor/alvo do tracker em todos os HUDs, só se Index ainda é a quest atual (ex: torch_manager muda o alvo/valor da Mission0 por código)
     RefreshMainQuest<public>(Index : int):void=
+        EnsureStarted()
         if (CurrentMainQuestIndex = Index):
             UpdateGlobalMainQuest(Index)
 
     # Checkpoint/reset: volta a quest principal para Index (mesmo para uma anterior) e redesenha todos os HUDs.
     # Quem chama reseta/atribui os trackers; aqui só move o ponteiro do HUD.
     RestoreMainQuest<public>(Index : int):void=
+        EnsureStarted()
         set JumpTargetQuestIndex = -1
         set CurrentMainQuestIndex = Index
         UpdateGlobalMainQuest(Index)
@@ -332,8 +351,7 @@ quest_hud_device := class(creative_device):
 
 
     HideForModal(Player : player):void=
-        # Fallback para hot reload do UEFN: a instância Verse pode sobreviver a StopSession/StartSession, então o OnBegin novo não registra RoundBeginEvent até reiniciar o editor.
-        # Roda na cutscene inicial de toda partida e o rearme é idempotente.
+        # Roda na cutscene inicial de toda partida; o rearme é idempotente
         RearmTrackerSubscriptions()
         # Ao reiniciar só a partida o device pode continuar ativo sem novo OnBegin/PlayerAddedEvent: recria o HUD na primeira cutscene e registra que ele aparece quando ela termina
         var RecreatedHUD : logic = false
@@ -346,6 +364,7 @@ quest_hud_device := class(creative_device):
             if (set ModalSavedVisibility[Player] = (MainVisibleAfterModal, SideVisibleAfterModal)) {}
             spawn{TaskHUD.HideMainHUD()}
             spawn{TaskHUD.HideSideHUD()}
+        EnsureStarted()
 
     RestoreAfterModal(Player : player):void=
         if (Saved := ModalSavedVisibility[Player]):
@@ -432,7 +451,7 @@ quest_hud_device := class(creative_device):
             TargetLoc := FromVector3(TeleportLocationToSkipTo)
             spawn{SkipThenTeleport(CurrentMainQuestIndex, TargetLoc)}
 
-    RunDiagAutoSkip()<suspends>:void=
+    RunDiagAutoSkip(Generation : int)<suspends>:void=
         loop:
             Players := GetPlayspace().GetPlayers()
             if (Player := Players[0]):
@@ -442,6 +461,8 @@ quest_hud_device := class(creative_device):
                     break
             Sleep(0.5)
         Sleep(DiagAutoSkipDelay)
+        if (Generation <> DiagRunGeneration):
+            return
         RawLoc := if (DiagAutoSkipLocation.Forward = 0.0, DiagAutoSkipLocation.Left = 0.0) then TeleportLocationToSkipTo else DiagAutoSkipLocation
         TargetPos := FromVector3(RawLoc)
         set CurrentMainQuestIndex = QuestToSkipTo
@@ -522,14 +543,14 @@ quest_hud_device := class(creative_device):
             
             
 
-    RunDiagAutoTestQuests()<suspends>:void=
+    RunDiagAutoTestQuests(Generation : int)<suspends>:void=
         loop:
             InitialPlayers := GetPlayspace().GetPlayers()
             if (Player := InitialPlayers[0], PlayerHuds[Player]):
                 break
             Sleep(0.5)
 
-        if (not DiagAutoTestQuests?):
+        if (not DiagAutoTestQuests? or Generation <> DiagRunGeneration):
             return
 
         AllPlayers := GetPlayspace().GetPlayers()
@@ -541,6 +562,8 @@ quest_hud_device := class(creative_device):
         Sleep(DiagAutoTestDelay)
 
         for (Step := DiagAutoTestStartQuest..DiagAutoTestEndQuest):
+            if (Generation <> DiagRunGeneration):
+                return
             if (not DiagAutoTestQuests?):
                 Print("[TEST_RUNNER] [STOPPED] Teste interrompido.")
                 return
@@ -560,21 +583,21 @@ quest_hud_device := class(creative_device):
             Sleep(1.0)
             Print("[TEST_RUNNER] [STEP_READY_CAPTURE] Quest={Step} | CurrentQuest={CurrentMainQuestIndex}")
             Sleep(DiagAutoTestStepDelay)
-            if (Step = 42):
-                # Validacao especial da Quest 42 (Baterias)
-                if (Tracker := QuestTrackers[42]):
+            if (Step = 44):
+                # Baterias: contador X/2 precisa de dois incrementos visíveis no HUD
+                if (Tracker := QuestTrackers[44]):
                     Tracker.Assign(PlayerAgent)
                     Tracker.Increment(PlayerAgent)
-                    if (Trig := UpdateQuestCounterTrigger[42]):
+                    if (Trig := UpdateQuestCounterTrigger[44]):
                         Trig.Trigger(PlayerAgent)
                     Sleep(1.0)
-                    Print("[TEST_RUNNER] [STEP_READY_CAPTURE] Quest=42_BATTERY_1 | Progress=1/2")
+                    Print("[TEST_RUNNER] [STEP_READY_CAPTURE] Quest=44_BATTERY_1 | Progress=1/2")
                     Sleep(DiagAutoTestStepDelay)
                     Tracker.Increment(PlayerAgent)
-                    if (Trig := UpdateQuestCounterTrigger[42]):
+                    if (Trig := UpdateQuestCounterTrigger[44]):
                         Trig.Trigger(PlayerAgent)
                     Sleep(1.0)
-                    Print("[TEST_RUNNER] [STEP_READY_CAPTURE] Quest=42_BATTERY_2 | Progress=2/2")
+                    Print("[TEST_RUNNER] [STEP_READY_CAPTURE] Quest=44_BATTERY_2 | Progress=2/2")
                     Sleep(DiagAutoTestStepDelay)
                     Tracker.Complete(PlayerAgent)
             else:
@@ -621,20 +644,22 @@ quest_hud_device := class(creative_device):
             33 => vector3{X := 26000.0, Y := -191000.0, Z := 3000.0}
             34 => vector3{X := 26050.0, Y := -191050.0, Z := 3000.0}
             35 => vector3{X := 26100.0, Y := -191100.0, Z := 3000.0}
-            36 => vector3{X := -5600.0, Y := -6900.0, Z := 87.0}
-            37 => vector3{X := 26050.0, Y := -191050.0, Z := 3000.0}
-            38 => vector3{X := 25000.0, Y := -191000.0, Z := 3000.0}
-            39 => vector3{X := 22473.0, Y := -192341.0, Z := 2726.0}
-            40 => vector3{X := 22500.0, Y := -192350.0, Z := 2726.0}
-            41 => vector3{X := 22539.0, Y := -192354.0, Z := 2725.0}
-            42 => vector3{X := 21976.0, Y := -192858.0, Z := 2220.0}
-            43 => vector3{X := 22674.0, Y := -192202.0, Z := 2294.0}
-            44 => vector3{X := 11731.0, Y := -199940.0, Z := 2883.0}
-            45 => vector3{X := 12000.0, Y := -200500.0, Z := 2900.0}
-            46 => vector3{X := 12950.0, Y := -201150.0, Z := 2971.0}
-            47 => vector3{X := 12900.0, Y := -201100.0, Z := 2971.0}
-            48 => vector3{X := 13000.0, Y := -201200.0, Z := 2971.0}
-            49 => vector3{X := 13200.0, Y := -201300.0, Z := 2971.0}
-            50 => vector3{X := 13300.0, Y := -201400.0, Z := 2971.0}
-            51 => vector3{X := 13400.0, Y := -201500.0, Z := 2971.0}
+            36 => vector3{X := 26100.0, Y := -191100.0, Z := 3000.0}
+            37 => vector3{X := 26100.0, Y := -191100.0, Z := 3000.0}
+            38 => vector3{X := 26100.0, Y := -191100.0, Z := 3000.0}
+            39 => vector3{X := 26050.0, Y := -191050.0, Z := 3000.0}
+            40 => vector3{X := 25000.0, Y := -191000.0, Z := 3000.0}
+            41 => vector3{X := 22473.0, Y := -192341.0, Z := 2726.0}
+            42 => vector3{X := 22500.0, Y := -192350.0, Z := 2726.0}
+            43 => vector3{X := 22539.0, Y := -192354.0, Z := 2725.0}
+            44 => vector3{X := 21976.0, Y := -192858.0, Z := 2220.0}
+            45 => vector3{X := 22674.0, Y := -192202.0, Z := 2294.0}
+            46 => vector3{X := 11731.0, Y := -199940.0, Z := 2883.0}
+            47 => vector3{X := 12000.0, Y := -200500.0, Z := 2900.0}
+            48 => vector3{X := 12950.0, Y := -201150.0, Z := 2971.0}
+            49 => vector3{X := 12900.0, Y := -201100.0, Z := 2971.0}
+            50 => vector3{X := 13000.0, Y := -201200.0, Z := 2971.0}
+            51 => vector3{X := 13200.0, Y := -201300.0, Z := 2971.0}
+            52 => vector3{X := 13300.0, Y := -201400.0, Z := 2971.0}
+            53 => vector3{X := 13400.0, Y := -201500.0, Z := 2971.0}
             _ => vector3{X := 0.0, Y := 0.0, Z := 0.0}

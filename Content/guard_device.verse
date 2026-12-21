@@ -181,13 +181,13 @@ guard_device := class(creative_device):
     ShouldLogNav(Id : int)<transacts>:logic =
         logic{NavIssued <= 20 or Mod[Id, 10] = 0}
 
-    NavResultName(Result : navigation_result):string =
+    NavResultName(Result : npc_nav_result):string =
         case (Result):
-            navigation_result.Reached => "Reached"
-            navigation_result.PartiallyReached => "PartiallyReached"
-            navigation_result.Interrupted => "Interrupted"
-            navigation_result.Blocked => "Blocked"
-            navigation_result.Unreachable => "Unreachable"
+            npc_nav_result.Reached => "Reached"
+            npc_nav_result.PartiallyReached => "PartiallyReached"
+            npc_nav_result.Interrupted => "Interrupted"
+            npc_nav_result.Blocked => "Blocked"
+            npc_nav_result.Unreachable => "Unreachable"
 
     Init(InManager : guard_game_manager):void =
         set Manager = option{InManager}
@@ -298,7 +298,7 @@ guard_device := class(creative_device):
         set Moving = false
         if (Agent := GuardAgent?, Char := Agent.GetFortCharacter[]):
             CancelStun(Agent)
-            if (Nav := Char.GetNavigatable[]):
+            if (Nav := Char.GetNpcActions[]):
                 Nav.StopNavigation()
             Char.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
 
@@ -375,11 +375,11 @@ guard_device := class(creative_device):
             # Caiu pelo piso indo para este waypoint: tentar de novo repetiria a mesma borda
             if (FallRecoveries <> FallsAtStart):
                 break
-            if (Char := Agent.GetFortCharacter[], Nav := Char.GetNavigatable[]):
+            if (Char := Agent.GetFortCharacter[], Nav := Char.GetNpcActions[]):
                 Here := Char.GetTransform().Translation
                 if (DistanceXY(Here, Target) <= ReachRadius):
                     break
-                Nav.SetMovementSpeedMultiplier(WalkSpeedMultiplier)
+                set Nav.MovementSpeedMultiplier = WalkSpeedMultiplier
                 set Moving = true
                 Timeout := Distance(Here, Target) / 150.0 + 3.0
                 var ResultName : string = "timeout"
@@ -387,9 +387,9 @@ guard_device := class(creative_device):
                 var GotStunned : logic = false
                 race:
                     block:
-                        Result := Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_types.Walking, ?ReachRadius := ReachRadius * 0.5)
+                        Result := ToNpcNavResult(Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_type.Walking, ?ReachRadius := ReachRadius * 0.5))
                         set ResultName = NavResultName(Result)
-                        set Reached = logic{Result = navigation_result.Reached}
+                        set Reached = logic{Result = npc_nav_result.Reached}
                     Sleep(Timeout)
                     loop:
                         Sleep(0.1)
@@ -414,9 +414,9 @@ guard_device := class(creative_device):
         T := WP.GetTransform()
         LookAt := T.Translation + T.Rotation.GetLocalForward() * 500.0
         WaitTime := GetRandomFloat(IdleMin, IdleMax)
-        if (Char := Agent.GetFortCharacter[], Focus := Char.GetFocusInterface[]):
+        if (Char := Agent.GetFortCharacter[], Focus := Char.GetNpcActions[]):
             race:
-                Focus.MaintainFocus(LookAt)
+                Focus.Focus(FromVector3(LookAt), ?LockFocus := true)
                 Sleep(WaitTime)
         else:
             Sleep(WaitTime)
@@ -494,7 +494,7 @@ guard_device := class(creative_device):
                 M.ChaseEnded()
 
     # Kind e IssueDist são só para o log de diagnóstico
-    IssueChaseNav(Char : fort_character, Nav : navigatable, Target : navigation_target, Kind : string, IssueDist : float):void =
+    IssueChaseNav(Char : fort_character, Nav : npc_actions_component, Target : navigation_target, Kind : string, IssueDist : float):void =
         if (Teleporting? or GetSimulationElapsedTime() < NextChaseOrderTime):
             return
         set NextChaseOrderTime = GetSimulationElapsedTime() + 0.5
@@ -509,12 +509,12 @@ guard_device := class(creative_device):
 
     # Igual ao vampiro: NavigateTo sem raio nem caminho parcial. O resultado não faz desistir;
     # a ordem só é renovada.
-    RunChaseNav(Char : fort_character, Nav : navigatable, Target : navigation_target, Id : int, Kind : string, IssueDist : float)<suspends>:void =
-        Nav.SetMovementSpeedMultiplier(RunSpeedMultiplier)
+    RunChaseNav(Char : fort_character, Nav : npc_actions_component, Target : navigation_target, Id : int, Kind : string, IssueDist : float)<suspends>:void =
+        set Nav.MovementSpeedMultiplier = RunSpeedMultiplier
         T0 := GetSimulationElapsedTime()
         StartPos := Char.GetTransform().Translation
         MyGeneration := Generation
-        var R : navigation_result = navigation_result.Interrupted
+        var R : npc_nav_result = npc_nav_result.Interrupted
         race:
             block:
                 loop:
@@ -522,10 +522,10 @@ guard_device := class(creative_device):
                     if (Id <> ChaseNavId or MyGeneration <> Generation or Frozen? or Teleporting?):
                         break
             block:
-                Result := Nav.NavigateTo(Target, ?MovementType := movement_types.Running)
+                Result := ToNpcNavResult(Nav.NavigateTo(Target, ?MovementType := movement_type.Running))
                 set R = Result
         Name := NavResultName(R)
-        Failed := logic{R = navigation_result.Blocked or R = navigation_result.Unreachable}
+        Failed := logic{R = npc_nav_result.Blocked or R = npc_nav_result.Unreachable}
         IsCurrent := logic{Id = ChaseNavId}
         if (ShouldLogNav(Id)? or Name <> LastNavResultName):
             Replaced := if (IsCurrent?) then "" else " (já substituída)"
@@ -565,8 +565,8 @@ guard_device := class(creative_device):
             var LastChaseDiag : float = -10.0
             if (C0 := Agent.GetFortCharacter[], TC0 := Target.GetFortCharacter[]):
                 var Dest0 : string = "nenhum"
-                if (N0 := C0.GetNavigatable[], D0 := N0.GetCurrentDestination[]):
-                    set Dest0 = V0(D0)
+                if (N0 := C0.GetNpcActions[], D0 := N0.GetCurrentDestination[]):
+                    set Dest0 = V0(FromVector3(D0))
                 DLog("INÍCIO perseguição | guarda {CharState(C0)} | destino nav herdado da patrulha {Dest0}")
                 DLog("INÍCIO alvo | {CharState(TC0)} | dist {F0(Distance(C0.GetTransform().Translation, TC0.GetTransform().Translation))}")
 
@@ -579,7 +579,7 @@ guard_device := class(creative_device):
                     not Teleporting?
                     Char := Agent.GetFortCharacter[]
                     Char.IsActive[]
-                    Nav := Char.GetNavigatable[]
+                    Nav := Char.GetNpcActions[]
                     TargetChar := Target.GetFortCharacter[]
                     TargetChar.IsActive[]
                 then:
@@ -658,7 +658,7 @@ guard_device := class(creative_device):
             set ChaseTarget = false
             set ChaseNavId += 1
             set ChaseNavDone = true
-            if (Char := Agent.GetFortCharacter[], Nav := Char.GetNavigatable[]):
+            if (Char := Agent.GetFortCharacter[], Nav := Char.GetNpcActions[]):
                 Nav.StopNavigation()
 
 
@@ -721,7 +721,7 @@ guard_device := class(creative_device):
                             if (Chasing?, Before < 2.0, StuckFor >= 2.0):
                                 set ChaseNavId += 1
                                 set ChaseNavDone = true
-                                if (Nav := Char.GetNavigatable[]):
+                                if (Nav := Char.GetNpcActions[]):
                                     Nav.StopNavigation()
                             if (StuckFor >= StuckLimit()):
                                 set StuckFor = 0.0
@@ -739,7 +739,7 @@ guard_device := class(creative_device):
             Drop := FallTracker.LastDrop
             if (Safe := FallTracker.SafePosition[]):
                 set Teleporting = true
-                if (Nav := Char.GetNavigatable[]):
+                if (Nav := Char.GetNpcActions[]):
                     Nav.StopNavigation()
                 MaybeOffset := TryTeleportUp(Char, Safe, Char.GetTransform().Rotation, 150.0)
                 set Teleporting = false
@@ -789,7 +789,7 @@ guard_device := class(creative_device):
                 set ChaseNavId += 1
                 set ChaseNavDone = true
                 CancelStun(Agent)
-                if (Nav := Char.GetNavigatable[]):
+                if (Nav := Char.GetNpcActions[]):
                     Nav.StopNavigation()
                 Char.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
                 spawn{FireVFX(TeleportVFXOut, From)}
@@ -867,8 +867,8 @@ guard_device := class(creative_device):
             PlayerPos := PChar.GetTransform().Translation
             VLog("INÍCIO | guarda {V0(GChar.GetTransform().Translation)} | jogador {V0(PlayerPos)} (teleporte {B(logic{MaybePOffset?})})")
             race:
-                if (Focus := GChar.GetFocusInterface[]):
-                    Focus.MaintainFocus(PlayerPos)
+                if (Focus := GChar.GetNpcActions[]):
+                    Focus.Focus(FromVector3(PlayerPos), ?LockFocus := true)
                 else:
                     Sleep(1000.0)
                 block:
@@ -914,21 +914,21 @@ guard_device := class(creative_device):
                     PLog("{Step} +{F2(Elapsed)}s | ERRO: sem fort_character")
 
     ProbeNav(Agent : agent, Step : string, Target : vector3)<suspends>:void =
-        if (Char := Agent.GetFortCharacter[], Nav := Char.GetNavigatable[]):
-            Nav.SetMovementSpeedMultiplier(WalkSpeedMultiplier)
+        if (Char := Agent.GetFortCharacter[], Nav := Char.GetNpcActions[]):
+            set Nav.MovementSpeedMultiplier = WalkSpeedMultiplier
             Start := Char.GetTransform().Translation
             T0 := GetSimulationElapsedTime()
             var ResultName : string = "timeout"
             race:
                 block:
-                    Result := Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_types.Walking, ?ReachRadius := ReachRadius * 0.5)
+                    Result := ToNpcNavResult(Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_type.Walking, ?ReachRadius := ReachRadius * 0.5))
                     set ResultName = NavResultName(Result)
                 Sleep(Distance(Start, Target) / 150.0 + 5.0)
             Nav.StopNavigation()
             End := Char.GetTransform().Translation
             PLog("{Step} NavigateTo {V0(Target)} -> {ResultName} em {F2(GetSimulationElapsedTime() - T0)}s | de {V0(Start)} até {V0(End)} | andou {F0(DistanceXY(Start, End))}cm | faltam {F0(DistanceXY(End, Target))}cm | {CharState(Char)}")
         else:
-            PLog("{Step} ERRO: sem fort_character/navigatable")
+            PLog("{Step} ERRO: sem fort_character/npc_actions_component")
 
     ProbeSequence(Agent : agent, SpawnT : transform, Gen : int)<suspends>:void =
         WP0 := SpawnT.Translation
@@ -996,20 +996,20 @@ guard_device := class(creative_device):
         Print("[REACH][{GuardName}] {Msg}", ?Duration := 0.0)
 
     # o = chegou, p = parcial, ? = interrompido, b = bloqueado, x = sem caminho
-    ReachChar(R : navigation_result):string =
+    ReachChar(R : npc_nav_result):string =
         case (R):
-            navigation_result.Reached => "o"
-            navigation_result.PartiallyReached => "p"
-            navigation_result.Interrupted => "?"
-            navigation_result.Blocked => "b"
-            navigation_result.Unreachable => "x"
+            npc_nav_result.Reached => "o"
+            npc_nav_result.PartiallyReached => "p"
+            npc_nav_result.Interrupted => "?"
+            npc_nav_result.Blocked => "b"
+            npc_nav_result.Unreachable => "x"
 
     # NavigateTo sem caminho parcial: sem caminho volta Unreachable na hora; ainda andando depois de Wait = "o"
-    ReachProbe(Nav : navigatable, Target : vector3, Wait : float)<suspends>:string =
+    ReachProbe(Nav : npc_actions_component, Target : vector3, Wait : float)<suspends>:string =
         var Res : string = "o"
         race:
             block:
-                R := Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_types.Walking, ?AllowPartialPath := false)
+                R := ToNpcNavResult(Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_type.Walking, ?AllowPartialPath := false))
                 set Res = ReachChar(R)
             Sleep(Wait)
         Nav.StopNavigation()
@@ -1029,7 +1029,7 @@ guard_device := class(creative_device):
 
     # Põe de pé no ponto (teleporte, no máximo 30 cm acima), sem navegação, e vê se ele fica ou atravessa o piso
     ReachStand(Char : fort_character, Label : string, Stand : vector3)<suspends>:void =
-        if (Nav := Char.GetNavigatable[]):
+        if (Nav := Char.GetNpcActions[]):
             Nav.StopNavigation()
         MaybeOffset := TryTeleportUp(Char, Stand, Char.GetTransform().Rotation, 30.0)
         if (Offset := MaybeOffset?):
@@ -1059,7 +1059,7 @@ guard_device := class(creative_device):
         Hi := vector3{X := Max(P1.X, P2.X), Y := Max(P1.Y, P2.Y), Z := P1.Z}
         Step := Max(DiagReachStep, 25.0)
         Sleep(2.0)
-        if (Gen = Generation, Char := Agent.GetFortCharacter[], Nav := Char.GetNavigatable[]):
+        if (Gen = Generation, Char := Agent.GetFortCharacter[], Nav := Char.GetNpcActions[]):
             MaybeOffset := TryTeleportUp(Char, A, IdentityRotation(), 150.0)
             if (not MaybeOffset?):
                 ReachLog("ERRO: teleporte para a âncora {V0(A)} falhou")
@@ -1107,7 +1107,7 @@ guard_device := class(creative_device):
                         var Res : string = "t"
                         race:
                             block:
-                                R := Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_types.Walking, ?ReachRadius := 50.0, ?AllowPartialPath := false)
+                                R := ToNpcNavResult(Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_type.Walking, ?ReachRadius := 50.0, ?AllowPartialPath := false))
                                 set Res = ReachChar(R)
                             Sleep(Max(4.0, D / 100.0))
                         Nav.StopNavigation()
@@ -1138,7 +1138,7 @@ guard_device := class(creative_device):
                     set Y -= Step
             ReachLog("FIM")
         else:
-            ReachLog("ERRO: sem fort_character/navigatable")
+            ReachLog("ERRO: sem fort_character/npc_actions_component")
 
 
     PropLog(Msg : string):void =
@@ -1151,7 +1151,7 @@ guard_device := class(creative_device):
 
     PropTest(Agent : agent, Gen : int)<suspends>:void =
         Sleep(2.0)
-        if (Gen = Generation, Char := Agent.GetFortCharacter[], Nav := Char.GetNavigatable[]):
+        if (Gen = Generation, Char := Agent.GetFortCharacter[], Nav := Char.GetNpcActions[]):
             PropLog("INÍCIO {DiagPropTargets.Length} móveis, linha de ±{F0(DiagPropHalfLine)} cm no eixo X | {CharState(Char)}")
             for (I -> SP : DiagPropTargets, Gen = Generation):
                 Center := FromVector3(SP)
@@ -1163,11 +1163,11 @@ guard_device := class(creative_device):
                 PropRun(Char, Nav, Label, "linha B->A", PB, PA, Center, Gen)
             PropLog("FIM")
         else:
-            PropLog("ERRO: sem fort_character/navigatable")
+            PropLog("ERRO: sem fort_character/npc_actions_component")
 
     # Start/Goal/Center no nível do piso. O guarda é posto de pé em Start e anda até Goal; a trilha é medida
     # em relação ao centro do móvel (dx, dy em cm; dz = altura do centro da cápsula menos a de pé no início).
-    PropRun(Char : fort_character, Nav : navigatable, Label : string, Kind : string, Start : vector3, Goal : vector3, Center : vector3, Gen : int)<suspends>:void =
+    PropRun(Char : fort_character, Nav : npc_actions_component, Label : string, Kind : string, Start : vector3, Goal : vector3, Center : vector3, Gen : int)<suspends>:void =
         if (Gen <> Generation):
             return
         Nav.StopNavigation()
@@ -1188,7 +1188,7 @@ guard_device := class(creative_device):
         T0 := GetSimulationElapsedTime()
         race:
             block:
-                R := Nav.NavigateTo(MakeNavigationTarget(Goal), ?MovementType := movement_types.Walking, ?ReachRadius := 30.0)
+                R := ToNpcNavResult(Nav.NavigateTo(MakeNavigationTarget(Goal), ?MovementType := movement_type.Walking, ?ReachRadius := 30.0))
                 set Res = NavResultName(R)
             loop:
                 Sleep(0.1)

@@ -116,15 +116,15 @@ ritual_chase_manager := class(creative_device):
 
     VectorText(V : vector3):string = "({V.X}, {V.Y}, {V.Z})"
 
-    NavResultName(Result : navigation_result):string =
+    NavResultName(Result : npc_nav_result):string =
         case (Result):
-            navigation_result.Reached => "Reached"
-            navigation_result.PartiallyReached => "PartiallyReached"
-            navigation_result.Interrupted => "Interrupted"
-            navigation_result.Blocked => "Blocked"
-            navigation_result.Unreachable => "Unreachable"
+            npc_nav_result.Reached => "Reached"
+            npc_nav_result.PartiallyReached => "PartiallyReached"
+            npc_nav_result.Interrupted => "Interrupted"
+            npc_nav_result.Blocked => "Blocked"
+            npc_nav_result.Unreachable => "Unreachable"
 
-    RunLoggedNavigation(Nav : navigatable, Target : agent, OrderId : int)<suspends>:void =
+    RunLoggedNavigation(Nav : npc_actions_component, Target : agent, OrderId : int)<suspends>:void =
         if (not ChaseActive? or OrderId <> NavigationOrdersIssued):
             return
         Generation := MonsterGeneration
@@ -136,7 +136,7 @@ ritual_chase_manager := class(creative_device):
                     if (not ChaseActive? or Generation <> MonsterGeneration or OrderId <> NavigationOrdersIssued):
                         break
             block:
-                Result := Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_types.Running)
+                Result := ToNpcNavResult(Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_type.Running))
                 Diag("NAV resultado ordem={OrderId}: {NavResultName(Result)}")
         if (OrderId = NavigationOrdersIssued, Generation = MonsterGeneration):
             set NavigationPending = false
@@ -432,7 +432,7 @@ ritual_chase_manager := class(creative_device):
                 Agent := MonsterAgent?
                 MonsterChar := Agent.GetFortCharacter[]
                 MonsterChar.IsActive[]
-                Nav := MonsterChar.GetNavigatable[]
+                Nav := MonsterChar.GetNpcActions[]
             then:
                 MonsterPos := MonsterChar.GetTransform().Translation
 
@@ -455,7 +455,7 @@ ritual_chase_manager := class(creative_device):
                         if (not NavigationRecovering?, Now >= NavHoldUntil, not SameTarget? or (not NavigationPending? and Now - LastNavOrderTime >= 0.5)):
                             set LastNavTarget = option{TargetAgent}
                             set LastNavOrderTime = Now
-                            Nav.SetMovementSpeedMultiplier(MonsterRunSpeedMultiplier)
+                            set Nav.MovementSpeedMultiplier = MonsterRunSpeedMultiplier
                             set NavigationOrdersIssued += 1
                             OrderId := NavigationOrdersIssued
                             if (OrderId <= 5 or Mod[OrderId, 25] = 0):
@@ -480,7 +480,7 @@ ritual_chase_manager := class(creative_device):
                 Now := GetSimulationElapsedTime()
                 if (Now - LastMissingMonsterLogTime >= 5.0):
                     if (MonsterAgent?):
-                        Diag("ERRO NAV NPC registrado, mas fort_character inativo ou sem navigatable")
+                        Diag("ERRO NAV NPC registrado, mas fort_character inativo ou sem npc_actions_component")
                     else:
                         Diag("ERRO NAV MonsterAgent vazio; spawn não foi confirmado")
                     set LastMissingMonsterLogTime = Now
@@ -545,11 +545,11 @@ ritual_chase_manager := class(creative_device):
                             else if (not Replanned?, StuckFor >= 2.0):
                                 set Replanned = true
                                 Log("RECOVERY replan after 2s without movement")
-                                if (Nav := Char.GetNavigatable[]):
+                                if (Nav := Char.GetNpcActions[]):
                                     Nav.StopNavigation()
                                 if (Target := FindClosestPlayer(Pos)?):
-                                    if (Nav := Char.GetNavigatable[]):
-                                        Nav.SetMovementSpeedMultiplier(MonsterRunSpeedMultiplier)
+                                    if (Nav := Char.GetNpcActions[]):
+                                        set Nav.MovementSpeedMultiplier = MonsterRunSpeedMultiplier
                                         set NavigationOrdersIssued += 1
                                         Diag("WATCHDOG emitindo nova ordem NAV {NavigationOrdersIssued}")
                                         set NavigationPending = true
@@ -564,7 +564,7 @@ ritual_chase_manager := class(creative_device):
         set FallRecoveries += 1
         Drop := FallTracker.LastDrop
         Dest := if (Safe := FallTracker.SafePosition[]) then Safe else MonsterActualSpawnPosition
-        if (Nav := Char.GetNavigatable[]):
+        if (Nav := Char.GetNpcActions[]):
             Nav.StopNavigation()
         MaybeOffset := TeleportCharUp(Char, Dest, Char.GetTransform().Rotation, 150.0)
         if (MaybeOffset?):
@@ -589,7 +589,7 @@ ritual_chase_manager := class(creative_device):
             set NavigationRecovering = true
             set NavigationOrdersIssued += 1
             set NavigationPending = false
-            if (Nav := Char.GetNavigatable[]):
+            if (Nav := Char.GetNpcActions[]):
                 Nav.StopNavigation()
             Offset := TeleportCharUp(Char, Dest, Char.GetTransform().Rotation, 30.0)
             Sleep(0.3)
@@ -619,7 +619,7 @@ ritual_chase_manager := class(creative_device):
         if (Agent := MonsterAgent?):
             TorchManager.CancelStun(Agent)
         if (Agent := MonsterAgent?, Char := Agent.GetFortCharacter[]):
-            if (Nav := Char.GetNavigatable[]):
+            if (Nav := Char.GetNpcActions[]):
                 Nav.StopNavigation()
             Char.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
             Char.Hide()

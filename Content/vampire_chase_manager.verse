@@ -75,8 +75,8 @@ vampire_chase_manager := class(creative_device):
     @editable DiagnosticLogs : logic = true
     # Teste de rotação do vilão (ver logs [VillainChase][FACING]):
     #   0 = normal (só navegação)
-    #   1 = navegação + MaintainFocus no jogador alvo
-    #   2 = vilão parado, só MaintainFocus no jogador (testa se o pawn consegue girar)
+    #   1 = navegação + Focus no jogador alvo
+    #   2 = vilão parado, só Focus no jogador (testa se o pawn consegue girar)
     @editable FacingTestMode : int = 0
     @editable FacingLogInterval : float = 1.0
     # Desenha no mundo (só em sessão de editor), saindo do peito do vilão:
@@ -135,15 +135,15 @@ vampire_chase_manager := class(creative_device):
     VectorText(V : vector3):string = "({V.X}, {V.Y}, {V.Z})"
     LogicText(Value : logic)<transacts>:string = if (Value?) then "sim" else "não"
 
-    NavResultName(Result : navigation_result):string =
+    NavResultName(Result : npc_nav_result):string =
         case (Result):
-            navigation_result.Reached => "Reached"
-            navigation_result.PartiallyReached => "PartiallyReached"
-            navigation_result.Interrupted => "Interrupted"
-            navigation_result.Blocked => "Blocked"
-            navigation_result.Unreachable => "Unreachable"
+            npc_nav_result.Reached => "Reached"
+            npc_nav_result.PartiallyReached => "PartiallyReached"
+            npc_nav_result.Interrupted => "Interrupted"
+            npc_nav_result.Blocked => "Blocked"
+            npc_nav_result.Unreachable => "Unreachable"
 
-    RunLoggedNavigation(Nav : navigatable, Target : agent, OrderId : int)<suspends>:void =
+    RunLoggedNavigation(Nav : npc_actions_component, Target : agent, OrderId : int)<suspends>:void =
         if (not ChaseActive? or OrderId <> NavigationOrdersIssued):
             return
         Generation := MonsterGeneration
@@ -155,7 +155,7 @@ vampire_chase_manager := class(creative_device):
                     if (not ChaseActive? or Generation <> MonsterGeneration or OrderId <> NavigationOrdersIssued):
                         break
             block:
-                Result := Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_types.Running)
+                Result := ToNpcNavResult(Nav.NavigateTo(MakeNavigationTarget(Target), ?MovementType := movement_type.Running))
                 Diag("NAV resultado ordem={OrderId}: {NavResultName(Result)}")
         if (OrderId = NavigationOrdersIssued, Generation = MonsterGeneration):
             set NavigationPending = false
@@ -347,19 +347,19 @@ vampire_chase_manager := class(creative_device):
 
     FocusLoop()<suspends>:void =
         loop:
-            if (Agent := MonsterAgent?, Char := Agent.GetFortCharacter[], Focus := Char.GetFocusInterface[], Target := FindClosestPlayerOutsideSafeZone(Char.GetTransform().Translation)?):
+            if (Agent := MonsterAgent?, Char := Agent.GetFortCharacter[], Focus := Char.GetNpcActions[], Target := FindClosestPlayerOutsideSafeZone(Char.GetTransform().Translation)?):
                 race:
-                    Focus.MaintainFocus(Target)
+                    Focus.Focus(Target, ?LockFocus := true)
                     Sleep(2.0)
             else:
                 Sleep(0.5)
 
     RunChaseByTestMode()<suspends>:void =
         if (FacingTestMode = 2):
-            Diag("FACING modo 2: vilão parado, só MaintainFocus")
+            Diag("FACING modo 2: vilão parado, só Focus")
             FocusLoop()
         else if (FacingTestMode = 1):
-            Diag("FACING modo 1: navegação + MaintainFocus")
+            Diag("FACING modo 1: navegação + Focus")
             race:
                 StuckWatchdog()
                 ChaseWorker()
@@ -453,7 +453,7 @@ vampire_chase_manager := class(creative_device):
                 Agent := MonsterAgent?
                 MonsterChar := Agent.GetFortCharacter[]
                 MonsterChar.IsActive[]
-                Nav := MonsterChar.GetNavigatable[]
+                Nav := MonsterChar.GetNpcActions[]
             then:
                 MonsterPos := MonsterChar.GetTransform().Translation
 
@@ -478,7 +478,7 @@ vampire_chase_manager := class(creative_device):
                         if (not NavigationRecovering?, Now >= NavHoldUntil, not SameTarget? or (not NavigationPending? and Now - LastNavOrderTime >= Max(0.5, NavRefreshInterval))):
                             set LastNavTarget = option{TargetAgent}
                             set LastNavOrderTime = Now
-                            Nav.SetMovementSpeedMultiplier(MonsterRunSpeedMultiplier)
+                            set Nav.MovementSpeedMultiplier = MonsterRunSpeedMultiplier
                             set NavigationOrdersIssued += 1
                             OrderId := NavigationOrdersIssued
                             if (OrderId <= 5 or Mod[OrderId, 25] = 0):
@@ -503,7 +503,7 @@ vampire_chase_manager := class(creative_device):
                 Now := GetSimulationElapsedTime()
                 if (Now - LastMissingMonsterLogTime >= 5.0):
                     if (MonsterAgent?):
-                        Diag("ERRO NAV NPC registrado, mas fort_character inativo ou sem navigatable")
+                        Diag("ERRO NAV NPC registrado, mas fort_character inativo ou sem npc_actions_component")
                     else:
                         Diag("ERRO NAV MonsterAgent vazio; spawn não foi confirmado")
                     set LastMissingMonsterLogTime = Now
@@ -567,11 +567,11 @@ vampire_chase_manager := class(creative_device):
                                 set Anchor = Char.GetTransform().Translation
                             else if (not Replanned?, StuckFor >= 2.0):
                                 set Replanned = true
-                                if (Nav := Char.GetNavigatable[]):
+                                if (Nav := Char.GetNpcActions[]):
                                     Nav.StopNavigation()
                                 if (Target := FindClosestPlayerOutsideSafeZone(Pos)?):
-                                    if (Nav := Char.GetNavigatable[]):
-                                        Nav.SetMovementSpeedMultiplier(MonsterRunSpeedMultiplier)
+                                    if (Nav := Char.GetNpcActions[]):
+                                        set Nav.MovementSpeedMultiplier = MonsterRunSpeedMultiplier
                                         set NavigationOrdersIssued += 1
                                         set LastNavTarget = option{Target}
                                         set LastNavOrderTime = GetSimulationElapsedTime()
@@ -588,7 +588,7 @@ vampire_chase_manager := class(creative_device):
         set FallRecoveries += 1
         Drop := FallTracker.LastDrop
         Dest := if (Safe := FallTracker.SafePosition[]) then Safe else MonsterSpawnPosition
-        if (Nav := Char.GetNavigatable[]):
+        if (Nav := Char.GetNpcActions[]):
             Nav.StopNavigation()
         MaybeOffset := TeleportCharUp(Char, Dest, Char.GetTransform().Rotation, 150.0)
         if (MaybeOffset?):
@@ -614,7 +614,7 @@ vampire_chase_manager := class(creative_device):
             set NavigationRecovering = true
             set NavigationOrdersIssued += 1
             set NavigationPending = false
-            if (Nav := Char.GetNavigatable[]):
+            if (Nav := Char.GetNpcActions[]):
                 Nav.StopNavigation()
             Offset := TeleportCharUp(Char, Dest, Char.GetTransform().Rotation, 30.0)
             Sleep(0.3)
@@ -645,7 +645,7 @@ vampire_chase_manager := class(creative_device):
         if (Agent := MonsterAgent?):
             TorchManager.CancelStun(Agent)
         if (Agent := MonsterAgent?, Char := Agent.GetFortCharacter[]):
-            if (Nav := Char.GetNavigatable[]):
+            if (Nav := Char.GetNpcActions[]):
                 Nav.StopNavigation()
             Char.PutInStasis(stasis_args{AllowTurning := false, AllowFalling := false, AllowEmotes := false})
             Char.Hide()
