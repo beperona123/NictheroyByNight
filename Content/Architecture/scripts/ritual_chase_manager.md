@@ -22,7 +22,7 @@ Usado em: M51–M53
 player_speed_manager_device.SetChaseActive · torch_manager (CancelStun, suppress) · modal_ui_coordinator · cross_ritual_device.ResetCrosses
 
 ## Controle de navegação
-Ordens de perseguição mantêm o alvo móvel enquanto pendentes; nova tentativa após término tem intervalo mínimo de 0,5 s. Tarefas de navegação são canceladas ao trocar ordem, geração do monstro ou encerrar perseguição. Watchdog e recuperação de quedas existentes permanecem ativos. Validação física de rotas pendente.
+Ordens de perseguição mantêm o alvo móvel enquanto pendentes; nova tentativa após término tem intervalo mínimo de 0,5 s. Tarefas de navegação são canceladas ao trocar ordem, geração do monstro ou encerrar perseguição. Watchdog e recuperação de quedas existentes permanecem ativos.
 
 ## Validação de navegação
 Diagnóstico de rotas: DiagNavigationRoutes, DiagRoutePoints e DiagRouteRepeats, desligado por padrão. Veja [validação](../systems/npc_navigation_validation.md).

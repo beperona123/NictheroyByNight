@@ -24,4 +24,4 @@ O MCP do UEFN responde em `http://127.0.0.1:8000/mcp` enquanto o editor está ab
 
 ## Estado para publicação
 - `DiagAutoTestQuests` e `DiagAutoSkip` ficam `false` no `Verse_Sys_QuestHUDManager`. O executor E2E devolve os dois para `false` e salva o level ao terminar, mesmo quando falha.
-- O skip de cutscene, o `skipToQuestButton` e o `diagAutoSkip` continuam no mapa. A lista do que falta antes de publicar fica nas issues do GitHub.
+- O skip de cutscene, o `skipToQuestButton` e o `diagAutoSkip` continuam no mapa.

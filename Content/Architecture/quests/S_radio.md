@@ -14,7 +14,7 @@ Linha paralela, opcional, na garagem/galpão. Toda conduzida pelo **[V]** `radio
 | **NeedsRewind** ("Rewind Tape") | item **[5] Blue Pen** | rebobina e consome o item, *"This pen should do it."* → **completa S4** |
 | **ReadyToPlay** ("Play Tape") | — | toca a fita (`TapeAudioEntries[0]`) → **completa S5** → Completed: o rádio fica desligado para sempre |
 
-Regra (designer, 2026-11-03): **a próxima quest só aparece quando o jogador interage com o rádio de novo e descobre o que falta.** Instalar o botão e inserir a fita não concluem quest; quem conclui é a tentativa seguinte. Sem o item, o rádio dá a fala de "falta algo" e o botão volta a funcionar.
+Regra: **a próxima quest só aparece quando o jogador interage com o rádio de novo e descobre o que falta.** Instalar o botão e inserir a fita não concluem quest; quem conclui é a tentativa seguinte. Sem o item, o rádio dá a fala de "falta algo" e o botão volta a funcionar.
 
 | Tracker | Assign | Ao concluir libera |
 |---|---|---|

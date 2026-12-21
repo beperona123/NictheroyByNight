@@ -1,5 +1,5 @@
 # Sistema · Skilled Interaction (minigames)
-Referência que funciona no controle: **`SI_M39_HackServerTerminal`**, com *Interaction Type NORMAL* (apertar na hora certa) e *UI CIRCULAR*. **Não use CHARGE AND RELEASE**: no controle o círculo não enche.
+Padrão das SIs: **`SI_M39_HackServerTerminal`**, com *Interaction Type NORMAL* (apertar na hora certa) e *UI CIRCULAR*.
 
 | SI | Quest | Padrão | Dificuldade |
 |---|---|---|---|

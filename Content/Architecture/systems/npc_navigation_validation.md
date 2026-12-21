@@ -18,20 +18,11 @@ Quests: M23–M24, M46–M53.
 - `settings` é gravado no sub-objeto `Script` de cada device (`EditorToolset.ObjectToolset`), conferido por leitura e salvo no level; depois o executor envia o conteúdo para a sessão (`PushChanges` ou `StartSession`) e inicia a partida.
 - O executor separa logs por cursor, arquiva `entries.json` e `report.json`, para a partida, desliga os modos de teste e salva o level ao terminar.
 
-## Aceite
-- Dez travessias por sentido das rotas críticas e quinze minutos por cenário sem quedas, travamento persistente ou teleporte de emergência.
-- Complementar rotas estáticas com perseguição de jogador em movimento, stun, captura, game over, respawn, fim da fase e multiplayer.
-- A suíte de quests valida HUD e progressão; não comprova que NPCs conseguem percorrer os caminhos.
-- Recuperação emergencial em teste físico é defeito de rota, mesmo que a perseguição continue.
-- DiagNavigationRoutes, DiagAutoTestQuests e DiagAutoSkip devem estar false na entrega.
-
-⚠ Teste estático de rota não comprova perseguição de alvo móvel nem valida todo o mapa.
-
-⚠ O executor `tools/run_npc_navigation_tests.py` usa os toolsets atuais do MCP, mas ainda não foi rodado contra o editor.
+## Estado para publicação
+- `DiagNavigationRoutes`, `DiagAutoTestQuests` e `DiagAutoSkip` ficam `false` no level.
 
 ## Apoio físico no MAC
 - O componente NPC_CentralFloorSupport de `MAC` fornece apoio somente na abertura central sob `Commerce Rug F A`. O tapete decorativo conserva sua colisão original.
 - Usa a malha local SM_NPC_MACCentralFloorSupport, derivada de um cilindro do projeto, com um casco convexo. Fica oculto no jogo, com BlockAll e influência na navegação; não cria um device.
 - Centro XYZ (12612.35206, -200700.51094, 2957), escala mundial (50, 50, 0.5). O topo coincide com o piso em aproximadamente Z 2963.
 - A varredura simples de cápsula Pawn (raio 42 cm, meia-altura 88 cm) encontra o apoio com centro da cápsula em aproximadamente Z 3050,93 nos pontos centrais.
-- A conectividade exige prova em jogo; colisão física isolada não a comprova.

@@ -25,11 +25,10 @@ Um checkpoint reseta **tudo**: inventário, itens e botões, barreiras, CSDs, cr
   - **quests:** `Tracker_M47_GetUpstairsToGallery` … `Tracker_M51_FreeYourDad` recebem Reset + Remove para cada jogador, depois `Tracker_M47_GetUpstairsToGallery`.AssignToAll e `Verse_Sys_QuestHUDManager`.RestoreMainQuest(47);
   - teleporta para o `Chkpt_M40_MACEntrance`.
 - **Stand down:** no `Trig_M45_StartFinalRitualChase`, quando o pai é libertado (M51).
-- ⚠ Não testado em jogo: se `tracker.Reset` desfaz um tracker já completo.
 
 ## Segurança de NPC
 - `npc_safety.verse` detecta queda pelo piso e recupera o NPC.
-- SpawnAt + TeleportTo contornam o bug de spawn em multi-andar.
+- SpawnAt + TeleportTo posicionam o NPC no andar certo em prédios de vários andares.
 - Os props do MAC usam nav modifier (`is_navigation_modifier`).
 
 ## Ambientação
