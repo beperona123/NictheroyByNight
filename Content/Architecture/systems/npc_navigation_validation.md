@@ -27,9 +27,11 @@ Quests: M23–M24, M46–M53.
 
 ⚠ Teste estático de rota não comprova perseguição de alvo móvel nem valida todo o mapa.
 
-## Apoio fisico no MAC
-- O componente NPC_CentralFloorSupport de `MAC` fornece apoio somente na abertura central sob `Commerce Rug F A`. O tapete decorativo conserva sua colisao original.
-- Usa a malha local SM_NPC_MACCentralFloorSupport, derivada de um cilindro do projeto, com um casco convexo. Fica oculto no jogo, com BlockAll e influencia na navegacao; nao cria um device.
+⚠ O executor `tools/run_npc_navigation_tests.py` usa os toolsets atuais do MCP, mas ainda não foi rodado contra o editor.
+
+## Apoio físico no MAC
+- O componente NPC_CentralFloorSupport de `MAC` fornece apoio somente na abertura central sob `Commerce Rug F A`. O tapete decorativo conserva sua colisão original.
+- Usa a malha local SM_NPC_MACCentralFloorSupport, derivada de um cilindro do projeto, com um casco convexo. Fica oculto no jogo, com BlockAll e influência na navegação; não cria um device.
 - Centro XYZ (12612.35206, -200700.51094, 2957), escala mundial (50, 50, 0.5). O topo coincide com o piso em aproximadamente Z 2963.
-- A varredura simples de capsula Pawn (raio 42 cm, meia-altura 88 cm) encontra o apoio com centro da capsula em aproximadamente Z 3050,93 nos pontos centrais.
-- Configuracao em _Local/architecture/npc_navigation_overrides.json. A conectividade exige prova em jogo; colisao fisica isolada nao a comprova.
+- A varredura simples de cápsula Pawn (raio 42 cm, meia-altura 88 cm) encontra o apoio com centro da cápsula em aproximadamente Z 3050,93 nos pontos centrais.
+- A conectividade exige prova em jogo; colisão física isolada não a comprova.
