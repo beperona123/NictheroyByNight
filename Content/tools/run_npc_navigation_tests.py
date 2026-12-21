@@ -1,6 +1,7 @@
 """Run configured NPC route probes, archive current-run evidence, restore test flags.
 
-Configure DiagRoutePoints (capsule centers) and DiagNavigationRoutes in UEFN first.
+config.settings (DiagRoutePoints with capsule centers, DiagNavigationRoutes...) is applied to each
+device's Verse Script sub-object, read back, saved to the level and pushed to the session before the match.
 This runner never treats missing output, emergency recovery, or a timeout as success.
 Usage: python tools/run_npc_navigation_tests.py --config _Local/nav_triage/run.json
 """
@@ -13,12 +14,32 @@ from pathlib import Path
 from uefn_client import call_tool
 
 SESSION = "ValkyrieFortniteToolset.SessionToolset"
-DEVICE = "ValkyrieFortniteToolset.DeviceToolset"
+OBJECT = "EditorToolset.ObjectToolset"
+LEVEL = "EditorToolset.LevelToolset"
 
 
 def value(toolset, tool, **args):
-    result = call_tool(toolset, tool, args)
-    return result.get("returnValue", result) if isinstance(result, dict) else result
+    # "Not run" = editor ocupado (validação do save, cook); a chamada não teve efeito e pode ser repetida
+    deadline = time.monotonic() + 1800
+    while True:
+        result = call_tool(toolset, tool, args)
+        if not (isinstance(result, str) and result.startswith("Not run")) or time.monotonic() > deadline:
+            return result.get("returnValue", result) if isinstance(result, dict) else result
+        time.sleep(5)
+
+
+def script_path(device_path):
+    # As propriedades @editable de um device Verse ficam no sub-objeto Script
+    props = json.loads(value(OBJECT, "GetProperties", instance={"refPath": device_path}, properties=["Script"]))
+    return props["Script"]["refPath"]
+
+
+def set_script_props(device_path, props):
+    value(OBJECT, "SetProperties", instance={"refPath": script_path(device_path)}, values=json.dumps(props))
+
+
+def get_script_prop(device_path, name):
+    return json.loads(value(OBJECT, "GetProperties", instance={"refPath": script_path(device_path)}, properties=[name]))[name]
 
 
 def normalize(item):
@@ -29,22 +50,41 @@ def normalize(item):
     return item
 
 
+def same(a, b):
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+        return abs(a - b) <= 0.01 * max(1.0, abs(b))
+    return a == b
+
+
 def configure_verified(settings):
-    """UE array edits can leave a default final element; always read back."""
+    """Readback after every write: the session must see exactly the configured route."""
     for path, properties in settings.items():
         for name, desired in properties.items():
-            device = {"refPath": path}
-            if isinstance(desired, list):
-                value(DEVICE, "SetDeviceProperty", device=device, propertyName=name, value="[]")
             for attempt in range(3):
-                value(DEVICE, "SetDeviceProperty", device=device, propertyName=name, value=json.dumps(desired))
-                actual = value(DEVICE, "GetDeviceProperties", device=device, propertyNames=[name])
-                actual = json.loads(actual) if isinstance(actual, str) else actual
-                if normalize(actual[name]) == normalize(desired):
+                set_script_props(path, {name: desired})
+                if same(normalize(get_script_prop(path, name)), normalize(desired)):
                     break
             else:
                 raise RuntimeError(f"Setting readback mismatch: {path} {name}")
             print(f"VERIFIED {name} on {path}", flush=True)
+    value(LEVEL, "SaveCurrentLevel")
+
+
+def ensure_session():
+    status = value(SESSION, "GetSessionStatus")
+    if status == "Connected":
+        value(SESSION, "PushChanges")
+        return
+    value(SESSION, "StartSession")
+    deadline = time.monotonic() + 3600
+    while value(SESSION, "GetSessionStatus") != "Connected":
+        if time.monotonic() >= deadline:
+            raise RuntimeError("Session did not connect")
+        time.sleep(5)
 
 
 def main():
@@ -59,6 +99,10 @@ def main():
     if args.configure_only:
         configure_verified(config["settings"])
         return 0
+    if not args.use_running_match:
+        if config.get("settings"):
+            configure_verified(config["settings"])
+        ensure_session()
     output = Path(config["output"])
     output.mkdir(parents=True, exist_ok=True)
     expected = set(config["expected"])
@@ -113,15 +157,17 @@ def main():
                 errors.append(f"Cleanup {tool}: {exc}")
         cleanup_call(SESSION, "StopGame")
         # Tenta todo reset mesmo se um falhar; salva/envia o estado restaurado do editor antes da entrega
+        def cleanup_props(device_path, names):
+            try:
+                set_script_props(device_path, {name: False for name in names})
+            except Exception as exc:
+                errors.append(f"Cleanup {device_path}: {exc}")
         for device_path in config["devices"]:
-            cleanup_call(DEVICE, "SetDeviceProperty", device={"refPath": device_path},
-                  propertyName="DiagNavigationRoutes", value="false")
-        for name in ("DiagAutoTestQuests", "DiagAutoSkip"):
-            cleanup_call(DEVICE, "SetDeviceProperty", device={"refPath": config["hud"]},
-                  propertyName=name, value="false")
+            cleanup_props(device_path, ["DiagNavigationRoutes"])
+        cleanup_props(config["hud"], ["DiagAutoTestQuests", "DiagAutoSkip"])
         for device_path, names in config.get("cleanup", {}).items():
-            for name in names:
-                cleanup_call(DEVICE, "SetDeviceProperty", device={"refPath": device_path}, propertyName=name, value="false")
+            cleanup_props(device_path, names)
+        cleanup_call(LEVEL, "SaveCurrentLevel")
         (output / "entries.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
         report = {"finished": finished, "missing": sorted(expected - finished.keys()), "errors": errors}
         report["passed"] = not report["missing"] and not errors and all(v == 0 for v in finished.values())
